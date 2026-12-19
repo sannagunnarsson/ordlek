@@ -1,7 +1,8 @@
 // Hand-built line illustrations: an ink outline, one accent fill, a little wobble. No image APIs.
-import type { CSSProperties, ReactElement } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { useT } from '../lib/i18n';
 import { illustrationFor } from '../illustrations/registry';
+import { assetFor, type AssetCategory, type AssetNames } from '../illustrations/assets';
 
 const ink = 'var(--color-ink)';
 const stroke = { stroke: ink, strokeWidth: 3.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -16,6 +17,10 @@ const MOOD_MOTION: Partial<Record<Mood, string>> = { happy: 'mascot-hop', celebr
  * celebrate (day done) · win (won the duel/week) · streak (new streak record). Motion respects reduced-motion (styles.css).
  */
 export function Mascot({ mood = 'idle', size = 120, className = '', style, animate = true }: { mood?: Mood; size?: number; className?: string; style?: CSSProperties; animate?: boolean }) {
+  const drawn = assetFor('mascot', mood); // replacement artwork, when registered in src/illustrations/assets.ts
+  if (drawn)
+    return <img src={drawn.src} srcSet={drawn.src2x ? `${drawn.src} 1x, ${drawn.src2x} 2x` : undefined} width={size} height={size} alt="" aria-hidden="true"
+      className={`${animate ? MOOD_MOTION[mood] ?? '' : ''} object-contain ${className}`} style={style} decoding="async" />;
   const joy = mood === 'happy' || mood === 'wave' || mood === 'celebrate' || mood === 'win';
   const mouth: Record<Mood, string> = {
     idle: 'M52 70 q9 6 18 0',
@@ -34,7 +39,7 @@ export function Mascot({ mood = 'idle', size = 120, className = '', style, anima
     <svg viewBox="0 0 120 120" width={size} height={size} className={`${animate ? MOOD_MOTION[mood] ?? '' : ''} ${className}`} style={{ overflow: 'visible', ...style }} aria-hidden="true">
       {mood === 'celebrate' && (
         <g className="mascot-confetti">
-          {[[14, 18, 'var(--color-accent)', 20], [100, 12, 'var(--color-second)', -30], [6, 46, 'var(--color-second)', 50], [112, 40, 'var(--color-accent)', 10], [60, 2, 'var(--color-deep)', -15]].map(([x, y, c, r], i) => (
+          {[[14, 18, 'var(--accent)', 20], [100, 12, 'var(--second)', -30], [6, 46, 'var(--second)', 50], [112, 40, 'var(--accent)', 10], [60, 2, 'var(--deep)', -15]].map(([x, y, c, r], i) => (
             <rect key={i} x={x as number} y={y as number} width="8" height="4" rx="1" fill={c as string} stroke={ink} strokeWidth="1.5" transform={`rotate(${r} ${x} ${y})`} />
           ))}
         </g>
@@ -44,7 +49,7 @@ export function Mascot({ mood = 'idle', size = 120, className = '', style, anima
       )}
       {mood === 'win' && <path d="M40 22 l6 -14 9 10 6 -12 6 12 9 -10 6 14z" fill="#f6d44f" stroke={ink} strokeWidth="2.8" strokeLinejoin="round" />}
       {/* body: bubble with a tail */}
-      <path d="M22 56c0-24 17-38 39-38s39 14 39 38-17 36-39 36c-6 0-12-1-17-3l-16 9 4-16c-6-7-10-15-10-26z"{...{ ...stroke, fill: 'var(--color-accent)' }} />
+      <path d="M22 56c0-24 17-38 39-38s39 14 39 38-17 36-39 36c-6 0-12-1-17-3l-16 9 4-16c-6-7-10-15-10-26z"{...{ ...stroke, fill: 'var(--accent)' }} />
       {/* brows carry most of the emotion */}
       {mood === 'sad' && <><path d="M42 42 q6 -5 11 -2" {...stroke} strokeWidth={2.6} /><path d="M80 42 q-6 -5 -11 -2" {...stroke} strokeWidth={2.6} /></>}
       {mood === 'thinking' && <><path d="M42 40 q6 -3 12 0" {...stroke} strokeWidth={2.6} /><path d="M68 44 h12" {...stroke} strokeWidth={2.6} /></>}
@@ -85,8 +90,8 @@ export function Mascot({ mood = 'idle', size = 120, className = '', style, anima
       <path d={armL} {...stroke} />
       <path d={armR} {...stroke} />
       {/* blush */}
-      <circle cx="40" cy="62" r="4.5" fill="var(--color-second)" opacity=".7" />
-      <circle cx="82" cy="62" r="4.5" fill="var(--color-second)" opacity=".7" />
+      <circle cx="40" cy="62" r="4.5" fill="var(--second)" opacity=".7" />
+      <circle cx="82" cy="62" r="4.5" fill="var(--second)" opacity=".7" />
     </svg>
   );
 }
@@ -121,15 +126,64 @@ export function Avatar({ avatar = 'sun', color = 'lime', size = 40, title, class
   );
 }
 
+/**
+ * Registered artwork for a key (src/illustrations/assets.ts), or the fallback when none exists yet. Use it for empty
+ * states, exercise headers and achievements, so finished art can replace the placeholder without a component change.
+ *   <Illustration category="empty" name="no-groups" fallback={<Mascot mood="waiting" />} />
+ */
+export function Illustration<C extends AssetCategory>({ category, name, fallback = null, className = '', width }: {
+  category: C; name: AssetNames[C]; fallback?: ReactNode; className?: string; /** CSS width in px; height follows the aspect ratio. */ width?: number;
+}) {
+  const { lang } = useT();
+  const a = assetFor(category, name);
+  if (!a) return <>{fallback}</>;
+  const decorative = a.decorative || !a.alt;
+  return (
+    <img src={a.src} srcSet={a.src2x ? `${a.src} 1x, ${a.src2x} 2x` : undefined} width={a.width} height={a.height}
+      alt={decorative ? '' : a.alt![lang]} aria-hidden={decorative || undefined} loading="lazy" decoding="async"
+      className={`h-auto max-w-full ${className}`} style={width ? { width } : undefined} />
+  );
+}
+
 /** Per-language line motif for headers. Landscapes and everyday objects, no stereotypes. */
 export function LangMotif({ lang, className = '' }: { lang: string; className?: string }) {
   const common = { viewBox: '0 0 220 120', className, 'aria-hidden': true } as const;
+  if (lang === 'es')
+    return (
+      <svg {...common}>
+        {/* azulejo tile, orange branch, arched doorway */}
+        <path d="M14 30 h44 v44 h-44z" {...{ ...stroke, fill: 'var(--second)' }} />
+        <path d="M36 36 l14 16 -14 16 -14 -16z" {...stroke} fill="#fffaf0" strokeWidth={2.6} />
+        <circle cx="36" cy="52" r="4" fill="var(--accent)" stroke={ink} strokeWidth="2.4" />
+        <path d="M150 110 v-46 q0 -30 28 -30 q28 0 28 30 v46" {...stroke} />
+        <path d="M160 110 v-42 q0 -20 18 -20 q18 0 18 20 v42z" fill="var(--paper-deep)" stroke={ink} strokeWidth="2.6" />
+        <path d="M70 40 q30 -18 66 -10" {...stroke} />
+        <path d="M96 30 q-8 -14 4 -18 q6 10 -4 18z M118 28 q4 -14 16 -10 q-4 10 -16 10z" {...stroke} fill="var(--paper-deep)" strokeWidth={2.4} />
+        {[[92, 52], [116, 50]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="10" fill="var(--accent)" stroke={ink} strokeWidth="3.2" />)}
+        <path d="M92 42 v-6 M116 40 v-8" {...stroke} strokeWidth={2.4} />
+        <path d="M6 112 h208" {...stroke} />
+      </svg>
+    );
+  if (lang === 'it')
+    return (
+      <svg {...common}>
+        {/* lemons on a branch, sea, small boat */}
+        <path d="M10 26 q50 -20 110 -6" {...stroke} />
+        <path d="M44 18 q-10 -12 2 -16 q8 8 -2 16z M84 14 q6 -12 18 -8 q-4 10 -18 8z" {...stroke} fill="var(--second)" strokeWidth={2.4} />
+        {[[40, 40], [70, 34], [100, 38]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="12" ry="9" fill="var(--accent)" stroke={ink} strokeWidth="3.2" />)}
+        <path d="M6 84 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0" {...stroke} stroke="var(--second)" strokeWidth={4} />
+        <path d="M6 84 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0 q18 -10 36 0" {...stroke} strokeDasharray="3 18" />
+        <path d="M130 72 q30 10 60 0 l-8 12 h-44z" {...stroke} fill="#fff" />
+        <path d="M160 72 v-34 l20 26 h-20" {...stroke} />
+        <path d="M6 108 h208" {...stroke} />
+      </svg>
+    );
   if (lang === 'fr')
     return (
       <svg {...common}>
         {/* café table + cup + striped awning */}
-        <path d="M10 24 h200 l-10 18 h-180z"{...{ ...stroke, fill: 'var(--color-second)' }} />
-        {[30, 70, 110, 150, 190].map((x) => <path key={x} d={`M${x - 10} 24 l-6 18 h20 l-6 -18z`} fill="var(--color-accent)" stroke="none" />)}
+        <path d="M10 24 h200 l-10 18 h-180z"{...{ ...stroke, fill: 'var(--second)' }} />
+        {[30, 70, 110, 150, 190].map((x) => <path key={x} d={`M${x - 10} 24 l-6 18 h20 l-6 -18z`} fill="var(--accent)" stroke="none" />)}
         <path d="M10 24 h200 l-10 18 h-180z" {...stroke} />
         <path d="M60 110 v-36 M30 74 h60" {...stroke} />
         <path d="M44 62 h26 v6 q0 6 -6 6 h-14 q-6 0 -6 -6z M70 64 q8 0 6 6 h-6" {...stroke} fill="#fff" />
@@ -141,9 +195,9 @@ export function LangMotif({ lang, className = '' }: { lang: string; className?: 
     return (
       <svg {...common}>
         {/* mountain, wave, sun */}
-        <circle cx="168" cy="34" r="16" fill="var(--color-accent)" stroke={ink} strokeWidth="3.2" />
+        <circle cx="168" cy="34" r="16" fill="var(--accent)" stroke={ink} strokeWidth="3.2" />
         <path d="M20 100 l60 -70 60 70z"{...{ ...stroke, fill: '#fff' }} />
-        <path d="M62 52 l18 -22 18 22 q-9 -6 -18 2 q-9 -8 -18 -2z" fill="var(--color-second)" stroke={ink} strokeWidth="3" />
+        <path d="M62 52 l18 -22 18 22 q-9 -6 -18 2 q-9 -8 -18 -2z" fill="var(--second)" stroke={ink} strokeWidth="3" />
         <path d="M6 108 q18 -18 36 0 q18 -18 36 0 q18 -18 36 0 q18 -18 36 0 q18 -18 36 0 q18 -18 36 0" {...stroke} />
       </svg>
     );
@@ -151,10 +205,10 @@ export function LangMotif({ lang, className = '' }: { lang: string; className?: 
     return (
       <svg {...common}>
         {/* layered hills, tea bowl, bamboo */}
-        <path d="M0 96 q40 -50 80 -10 q30 -40 70 -6 q30 -30 70 6"{...{ ...stroke, fill: 'var(--color-paper-deep)' }} />
+        <path d="M0 96 q40 -50 80 -10 q30 -40 70 -6 q30 -30 70 6"{...{ ...stroke, fill: 'var(--paper-deep)' }} />
         <path d="M0 110 q50 -34 110 -6 q60 -30 110 6" {...stroke} />
-        <path d="M150 74 h44 q-2 26 -22 26 q-20 0 -22 -26z" fill="var(--color-accent)" stroke={ink} strokeWidth="3.2" />
-        <path d="M30 104 v-80 M30 44 h0 M30 70 h0 M30 40 q14 -6 20 -18 M30 64 q-14 -4 -20 -16" {...stroke} stroke="var(--color-second)" strokeWidth={4} />
+        <path d="M150 74 h44 q-2 26 -22 26 q-20 0 -22 -26z" fill="var(--accent)" stroke={ink} strokeWidth="3.2" />
+        <path d="M30 104 v-80 M30 44 h0 M30 70 h0 M30 40 q14 -6 20 -18 M30 64 q-14 -4 -20 -16" {...stroke} stroke="var(--second)" strokeWidth={4} />
         <path d="M30 104 v-80" stroke={ink} strokeWidth="3.2" strokeDasharray="2 22" />
       </svg>
     );
@@ -163,9 +217,9 @@ export function LangMotif({ lang, className = '' }: { lang: string; className?: 
       {/* sv: forest, lake, sun */}
       <circle cx="170" cy="32" r="16" fill="#f6e48f" stroke={ink} strokeWidth="3.2" />
       {[[30, 100, 30], [60, 100, 44], [92, 100, 34]].map(([x, y, h]) => (
-        <path key={x} d={`M${x} ${y} l14 -${h} 14 ${h}z M${x + 14} ${y} v10`}{...{ ...stroke, fill: 'var(--color-accent)' }} />
+        <path key={x} d={`M${x} ${y} l14 -${h} 14 ${h}z M${x + 14} ${y} v10`}{...{ ...stroke, fill: 'var(--accent)' }} />
       ))}
-      <path d="M128 104 q40 -14 84 0"{...{ ...stroke, fill: 'var(--color-second)' }} />
+      <path d="M128 104 q40 -14 84 0"{...{ ...stroke, fill: 'var(--second)' }} />
       <path d="M6 110 h208" {...stroke} />
     </svg>
   );

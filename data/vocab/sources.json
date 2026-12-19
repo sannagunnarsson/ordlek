@@ -60,7 +60,7 @@
   "license": "CC BY-SA 4.0 and GFDL",
   "licenseUrl": "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
   "attribution": "Dictionary data from English Wiktionary (https://en.wiktionary.org), extracted by Wiktextract (https://github.com/tatuylonen/wiktextract) via kaikki.org; CC BY-SA 4.0.",
-  "usedFor": "fr/sv: English glosses, noun gender, plurals, verb conjugations, Swedish inflections"
+  "usedFor": "fr/sv/es/it: English glosses, noun gender, plurals, adjective forms, verb conjugations, regional labels, Swedish inflections"
  },
  {
   "id": "wiktionary-trans",
@@ -69,7 +69,7 @@
   "license": "CC BY-SA 4.0 and GFDL",
   "licenseUrl": "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
   "attribution": "Swedish equivalents from the translation tables of English Wiktionary entries (https://en.wiktionary.org), Wiktionary contributors, extracted by Wiktextract (https://github.com/tatuylonen/wiktextract) via kaikki.org; CC BY-SA 4.0. Pairings are anchored on the same translation-table sense and ranked automatically; not reviewed per entry.",
-  "usedFor": "zh/fr/ja: translations.sv (ja only where JMdict has no Swedish gloss)"
+  "usedFor": "zh/fr/ja/es/it: translations.sv (ja only where JMdict has no Swedish gloss)"
  },
  {
   "id": "cedict-full",
@@ -97,6 +97,15 @@
   "licenseUrl": "https://spraakbanken.gu.se/en/resources/kelly",
   "attribution": "Kilgarriff, A., Charalabopoulou, F., Gavrilidou, M., Johannessen, J.B., Khalil, S., Johansson Kokkinakis, S., Lew, R., Sharoff, S., Vadlapudi, R., Volodina, E. (2014) Corpus-based vocabulary lists for language learners for nine languages. Language Resources and Evaluation 48(1). Swedish Kelly list, Språkbanken, University of Gothenburg.",
   "usedFor": "sv: word list, CEFR level, frequency (words per million)"
+ },
+ {
+  "id": "freqwords",
+  "name": "FrequencyWords (OpenSubtitles 2018 word frequency lists) by Hermit Dave",
+  "url": "https://github.com/hermitdave/FrequencyWords",
+  "license": "CC BY-SA 4.0 (content), MIT (code)",
+  "licenseUrl": "https://github.com/hermitdave/FrequencyWords#license",
+  "attribution": "Word frequency lists by Hermit Dave (https://github.com/hermitdave/FrequencyWords), generated from the OpenSubtitles 2018 corpus (http://opus.nlpl.eu/OpenSubtitles2018.php); content CC BY-SA 4.0.",
+  "usedFor": "es/it: word-form frequency, used to rank lemmas (freqRank) and to estimate CEFR bands"
  },
  {
   "id": "tatoeba",

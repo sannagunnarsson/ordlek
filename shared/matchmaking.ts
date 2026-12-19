@@ -16,15 +16,25 @@ export interface PlannedMatch {
 }
 export interface MatchPlan {
   matches: PlannedMatch[];
-  unmatched: { userId: string; reason: 'no_partner_same_language' }[];
+  unmatched: { userId: string; reason: 'no_partner_same_language' | 'blocked' }[];
 }
 
 export const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
-function partitionCost(order: string[], history: Map<string, number>): number {
+/** A blocked pair outweighs any realistic repeat history, so the search avoids it whenever another arrangement exists. */
+const BLOCKED_COST = 10_000;
+
+function partitionCost(order: string[], history: Map<string, number>, blocked: Set<string>): number {
   let cost = 0;
   const groups = chunk(order);
-  for (const g of groups) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) cost += history.get(pairKey(g[i], g[j])) ?? 0;
+  for (const g of groups) {
+    for (let i = 0; i < g.length; i++) {
+      for (let j = i + 1; j < g.length; j++) {
+        const k = pairKey(g[i], g[j]);
+        cost += (history.get(k) ?? 0) + (blocked.has(k) ? BLOCKED_COST : 0);
+      }
+    }
+  }
   return cost;
 }
 
@@ -43,9 +53,10 @@ function chunk(order: string[]): string[][] {
 
 /**
  * @param history recent pairing counts (pairKey → count). Higher = matched more recently/often.
+ * @param blocked pairKeys of users where either has blocked the other: never matched together (they stay unmatched if unavoidable).
  * @param seed e.g. `${groupId}:${day}` — same inputs always produce the same plan.
  */
-export function planMatches(players: MatchPlayer[], history: Map<string, number>, seed: string, attempts = 60): MatchPlan {
+export function planMatches(players: MatchPlayer[], history: Map<string, number>, seed: string, attempts = 60, blocked: Set<string> = new Set()): MatchPlan {
   const byLang = new Map<LangCode, string[]>();
   for (const p of [...players].sort((a, b) => a.userId.localeCompare(b.userId))) {
     if (!byLang.has(p.lang)) byLang.set(p.lang, []);
@@ -60,16 +71,21 @@ export function planMatches(players: MatchPlayer[], history: Map<string, number>
     }
     const rng = seededRng(`${seed}:${lang}`);
     let best: string[] = shuffle(ids, rng);
-    let bestCost = partitionCost(best, history);
+    let bestCost = partitionCost(best, history, blocked);
     for (let k = 1; k < attempts && bestCost > 0; k++) {
       const cand = shuffle(ids, rng);
-      const c = partitionCost(cand, history);
+      const c = partitionCost(cand, history, blocked);
       if (c < bestCost) {
         best = cand;
         bestCost = c;
       }
     }
     for (const g of chunk(best)) {
+      const hasBlock = g.some((a, i) => g.some((b, j) => j > i && blocked.has(pairKey(a, b))));
+      if (hasBlock) {
+        plan.unmatched.push(...g.map((userId) => ({ userId, reason: 'blocked' as const })));
+        continue;
+      }
       const links = g.map((author, i) => ({ author, translator: g[(i + 1) % g.length] }));
       plan.matches.push({ lang, kind: g.length === 3 ? 'trio' : 'pair', members: g, links });
     }

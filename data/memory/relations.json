@@ -1,0 +1,137 @@
+{
+ "_about": "Hand-picked word relations, read by server/services/lexicon.ts. synonyms/antonyms/confused are applied in both directions; semantic is one-way. Ids that do not exist are ignored. Antonyms are plain opposites; nothing here is generated.",
+ "zh:大:adjective": {
+  "antonyms": [
+   "zh:小:adjective"
+  ]
+ },
+ "zh:多:adjective": {
+  "antonyms": [
+   "zh:少:adjective"
+  ]
+ },
+ "zh:好:adjective": {
+  "antonyms": [
+   "zh:坏:adjective"
+  ]
+ },
+ "zh:长:adjective": {
+  "antonyms": [
+   "zh:短:adjective"
+  ]
+ },
+ "zh:新:adjective": {
+  "antonyms": [
+   "zh:旧:adjective"
+  ]
+ },
+ "zh:快:adjective": {
+  "antonyms": [
+   "zh:慢:adjective"
+  ]
+ },
+ "zh:爱:verb": {
+  "antonyms": [
+   "zh:恨:verb"
+  ]
+ },
+ "zh:买:verb": {
+  "antonyms": [
+   "zh:卖:verb"
+  ]
+ },
+ "zh:来:verb": {
+  "antonyms": [
+   "zh:去:verb"
+  ]
+ },
+ "zh:知道:verb": {
+  "confused": [
+   "zh:认识:verb"
+  ]
+ },
+ "zh:看:verb": {
+  "confused": [
+   "zh:看见:verb"
+  ]
+ },
+ "zh:听:verb": {
+  "confused": [
+   "zh:听见:verb"
+  ]
+ },
+ "zh:会:verb": {
+  "confused": [
+   "zh:可以:verb"
+  ]
+ },
+ "zh:想:verb": {
+  "confused": [
+   "zh:要:verb"
+  ]
+ },
+ "sv:stor:adjective": {
+  "antonyms": [
+   "sv:liten:adjective"
+  ]
+ },
+ "sv:gammal:adjective": {
+  "antonyms": [
+   "sv:ny:adjective"
+  ]
+ },
+ "sv:bra:adjective": {
+  "antonyms": [
+   "sv:dålig:adjective"
+  ]
+ },
+ "sv:veta:verb": {
+  "confused": [
+   "sv:känna:verb",
+   "sv:kunna:verb"
+  ]
+ },
+ "fr:grand:adjective": {
+  "antonyms": [
+   "fr:petit:adjective"
+  ]
+ },
+ "fr:chaud:adjective": {
+  "antonyms": [
+   "fr:froid:adjective"
+  ]
+ },
+ "fr:vieux:adjective": {
+  "antonyms": [
+   "fr:nouveau:adjective"
+  ]
+ },
+ "fr:savoir:verb": {
+  "confused": [
+   "fr:connaître:verb"
+  ]
+ },
+ "fr:bon:adjective": {
+  "antonyms": [
+   "fr:mauvais:adjective"
+  ],
+  "confused": [
+   "fr:bien:adverb"
+  ]
+ },
+ "ja:大きい:adjective": {
+  "antonyms": [
+   "ja:小さい:adjective"
+  ]
+ },
+ "ja:新しい:adjective": {
+  "antonyms": [
+   "ja:古い:adjective"
+  ]
+ },
+ "ja:見る:verb": {
+  "confused": [
+   "ja:聞く:verb"
+  ]
+ }
+}

@@ -251,6 +251,9 @@ export async function statsFor(userId: string, today: string) {
     wordsStudied: Number(words?.n ?? 0), wordsKnown: Number(words?.known ?? 0), wordsPerLang: Object.fromEntries(perLang.map((p) => [p.lang, Number(p.n)])),
     wordAccuracy: Number(wordAcc?.n) ? Number(wordAcc!.ok) / Number(wordAcc!.n) : null,
     translationAccuracy: Number(trAcc?.n) ? Number(trAcc!.ok) / Number(trAcc!.n) : null,
+    // the counts behind both percentages, so the UI never shows a bare ratio
+    wordAnswers: { ok: Number(wordAcc?.ok ?? 0), n: Number(wordAcc?.n ?? 0) },
+    translationAnswers: { ok: Number(trAcc?.ok ?? 0), n: Number(trAcc?.n ?? 0) },
     weeklyWords, recentMatches,
     matchesPlayed: Number(matches?.n ?? 0), totalPoints: Number(points?.n ?? 0), weeklyWins: Number(wins?.n ?? 0),
   };

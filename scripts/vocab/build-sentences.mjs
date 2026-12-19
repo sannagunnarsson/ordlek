@@ -12,7 +12,7 @@ import { isBlocked, isPunct, wordTokens, segment, numberedToMarks, markSyllable,
 
 import { join } from 'node:path';
 
-const CODE = { fr: 'fra', sv: 'swe', zh: 'cmn', ja: 'jpn' };
+const CODE = { fr: 'fra', sv: 'swe', zh: 'cmn', ja: 'jpn', es: 'spa', it: 'ita' };
 const BANK_MAX = 3000, BANK_MIN = 2500, EXAMPLES = 3;
 const T = (f) => join(RAW, 'tatoeba', f);
 
@@ -81,6 +81,8 @@ const CLAUSE = {
   ja: new Set(['けど', 'けれど', 'けれども', 'ので', 'のに', 'ながら', 'たら', 'れば', 'ても', 'でも', 'から', 'し']),
   fr: new Set(['que', 'qui', 'quand', 'parce', 'lorsque', 'si', 'mais', 'dont', 'où', 'puisque', 'quoique', 'pendant']),
   sv: new Set(['som', 'att', 'när', 'eftersom', 'om', 'men', 'medan', 'därför', 'fast', 'innan', 'trots', 'vilket']),
+  es: new Set(['que', 'quien', 'cuando', 'porque', 'si', 'pero', 'donde', 'aunque', 'mientras', 'cuyo', 'pues', 'sino']),
+  it: new Set(['che', 'chi', 'quando', 'perché', 'se', 'ma', 'dove', 'sebbene', 'mentre', 'cui', 'poiché', 'benché']),
 };
 const JA_PARTICLES = new Set(['は', 'が', 'を', 'に', 'で', 'と', 'も', 'へ', 'の', 'や', 'から', 'まで', 'より']);
 const PERSONAL_I = /\b(I|I'm|I'll|I've|I'd)\b/;
@@ -130,7 +132,8 @@ export function scoreCandidate(ctx, cand) {
   if (PAST.test(en)) use -= 0.4;
   if (NAMES.test(en)) use -= 0.3;
   if (!cand.endsOk) use -= 0.5;
-  if (cand.sv.length) use += 0.8;
+  // Swedish translation: a direct Tatoeba link weighs more than Tatoeba's indirect one (via an English translation).
+  if (cand.sv.length) use += ctx.svBonus ? (cand.svIndirect ? ctx.svBonus * 0.7 : ctx.svBonus) : 0.8;
   if (cand.reviewed) use += 0.4;
   if (cand.hasReading) use += 0.3;
   if (ctx.kanaOnly) use -= 1.5;
@@ -173,15 +176,23 @@ function cedictPinyin(tokens, cedict, hskPy) {
 }
 
 // ---------------------------------------------------------------- main
-export async function buildSentences(all) {
-  const cedict = loadCedict();
-  const trans = loadTranscriptions();
-  const tradSet = tradOnlyChars();
+/**
+ * opts.svIndirect: when a sentence has no direct Swedish translation, use Tatoeba's indirect one (a Swedish sentence linked to
+ *   the English translation that is shown), as tatoeba.org itself lists under "indirect translations". Marked svIndirect.
+ * opts.noWrite: don't write data/sentences (used by build-sv-examples.mjs, which only reads the picked examples).
+ * opts.svBonus: scoring weight of a Swedish translation (default 0.8, the iteration-3 value).
+ */
+export async function buildSentences(all, opts = {}) {
+  // CJK resources only when those languages are built (they are large)
+  const cedict = all.zh ? loadCedict() : new Map();
+  const trans = all.zh || all.ja ? loadTranscriptions() : { zh: new Map(), ja: new Map(), tradIds: new Set() };
+  const tradSet = all.zh ? tradOnlyChars() : new Set();
   const hskPy = new Map();
-  for (const e of readJson(join(RAW, 'hsk', 'complete.json'))) { const n = e.forms?.[0]?.transcriptions?.numeric; if (n && !hskPy.has(e.simplified)) hskPy.set(e.simplified, n); }
+  if (all.zh) for (const e of readJson(join(RAW, 'hsk', 'complete.json'))) { const n = e.forms?.[0]?.transcriptions?.numeric; if (n && !hskPy.has(e.simplified)) hskPy.set(e.simplified, n); }
   const jmWords = new Set();
-  for (const w of readJson(join(RAW, 'jmdict', 'jmdict-eng.json')).words) { for (const k of w.kanji) jmWords.add(k.text); for (const k of w.kana) jmWords.add(k.text); }
+  if (all.ja) for (const w of readJson(join(RAW, 'jmdict', 'jmdict-eng.json')).words) { for (const k of w.kanji) jmWords.add(k.text); for (const k of w.kana) jmWords.add(k.text); }
   const zhDict = new Set([...cedict.keys()].filter((w) => [...w].length <= 8));
+  const engSwe = opts.svIndirect ? links(T('eng-swe_links.tsv')) : new Map();
 
   const engNeed = new Set(), sweNeed = new Set();
   const per = {};
@@ -241,8 +252,10 @@ export async function buildSentences(all) {
       }
       if (!matched.size) continue;
       const enIds = en.slice(0, 3); enIds.forEach((x) => engNeed.add(x));
-      const sw = (toSwe.get(id) || []).slice(0, 2); sw.forEach((x) => sweNeed.add(x));
-      cands.push({ id, text: t, toks, len, matched, enIds, sw });
+      let sw = (toSwe.get(id) || []).slice(0, 2), svIndirect = false;
+      if (!sw.length && opts.svIndirect && lang !== 'sv') { sw = enIds.map((x) => (engSwe.get(x) || [])[0]).filter(Boolean).slice(0, 2); svIndirect = sw.length > 0; }
+      sw.forEach((x) => sweNeed.add(x));
+      cands.push({ id, text: t, toks, len, matched, enIds, sw, svIndirect });
     }
     per[lang] = { cands, formIds, formLv, byId };
   }
@@ -316,7 +329,7 @@ export async function buildSentences(all) {
       const list = byEntry.get(e.id);
       if (!list) continue;
       const L = lvIdx[e.level];
-      const ctx = { lang, L, enRe: gRe(e.translations.en), svRe: lang === 'sv' ? [] : gRe(e.translations.sv) };
+      const ctx = { lang, L, enRe: gRe(e.translations.en), svRe: lang === 'sv' ? [] : gRe(e.translations.sv), svBonus: opts.svBonus };
       const scored = list.map((c) => {
         const toks = c.toks.map((tk) => ({ ...tk, target: (formIds.get(cjk ? tk.t : tk.t.toLowerCase()) || new Set()).has(e.id) }));
         const r = scoreCandidate({ ...ctx, kanaOnly: c.matched.get(e.id) }, { ...c, toks });
@@ -334,6 +347,7 @@ export async function buildSentences(all) {
       e.examples = picked.map((s) => ({
         text: s.c.text,
         translations: { en: s.en, ...(s.c.sv.length && lang !== 'sv' ? { sv: s.c.sv[0] } : {}) },
+        ...(s.c.sv.length && s.c.svIndirect && lang !== 'sv' ? { svIndirect: true } : {}),
         ...readings(s.c),
         source: 'tatoeba:' + s.c.id,
       }));
@@ -358,7 +372,7 @@ export async function buildSentences(all) {
       length: c.len,
       level: LEVELS[lang][c.maxLv],
     }));
-    writeJson(join(SENT_OUT, `${lang}.json`), sents);
+    if (!opts.noWrite) writeJson(join(SENT_OUT, `${lang}.json`), sents);
     result[lang] = { bank: sents.length, withExample: withEx, withSvExample: withSv, entries: entries.length };
     console.log(`sentences ${lang}: bank ${sents.length}, candidates ${cands.length}, entries with example ${withEx}/${entries.length}, with Swedish example translation ${withSv}`);
   }

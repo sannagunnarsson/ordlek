@@ -47,10 +47,15 @@ export function weekDays(week: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
-/** Milliseconds until the next local midnight in `tz` (when a group's round ends). Ignores DST shifts (±1 h). */
+/** Milliseconds until the next local midnight in `tz` (when a group's round ends), DST-aware: a spring-forward day is 23 h, a fall-back day 25 h. */
 export function msUntilNextDay(tz: string, at: Date = new Date()): number {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(at);
-  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const elapsed = ((n('hour') * 60 + n('minute')) * 60 + n('second')) * 1000 + at.getMilliseconds();
-  return Math.max(0, 86_400_000 - elapsed);
+  const next = addDays(dayInTz(tz, at), 1);
+  // local midnight of `next` is within ±14 h of UTC midnight; step to the first instant whose local day is `next`
+  let lo = Date.parse(`${next}T00:00:00Z`) - 15 * 3600_000;
+  let hi = lo + 30 * 3600_000;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (dayInTz(tz, new Date(mid)) >= next) hi = mid; else lo = mid;
+  }
+  return Math.max(0, hi - at.getTime());
 }

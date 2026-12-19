@@ -104,10 +104,18 @@ describe('lexicon: notes, favourites, saved aids', () => {
     const a = await signup(ctx.app, 'anna');
     await addZh('zh:她:pronoun', '她', 'tā', ['she']);
     await addZh('zh:他:pronoun', '他', 'tā', ['he']);
+    await addZh('zh:它:pronoun', '它', 'ta1', ['it']);
+    await addZh('zh:塔:noun', '塔', 'tǎ', ['tower']);
     await addZh('zh:她们:pronoun', '她们', 'tāmen', ['they (female)']);
     const e = (await a.get(`/api/lexicon/${enc('zh:她:pronoun')}`)).data;
     expect(e.related.map((r: { lemma: string; reason: string }) => [r.lemma, r.reason])).toContainEqual(['她们', 'character']);
-    expect(e.similar.map((r: { lemma: string; reason: string }) => [r.lemma, r.reason])).toContainEqual(['他', 'sound']);
+    const sim = e.similar.map((r: { lemma: string; reason: string }) => [r.lemma, r.reason]);
+    // identical pronunciation (numbered pinyin ta1 = tā) is a homophone; the same syllable with another tone is 'tone'
+    expect(sim).toContainEqual(['他', 'homophone']);
+    expect(sim).toContainEqual(['它', 'homophone']);
+    expect(sim).toContainEqual(['塔', 'tone']);
+    expect(sim).not.toContainEqual(['他', 'tone']);
+    expect(sim.find((x: string[]) => x[0] === '她们')).toBeUndefined();
   });
 });
 
@@ -120,7 +128,7 @@ describe('lexicon seed data', () => {
     const first = await seedLexicon(ctx.client);
     const n1 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(first.aids).toBeGreaterThan(3);
-    expect(first.senses).toBe(1);
+    expect(first.senses).toBe(2); // 对 and 着 exist in this fixture
     await seedLexicon(ctx.client);
     const n2 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(n2).toEqual(n1);

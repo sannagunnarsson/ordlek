@@ -6,6 +6,7 @@ export interface Stats {
   xp: number; todayXp: number; level: number; into: number; span: number; streak: { current: number; longest: number }; today: string;
   calendar: { from: string; started: string; completed: string[]; active: string[] };
   wordsStudied: number; wordsKnown: number; wordAccuracy: number | null; translationAccuracy: number | null;
+  wordAnswers?: { ok: number; n: number }; translationAnswers?: { ok: number; n: number };
   matchesPlayed: number; totalPoints: number; weeklyWins: number;
   wordsPerLang?: Record<string, number>;
   weeklyWords?: { start: string; words: number }[];
@@ -49,13 +50,14 @@ export function StatsBlock({ s }: { s: Stats }) {
       </div>
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-        {[
-          [s.wordsStudied, t('wordsStudied')], [s.wordsKnown, t('wordsKnown')], [pct(s.wordAccuracy), t('accuracyWords')],
-          [s.matchesPlayed, t('matchesPlayed')], [pct(s.translationAccuracy), t('accuracyTranslations')], [s.weeklyWins, t('weeklyWins')],
-        ].map(([v, l]) => (
+        {([
+          [s.wordsStudied, t('wordsStudied')], [s.wordsKnown, t('wordsKnown')], [pct(s.wordAccuracy), t('accuracyWords'), s.wordAnswers],
+          [s.matchesPlayed, t('matchesPlayed')], [pct(s.translationAccuracy), t('accuracyTranslations'), s.translationAnswers], [s.weeklyWins, t('weeklyWins')],
+        ] as [string | number, string, { ok: number; n: number }?][]).map(([v, l, c]) => (
           <div key={String(l)} className="border-t-2 border-ink pt-2">
             <dt className="text-sm text-ink-soft first-letter:uppercase">{l}</dt>
             <dd className="text-3xl font-extrabold tabular-nums">{v}</dd>
+            {c && c.n > 0 && <dd className="text-xs text-ink-soft tabular-nums">{fill(t('statOfN'), { ok: c.ok, n: c.n })}</dd>}
           </div>
         ))}
       </dl>

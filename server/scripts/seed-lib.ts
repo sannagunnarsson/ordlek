@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { Client, InStatement } from '@libsql/client';
 import { get } from '../db.ts';
 import { LANG_CODES } from '../../shared/languages.ts';
+import { glossIssue } from '../../shared/text.ts';
 
 const DATA = join(process.cwd(), 'data');
 const read = <T>(p: string): T | null => (existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as T) : null);
@@ -10,22 +11,23 @@ const read = <T>(p: string): T | null => (existsSync(p) ? (JSON.parse(readFileSy
 interface VocabEntry {
   id: string; lang: string; lemma: string; reading?: string; traditional?: string; pos: string; level: string; levelSource: string;
   freqRank?: number; translations: Record<string, string[]>; grammar?: unknown; forms?: string[]; example?: unknown; examples?: unknown[]; illustration?: string; sources?: string[];
+  senses?: Sense[];
 }
 interface BankEntry { id: string; text: string; translations: Record<string, string[]>; words?: string[]; length?: number; pinyin?: string; ruby?: [string, string | null][] }
 
-const NOISY_GLOSS = /\b(passive voice|auxiliary|used to|indicates|or date|to day)\b|[;:]$/i;
 
 /**
  * Import-time cleanup (documented in docs/DATASETS.md):
  *  - Legacy guard: Swedish glosses from the old English pivot (`wiktionary-pivot`, no longer built) are dropped. The current
  *    sense-checked Wiktionary translation tables (`wiktionary-trans`) and JMdict Swedish pass through.
- *  - Noisy secondary English glosses are filtered and capped at 5.
+ *  - Noisy secondary English glosses are filtered with the generic rules in shared/text.ts glossIssue (fragments of split
+ *    Wiktionary glosses, unbalanced brackets, grammar jargon, "to must") and capped at 5.
  *  - Swedish surface forms are rebuilt from the curated inflection table only (Wiktionary form lists contain archaic/unrelated forms).
  */
 export function cleanEntry(v: VocabEntry): VocabEntry {
   const tr = { ...v.translations };
   if (v.sources?.includes('wiktionary-pivot') && !v.sources.includes('jmdict-swe')) delete tr.sv;
-  tr.en = (tr.en ?? []).filter((g, i) => i === 0 || (g.length <= 40 && !NOISY_GLOSS.test(g))).slice(0, 5);
+  tr.en = (tr.en ?? []).filter((g, i) => i === 0 || (g.length <= 40 && !/[;:]$/.test(g) && !glossIssue(g, v.pos))).slice(0, 5);
   let forms = v.forms ?? [v.lemma];
   if (v.lang === 'sv') {
     const g = (v.grammar ?? {}) as Record<string, unknown>;
@@ -40,38 +42,67 @@ async function chunked(c: Client, stmts: InStatement[]) {
   for (let i = 0; i < stmts.length; i += 400) await c.batch(stmts.slice(i, i + 400), 'write');
 }
 
-/** Upserts vocabulary + sentence bank from data/. Safe to re-run (keeps ids stable, so user history survives). */
-export async function seed(c: Client) {
+const hasTable = async (c: Client, name: string) =>
+  Boolean((await c.execute({ sql: "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", args: [name] })).rows.length);
+const columnsOf = async (c: Client, table: string) => new Set((await c.execute(`PRAGMA table_info(${table})`)).rows.map((r) => String(r.name)));
+
+async function seedSources(c: Client) {
   const sources = read<{ id: string; name: string; url?: string; license: string; licenseUrl?: string; attribution?: string; usedFor?: string }[]>(join(DATA, 'vocab', 'sources.json')) ?? [];
   await chunked(c, sources.map((s) => ({
     sql: 'INSERT OR REPLACE INTO vocab_sources (id, name, url, license, license_url, attribution, used_for) VALUES (?, ?, ?, ?, ?, ?, ?)',
     args: [s.id, s.name, s.url ?? null, s.license, s.licenseUrl ?? null, s.attribution ?? null, s.usedFor ?? null],
   })));
+}
+
+/** Upserts one language's vocabulary + sentence bank (+ the vocab_forms index). Idempotent; ids are stable. */
+export async function seedLang(c: Client, lang: string): Promise<number> {
+  const vocab = (read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []).map(cleanEntry).map(withSvExample).map(withOverride);
+  for (const v of vocab) if (v.senses) validateSenses(v.id, v.senses);
+  await chunked(c, vocab.map((v) => ({
+    sql: `INSERT INTO vocabulary (id, lang, lemma, reading, traditional, pos, level, level_source, freq_rank, translations, grammar, forms, example, illustration, sources, senses)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET lemma=excluded.lemma, reading=excluded.reading, traditional=excluded.traditional, pos=excluded.pos, level=excluded.level,
+            level_source=excluded.level_source, freq_rank=excluded.freq_rank, translations=excluded.translations, grammar=excluded.grammar, forms=excluded.forms,
+            example=excluded.example, illustration=excluded.illustration, sources=excluded.sources, senses=excluded.senses`,
+    args: [v.id, v.lang, v.lemma, v.reading ?? null, v.traditional ?? null, v.pos, v.level, v.levelSource, v.freqRank ?? null, JSON.stringify(v.translations),
+      JSON.stringify(v.grammar ?? {}), JSON.stringify(v.forms ?? [v.lemma]), v.example ? JSON.stringify({ ...(v.example as object), examples: v.examples ?? [] }) : null, v.illustration ?? null, JSON.stringify(v.sources ?? []),
+      v.senses ? JSON.stringify(v.senses) : null],
+  })));
+  const bank = read<BankEntry[]>(join(DATA, 'sentences', `${lang}.json`)) ?? [];
+  await chunked(c, bank.map((s) => ({
+    sql: `INSERT INTO sentence_bank (id, lang, text, translations, words, length, retired, extra) VALUES (?, ?, ?, ?, ?, ?, 0, ?)
+          ON CONFLICT(id) DO UPDATE SET text=excluded.text, translations=excluded.translations, words=excluded.words, length=excluded.length, retired=0, extra=excluded.extra`,
+    args: [s.id, lang, s.text, JSON.stringify(s.translations), JSON.stringify(s.words ?? []), s.length ?? s.text.length,
+      s.pinyin || s.ruby ? JSON.stringify({ pinyin: s.pinyin, ruby: s.ruby }) : null],
+  })));
+  // Retire rows the current bank no longer contains, in one statement after the upsert (a crash midway leaves the old
+  // pool active rather than an empty one). Nothing is deleted: answered sentences stay referenced by solo_attempts.
+  if (bank.length)
+    await c.execute({ sql: 'UPDATE sentence_bank SET retired = 1 WHERE lang = ? AND id NOT IN (SELECT value FROM json_each(?))', args: [lang, JSON.stringify(bank.map((b) => b.id))] });
+  await seedForms(c, lang);
+  return vocab.length;
+}
+
+/**
+ * Rebuilds the inflected-form index (vocab_forms, migration 005) for one language from vocabulary.forms: one row per
+ * (form, entry), tag 'lemma' for the headword. Reference data only; no-op when the table does not exist yet.
+ */
+export async function seedForms(c: Client, lang: string) {
+  if (!(await hasTable(c, 'vocab_forms'))) return;
+  await c.batch([
+    { sql: 'DELETE FROM vocab_forms WHERE lang = ?', args: [lang] },
+    { sql: `INSERT OR IGNORE INTO vocab_forms (lang, form, vocab_id, tag) SELECT lang, lower(lemma), id, 'lemma' FROM vocabulary WHERE lang = ?`, args: [lang] },
+    { sql: `INSERT OR IGNORE INTO vocab_forms (lang, form, vocab_id, tag)
+            SELECT v.lang, lower(trim(j.value)), v.id, 'form' FROM vocabulary v, json_each(CASE WHEN json_valid(v.forms) THEN v.forms ELSE '[]' END) j
+            WHERE v.lang = ? AND j.type = 'text' AND trim(j.value) <> ''`, args: [lang] },
+  ], 'write');
+}
+
+/** Upserts vocabulary + sentence bank from data/ for every language. Safe to re-run (keeps ids stable, so user history survives). */
+export async function seed(c: Client) {
+  await seedSources(c);
   const counts: Record<string, number> = {};
-  for (const lang of LANG_CODES) {
-    const vocab = (read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []).map(cleanEntry).map(withSvExample).map(withOverride);
-    await chunked(c, vocab.map((v) => ({
-      sql: `INSERT INTO vocabulary (id, lang, lemma, reading, traditional, pos, level, level_source, freq_rank, translations, grammar, forms, example, illustration, sources)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET lemma=excluded.lemma, reading=excluded.reading, traditional=excluded.traditional, pos=excluded.pos, level=excluded.level,
-              level_source=excluded.level_source, freq_rank=excluded.freq_rank, translations=excluded.translations, grammar=excluded.grammar, forms=excluded.forms,
-              example=excluded.example, illustration=excluded.illustration, sources=excluded.sources`,
-      args: [v.id, v.lang, v.lemma, v.reading ?? null, v.traditional ?? null, v.pos, v.level, v.levelSource, v.freqRank ?? null, JSON.stringify(v.translations),
-        JSON.stringify(v.grammar ?? {}), JSON.stringify(v.forms ?? [v.lemma]), v.example ? JSON.stringify({ ...(v.example as object), examples: v.examples ?? [] }) : null, v.illustration ?? null, JSON.stringify(v.sources ?? [])],
-    })));
-    const bank = read<BankEntry[]>(join(DATA, 'sentences', `${lang}.json`)) ?? [];
-    await chunked(c, bank.map((s) => ({
-      sql: `INSERT INTO sentence_bank (id, lang, text, translations, words, length, retired, extra) VALUES (?, ?, ?, ?, ?, ?, 0, ?)
-            ON CONFLICT(id) DO UPDATE SET text=excluded.text, translations=excluded.translations, words=excluded.words, length=excluded.length, retired=0, extra=excluded.extra`,
-      args: [s.id, lang, s.text, JSON.stringify(s.translations), JSON.stringify(s.words ?? []), s.length ?? s.text.length,
-        s.pinyin || s.ruby ? JSON.stringify({ pinyin: s.pinyin, ruby: s.ruby }) : null],
-    })));
-    // Retire rows the current bank no longer contains, in one statement after the upsert (a crash midway leaves the old
-    // pool active rather than an empty one). Nothing is deleted: answered sentences stay referenced by solo_attempts.
-    if (bank.length)
-      await c.execute({ sql: 'UPDATE sentence_bank SET retired = 1 WHERE lang = ? AND id NOT IN (SELECT value FROM json_each(?))', args: [lang, JSON.stringify(bank.map((b) => b.id))] });
-    counts[lang] = vocab.length;
-  }
+  for (const lang of LANG_CODES) counts[lang] = await seedLang(c, lang);
   await seedLexicon(c);
   return counts;
 }
@@ -127,6 +158,7 @@ export async function seedLexicon(c: Client) {
   const ids = new Set((await c.execute('SELECT id FROM vocabulary')).rows.map((r) => String(r.id)));
   const stmts: InStatement[] = [];
   let senses = 0, aids = 0, examples = 0;
+  const pruneLangs: [string, string[]][] = [];
   for (const lang of LANG_CODES) {
     const ov = overridesFor(lang);
     for (const [vid, o] of Object.entries(ov)) {
@@ -138,7 +170,10 @@ export async function seedLexicon(c: Client) {
       stmts.push({ sql: 'UPDATE vocabulary SET senses = ? WHERE id = ?', args: [JSON.stringify(o.senses), vid] });
       senses++;
     }
-    const memory = read<MemoryAidEntry[]>(join(DATA, 'memory', `${lang}.json`)) ?? [];
+    // Only data/memory/<lang>.json is read (per language code); data/memory/relations.json is a different format and is skipped.
+    const memoryFile = read<MemoryAidEntry[]>(join(DATA, 'memory', `${lang}.json`));
+    const memory = memoryFile ?? [];
+    if (memoryFile) pruneLangs.push([lang, memory.map((a) => a.id)]);
     for (const [i, a] of memory.entries()) {
       validateAid(a);
       if (!ids.has(a.vocabId)) continue;
@@ -162,6 +197,15 @@ export async function seedLexicon(c: Client) {
       examples++;
     }
   }
+  // Prune seeded aids whose ids were removed from the JSON files. Seeded rows only: a row created by a user (a user/owner
+  // column, if a later migration adds one) is never touched, nor are saved_memory_aids / word_notes.
+  const cols = await columnsOf(c, 'memory_aids');
+  const ownerCol = ['user_id', 'created_by', 'owner_id'].find((k) => cols.has(k));
+  for (const [lang, keep] of pruneLangs)
+    stmts.push({
+      sql: `DELETE FROM memory_aids WHERE lang = ? AND id LIKE ? AND id NOT IN (SELECT value FROM json_each(?))${ownerCol ? ` AND ${ownerCol} IS NULL` : ''}`,
+      args: [lang, `${lang}-%`, JSON.stringify(keep)],
+    });
   await chunked(c, stmts);
   return { senses, aids, examples };
 }
@@ -172,7 +216,7 @@ export async function seedIfEmpty(c: Client) {
     const counts = await seed(c);
     console.log('seeded vocabulary', counts);
   } else {
-    // reference data added in iteration 3: cheap and idempotent, so refresh it on every start
+    // New languages (es/it in iteration 4) and the vocab_forms index are loaded by `npm run db:seed`, never at startup.
     await seedLexicon(c);
   }
 }

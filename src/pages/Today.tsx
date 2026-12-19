@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ReportEvaluation, useEvaluationMessage, type Evaluation } from '../components/EvaluationNote';
 import { Link } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError, enqueue } from '../lib/api';
@@ -14,7 +15,7 @@ import { scriptProblem } from '../../shared/ime/script';
 
 interface Slot { slot: number; status: 'new' | 'correct' | 'incorrect' | 'revealed'; lastAnswer: string | null; replaced: boolean; word: Word }
 interface TodayData {
-  lang: string; day: string; level: string; source: string; groupId: string | null; words: Slot[]; completed: boolean; streakToday: boolean; ai: boolean;
+  lang: string; day: string; level: string; source: string; groupId: string | null; groupName?: string | null; words: Slot[]; completed: boolean; streakToday: boolean; ai: boolean;
   sentence: { id: string; text: string; intendedTranslation: string; vocabId: string; wordFound: boolean } | null;
   progress: { xp: number; todayXp: number; level: number; into: number; span: number; streak: { current: number; longest: number } };
 }
@@ -50,6 +51,19 @@ function duelStateOf(groups: MatchGroup[] | null, failed: boolean): DuelState {
   return 'complete';
 }
 
+/**
+ * Where today's sentence is, from the server's matches (never from the mere fact that it was saved):
+ *   delivered - assigned to an opponent who will translate it (names them)
+ *   saved     - stored; no opponent has it (alone in the group, no compatible partner, or no group)
+ *   unknown   - matches still loading or failed
+ */
+type Delivery = { kind: 'delivered'; to: string[] } | { kind: 'saved' } | { kind: 'unknown' };
+function deliveryOf(groups: MatchGroup[] | null): Delivery {
+  if (!groups) return { kind: 'unknown' };
+  const to = groups.flatMap((g) => g.exchanges.filter((e) => e.role === 'author' && e.sentence).map((e) => nameOf(e.translator)));
+  return to.length ? { kind: 'delivered', to: [...new Set(to)] } : { kind: 'saved' };
+}
+
 export function Today() {
   const { t, lang: ui } = useT();
   const { me, setMe } = useSession();
@@ -78,6 +92,8 @@ export function Today() {
   if (!data) return null;
   const p = data.progress;
   const patchSlot = (slot: number, patch: Partial<Slot>) => {
+    // stay on Learn so the last answer's feedback stays visible; the learner moves on with its Next button
+    setStage((cur) => cur ?? 'learn');
     const words = data.words.map((w) => (w.slot === slot ? { ...w, ...patch } : w));
     today.setData({ ...data, words });
     if (words.every((w) => w.status !== 'new')) today.reload(); // refresh XP and completion from the server
@@ -135,7 +151,7 @@ export function Today() {
         )}
         {current === 'create' && (
           data.sentence ? (
-            <SentSentence s={data.sentence} lang={data.lang} words={data.words} onNext={() => setStage('duel')} />
+            <SentSentence s={data.sentence} lang={data.lang} words={data.words} delivery={deliveryOf(matches.data?.groups ?? null)} onNext={() => setStage('duel')} />
           ) : attempted ? (
             <SentenceWriter data={data} opponent={opponentOf(matches.data?.groups ?? null)} onSent={() => { reloadAll(); setStage('duel'); }} />
           ) : (
@@ -146,7 +162,7 @@ export function Today() {
           <DuelStage state={duel} groups={matches.data?.groups ?? []} lang={data.lang} error={matches.error} onChange={matches.reload} />
         )}
         {current === 'results' && (
-          <ResultsStage data={data} duel={duel} onStage={setStage} />
+          <ResultsStage data={data} duel={duel} delivery={deliveryOf(matches.data?.groups ?? null)} onStage={setStage} />
         )}
       </div>
     </Shell>
@@ -283,6 +299,12 @@ function LearnStage({ data, onPatch, onReplaced, onNext }: { data: TodayData; on
     <section aria-labelledby="s-learn">
       <h2 id="s-learn" className="sr-only">{t('stageLearn')}</h2>
       <p className="mb-4 text-ink-soft">{t('learnIntro')}</p>
+      {data.source === 'group' && data.groupId && (
+        <p className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full bg-accent/50 px-4 py-1.5 text-sm font-semibold ring-1 ring-ink">
+          <span aria-hidden="true">●</span>
+          <span className="truncate">{t('grpSharedWordsFrom').replace('{name}', data.groupName ?? '')}</span>
+        </p>
+      )}
       <div className="mb-5 grid grid-cols-3 gap-2" role="tablist" aria-label={t('stepWords')}>
         {data.words.map((w, i) => {
           const done = w.status !== 'new';
@@ -325,6 +347,8 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
   const [error, setError] = useState<string | null>(null);
   const [unsure, setUnsure] = useState<Word | null>(null);
   const [more, setMore] = useState(false);
+  const [judged, setJudged] = useState<{ answer: string; verdict: string } | null>(null);
+  const evaluationMessage = useEvaluationMessage();
   const resultRef = useRef<HTMLDivElement>(null);
   const done = s.status !== 'new';
   useEffect(() => {
@@ -350,14 +374,15 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ verdict: Slot['status'] | 'unsure'; method: string; explanation: string | null; answer?: string; word: Word }>(`/today/words/${s.slot}/answer`, { body: { answer, clientKey, lang } });
+      const r = await api<{ verdict: Slot['status'] | 'unsure'; method: string; explanation: string | null; answer?: string; word: Word; evaluation?: Evaluation }>(`/today/words/${s.slot}/answer`, { body: { answer, clientKey, lang } });
       if (r.verdict === 'unsure') {
         if (r.answer) setAnswer(r.answer); // the answer locked in before the meaning was shown
         setUnsure(r.word);
         setNote(t('selfCheckWord'));
         return;
       }
-      setNote(r.method === 'dictionary_typo' ? t('typoNote') : r.method === 'ai' ? `${t('aiJudged')}${r.explanation ? ': ' + r.explanation : ''}` : r.method === 'dictionary' ? t('dictionaryMatch') : null);
+      setNote(r.method === 'ai' ? `${t('aiJudged')}${r.explanation ? ': ' + r.explanation : ''}` : evaluationMessage(r.evaluation) ?? (r.method === 'dictionary_typo' ? t('typoNote') : r.method === 'dictionary' ? t('dictionaryMatch') : null));
+      setJudged({ answer, verdict: r.evaluation?.verdict ?? r.verdict });
       onPatch({ status: r.verdict, lastAnswer: answer, word: r.word });
     } catch (e2) {
       const ae = e2 as ApiError;
@@ -424,6 +449,9 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
       </div>
       <div ref={resultRef} tabIndex={-1} aria-live="polite" className="outline-none">
         {note && <p className="mx-4 mt-3 text-sm text-ink-soft">{note}</p>}
+        {judged && done && (s.status === 'incorrect' || judged.verdict !== 'correct') && (
+          <div className="mx-4"><ReportEvaluation vocabId={s.word.id} source="daily" exercise="daily_meaning" answer={judged.answer} expected={means.slice(0, 3).join(', ')} verdict={judged.verdict} /></div>
+        )}
         {error && <p role="alert" className="mx-4 mt-3 text-bad">{err(error)}</p>}
         {unsure && !done && (
           <div className="mx-2 -mt-1 space-y-4 rounded-b-[28px] rounded-t-md bg-white px-5 pb-5 pt-6 ring-1 ring-line">
@@ -476,7 +504,7 @@ function SentenceWriter({ data, opponent, onSent }: { data: TodayData; opponent:
   const chosen = data.words.find((w) => w.word.id === vocabId)?.word;
   const tl = me?.translationLang ?? 'en';
   const todayLemmas = useMemo(() => data.words.map((w) => w.word.lemma), [data.words]);
-  const targetWords = useMemo(() => data.words.map((w) => ({ lemma: w.word.lemma, traditional: w.word.traditional })), [data.words]);
+  const targetWords = useMemo(() => data.words.map((w) => ({ lemma: w.word.lemma, traditional: w.word.traditional, reading: w.word.reading })), [data.words]);
   // zh needs confirmed characters, ja kana/kanji; unconverted pinyin/romaji or an open IME composition blocks sending.
   const script = text.trim() ? scriptProblem(data.lang, text) : null;
   const blocked = pending || Boolean(script);
@@ -587,17 +615,20 @@ function SentenceWriter({ data, opponent, onSent }: { data: TodayData; opponent:
   );
 }
 
-function SentSentence({ s, lang, words, onNext }: { s: NonNullable<TodayData['sentence']>; lang: string; words: Slot[]; onNext: () => void }) {
+function SentSentence({ s, lang, words, delivery, onNext }: { s: NonNullable<TodayData['sentence']>; lang: string; words: Slot[]; delivery: Delivery; onNext: () => void }) {
   const { t } = useT();
   const w = words.find((x) => x.word.id === s.vocabId)?.word;
   return (
     <div>
       <div className="ticket rotate-[0.4deg] px-6 pb-6 pt-5">
-        <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-ink">{t('sentenceSent')}</span>
+        <span className="rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-ink">
+          {delivery.kind === 'delivered' ? fill(t('sentenceDelivered'), { name: delivery.to.join(', ') }) : t('sentenceSaved')}
+        </span>
         <p lang={lang} className={`mt-3 text-2xl font-semibold leading-snug text-accent [overflow-wrap:anywhere] ${isCjk(lang) ? 'cjk' : ''}`}>{s.text}</p>
         <p className="mt-2 text-white/70">{s.intendedTranslation}</p>
         {w && <p className="mt-3 text-sm text-white/60"><Headword lemma={w.lemma} reading={w.reading} lang={lang} /></p>}
       </div>
+      {delivery.kind === 'saved' && <p className="mt-4 text-ink-soft">{t('sentenceSavedHelp')}</p>}
       <div className="mt-5 flex justify-end"><button className="btn-ink" onClick={onNext}>{t('stageDuel')}</button></div>
     </div>
   );
@@ -659,7 +690,7 @@ function GroupDuel({ g, state, lang, onChange }: { g: MatchGroup; state: DuelSta
   if (state === 'alone')
     return <div className="space-y-2">{groupLink}<EmptyDuel mood="waiting" text={t('duelAlone')}><Link to={`/groups/${g.group.id}`} className="btn-ink">{t('inviteFriend')}</Link></EmptyDuel></div>;
   if (state === 'nomatch' || !opponent)
-    return <div className="space-y-2">{groupLink}<EmptyDuel mood="idle" text={g.unmatchedReason === 'no_partner_same_language' ? `${t('noPartner')} ${t('duelNoMatch')}` : t('duelNoMatch')} /></div>;
+    return <div className="space-y-2">{groupLink}<EmptyDuel mood="idle" text={g.unmatchedReason === 'no_partner_same_language' ? `${t('noPartner')} ${t('duelNoMatch')}` : t('duelNoMatch')}><Link to="/practice" className="btn-ghost">{t('navPractice')}</Link><Link to="/groups" className="btn-ghost">{t('joinGroup')}</Link></EmptyDuel></div>;
 
   const h = left == null ? null : Math.floor(left / 3_600_000);
   const m = left == null ? null : Math.floor((left % 3_600_000) / 60_000);
@@ -723,15 +754,17 @@ function Player({ u, label, score, align = 'left' }: { u: UserCard | null; label
 // ---------------------------------------------------------------------------
 // Stage 4: Results
 
-function ResultsStage({ data, duel, onStage }: { data: TodayData; duel: DuelState; onStage: (s: StageKey) => void }) {
+function ResultsStage({ data, duel, delivery, onStage }: { data: TodayData; duel: DuelState; delivery: Delivery; onStage: (s: StageKey) => void }) {
   const { t, n } = useT();
   const p = data.progress;
   const learned = data.words.filter((w) => w.status !== 'new').length;
   const duelDone = duel === 'complete';
-  const duelLabel = { turn: t('duelYourTurn'), waitingThem: t('duelWaitingThem'), pending: t('duelPending'), disputed: t('duelDisputed'), complete: t('duelComplete') }[duel as 'turn'];
+  // Personal learning (words + own sentence) decides the streak; the duel depends on other players and is optional.
+  const duelLabel = { turn: t('duelYourTurn'), waitingThem: t('duelWaitingThem'), pending: t('duelPending'), disputed: t('duelDisputed'), complete: t('duelComplete'), alone: t('duelNoOpponentShort'), nomatch: t('duelNoOpponentShort'), none: t('duelNoGroupShort') }[duel as 'turn'];
+  const sentenceDetail = !data.sentence ? t('checkTodo') : delivery.kind === 'delivered' ? fill(t('sentenceDelivered'), { name: delivery.to.join(', ') }) : t('sentenceSaved');
   const items: { label: string; detail: string; done: boolean; optional?: boolean; stage: StageKey }[] = [
     { label: t('checkWords'), detail: `${learned} / 3`, done: learned === 3, stage: 'learn' },
-    { label: t('checkChallenge'), detail: data.sentence ? '✓' : t('checkTodo'), done: Boolean(data.sentence), stage: 'create' },
+    { label: t('checkChallenge'), detail: sentenceDetail, done: Boolean(data.sentence), stage: 'create' },
   ];
   if (duelLabel) items.push({ label: t('checkDuel'), detail: duelLabel, done: duelDone, optional: true, stage: 'duel' });
   return (

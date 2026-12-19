@@ -58,7 +58,7 @@ export function rankSwedish(entry, groups, svEnglish = () => null, opts = {}) {
     else pos = cjk ? -0.75 : -2;
     const list = g[entry.lang] || [];
     let tIdx, readPen = 0;
-    if (entry.lang === 'fr') tIdx = list.indexOf(entry.lemma);
+    if (entry.lang === 'fr' || entry.lang === 'es' || entry.lang === 'it') tIdx = list.indexOf(entry.lemma);
     else tIdx = list.findIndex((x) => x[0] === entry.lemma || (entry.traditional && x[0] === entry.traditional));
     if (entry.lang === 'zh' && tIdx >= 0) {
       // the table's pinyin must be the entry's reading (会 huì "can" vs 会 kuài "accounting"; 打 dǎ vs dá "dozen")
@@ -113,12 +113,14 @@ export function cleanSv(raw) {
 export async function loadTransGroups() {
   const file = join(RAW, 'kaikki', 'en-trans.jsonl');
   if (!existsSync(file)) throw new Error('missing ' + file + ' (run scripts/vocab/download.mjs)');
-  const idx = { zh: new Map(), fr: new Map(), ja: new Map() };
+  const idx = { zh: new Map(), fr: new Map(), ja: new Map(), es: new Map(), it: new Map() };
   const add = (m, k, g) => { let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(g); };
   await forEachLine(file, (line) => {
     let g; try { g = JSON.parse(line); } catch { return; }
     for (const [w] of g.zh || []) add(idx.zh, w, g);
     for (const w of g.fr || []) add(idx.fr, w, g);
+    for (const w of g.es || []) add(idx.es, w, g);
+    for (const w of g.it || []) add(idx.it, w, g);
     for (const [w, alt] of g.ja || []) { add(idx.ja, w, g); if (alt && alt !== w) add(idx.ja, 'kana:' + alt, g); }
   });
   return idx;
@@ -144,7 +146,7 @@ export function groupsFor(entry, idx) {
   const m = idx[entry.lang];
   if (!m) return [];
   if (entry.lang === 'zh') return [...new Set([...(m.get(entry.lemma) || []), ...(entry.traditional ? m.get(entry.traditional) || [] : [])])];
-  if (entry.lang === 'fr') return m.get(entry.lemma) || [];
+  if (entry.lang === 'fr' || entry.lang === 'es' || entry.lang === 'it') return m.get(entry.lemma) || [];
   const kanaLemma = /^[\u3040-\u30ffー]+$/.test(entry.lemma);
   return (m.get(entry.lemma) || []).filter((g) => {
     const t = g.ja.find((x) => x[0] === entry.lemma);
@@ -152,15 +154,15 @@ export function groupsFor(entry, idx) {
   });
 }
 
-/** Adds translations.sv + source 'wiktionary-trans' to zh/fr entries and to ja entries without JMdict Swedish glosses. */
-export async function addSwedishGlosses(all) {
-  const idx = await loadTransGroups();
-  const svEnglish = await loadSwedishEnglish();
+/** Adds translations.sv + source 'wiktionary-trans' to zh/fr/es/it entries and to ja entries without JMdict Swedish glosses. */
+export async function addSwedishGlosses(all, preloaded = {}) {
+  const idx = preloaded.idx ?? await loadTransGroups();
+  const svEnglish = preloaded.svEnglish ?? await loadSwedishEnglish();
   // every POS the HSK list gives for a Chinese word (entries keep only the main one)
   const zhPos = new Map();
-  for (const h of readJson(join(RAW, 'hsk', 'complete.json'))) zhPos.set(h.simplified, new Set((h.pos || []).map((p) => HSK_POS[p]).filter(Boolean)));
+  if (all.zh) for (const h of readJson(join(RAW, 'hsk', 'complete.json'))) zhPos.set(h.simplified, new Set((h.pos || []).map((p) => HSK_POS[p]).filter(Boolean)));
   const stats = {};
-  for (const lang of ['zh', 'fr', 'ja']) {
+  for (const lang of ['zh', 'fr', 'ja', 'es', 'it'].filter((l) => all[l])) {
     let n = 0;
     for (const e of all[lang]) {
       e.sources = e.sources.filter((s) => s !== 'wiktionary-pivot');

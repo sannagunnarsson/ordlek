@@ -330,14 +330,6 @@
   "source": "Ordlek (hand-written)"
  },
  {
-  "id": "zh-好看-components",
-  "vocabId": "zh:好看:adjective",
-  "kind": "components",
-  "sv": "好看 = 好 (bra) + 看 (titta): bra att titta på, alltså snygg eller sevärd.",
-  "en": "好看 = 好 (good) + 看 (look): good to look at, i.e. good-looking or worth watching.",
-  "source": "Ordlek (hand-written)"
- },
- {
   "id": "zh-爱-compare",
   "vocabId": "zh:爱:verb",
   "kind": "compare",
@@ -425,11 +417,19 @@
   "source": "Ordlek (hand-written)"
  },
  {
+  "id": "zh-会-association",
+  "vocabId": "zh:会:verb",
+  "kind": "association",
+  "sv": "Tänk på en färdighet du har lärt dig, till exempel att simma. Du kan det för att du har lärt dig det – det är då du säger 会.",
+  "en": "Think of a skill you have learned, such as swimming. You can do it because you learned it – that is when you say 会.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
   "id": "zh-会-grammar",
   "vocabId": "zh:会:verb",
   "kind": "grammar",
-  "sv": "会 används för inlärda färdigheter: sådant man har lärt sig, som att simma, köra bil eller tala ett språk.",
-  "en": "会 is for acquired abilities: things you have learned, like swimming, driving or speaking a language.",
+  "sv": "Subjekt + 会 + verb. 会 används för inlärda färdigheter: sådant man har lärt sig, som att simma, köra bil eller tala ett språk.",
+  "en": "Subject + 会 + verb. 会 is for acquired abilities: things you have learned, like swimming, driving or speaking a language.",
   "example": {
    "text": "我会游泳。",
    "reading": "Wǒ huì yóuyǒng.",
@@ -1002,8 +1002,8 @@
   "id": "zh-口-visual",
   "vocabId": "zh:口:classifier",
   "kind": "visual",
-  "sv": "口 är en öppen mun. Som räkneord räknar det personer i ett hushåll: 我家有四口人.",
-  "en": "口 is an open mouth. As a measure word it counts people in a household: 我家有四口人.",
+  "sv": "口 är en öppen mun.",
+  "en": "口 is an open mouth.",
   "source": "Ordlek (hand-written)"
  },
  {
@@ -1018,8 +1018,8 @@
   "id": "zh-月-visual",
   "vocabId": "zh:月:noun",
   "kind": "visual",
-  "sv": "月 som en halvmåne på högkant. Samma tecken betyder månad: 一月 (januari).",
-  "en": "月 as a crescent moon standing upright. The same character means month: 一月 (January).",
+  "sv": "月 som en månskära som står upprätt.",
+  "en": "月 as a crescent moon standing upright.",
   "source": "Ordlek (hand-written)"
  },
  {
@@ -1063,14 +1063,6 @@
   "source": "Ordlek (hand-written)"
  },
  {
-  "id": "zh-电视-components",
-  "vocabId": "zh:电视:noun",
-  "kind": "components",
-  "sv": "电视 = 电 (el) + 视 (titta, syn): tv.",
-  "en": "电视 = 电 (electric) + 视 (view): television.",
-  "source": "Ordlek (hand-written)"
- },
- {
   "id": "zh-电话-components",
   "vocabId": "zh:电话:noun",
   "kind": "components",
@@ -1087,14 +1079,6 @@
   "source": "Ordlek (hand-written)"
  },
  {
-  "id": "zh-飞机-components",
-  "vocabId": "zh:飞机:noun",
-  "kind": "components",
-  "sv": "飞机 = 飞 (flyga) + 机 (maskin): flygplan.",
-  "en": "飞机 = 飞 (fly) + 机 (machine): aeroplane.",
-  "source": "Ordlek (hand-written)"
- },
- {
   "id": "zh-火车-components",
   "vocabId": "zh:火车:noun",
   "kind": "components",
@@ -1108,14 +1092,6 @@
   "kind": "components",
   "sv": "汽车 = 汽 (ånga, gas) + 车 (fordon): bil. Jämför 火车 (tåg).",
   "en": "汽车 = 汽 (steam, gas) + 车 (vehicle): car. Compare 火车 (train).",
-  "source": "Ordlek (hand-written)"
- },
- {
-  "id": "zh-再见-components",
-  "vocabId": "zh:再见:verb",
-  "kind": "components",
-  "sv": "再见 = 再 (igen) + 见 (se): vi ses igen, hej då.",
-  "en": "再见 = 再 (again) + 见 (see): see you again, goodbye.",
   "source": "Ordlek (hand-written)"
  },
  {
@@ -1146,14 +1122,6 @@
   "kind": "grammar",
   "sv": "睡觉 är ett verb + objekt-ord. Därför: 睡了八个小时的觉 eller enklare 睡了八个小时.",
   "en": "睡觉 is a verb + object word. So: 睡了八个小时的觉, or simply 睡了八个小时.",
-  "source": "Ordlek (hand-written)"
- },
- {
-  "id": "zh-起床-components",
-  "vocabId": "zh:起床:verb",
-  "kind": "components",
-  "sv": "起床 = 起 (resa sig) + 床 (säng): gå upp ur sängen. Jämför 睡觉 (sova).",
-  "en": "起床 = 起 (rise) + 床 (bed): get out of bed. Compare 睡觉 (sleep).",
   "source": "Ordlek (hand-written)"
  },
  {

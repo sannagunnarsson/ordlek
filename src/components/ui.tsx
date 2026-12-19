@@ -4,17 +4,13 @@ import { useT, POS_LABEL, type Key } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { Avatar, Mascot } from './art';
 import { flushQueue, queuedCount } from '../lib/api';
+import { LANGUAGES, LANG_CODES } from '../../shared/languages';
 
-export const LANG_NAME: Record<string, { en: string; sv: string; native: string }> = {
-  fr: { en: 'French', sv: 'Franska', native: 'Français' },
-  sv: { en: 'Swedish', sv: 'Svenska', native: 'Svenska' },
-  zh: { en: 'Mandarin', sv: 'Mandarin', native: '中文' },
-  ja: { en: 'Japanese', sv: 'Japanska', native: '日本語' },
-};
-export const LEVELS: Record<string, string[]> = {
-  fr: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], sv: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
-  zh: ['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6', 'HSK7'], ja: ['N5', 'N4', 'N3', 'N2', 'N1'],
-};
+// Derived from the language registry (shared/languages.ts): a new language appears here without further edits.
+export const LANG_NAME: Record<string, { en: string; sv: string; native: string }> = Object.fromEntries(
+  LANG_CODES.map((c) => [c, { en: LANGUAGES[c].names.en, sv: LANGUAGES[c].names.sv, native: LANGUAGES[c].nativeName }]),
+);
+export const LEVELS: Record<string, string[]> = Object.fromEntries(LANG_CODES.map((c) => [c, LANGUAGES[c].levels]));
 export const isCjk = (lang?: string | null) => lang === 'zh' || lang === 'ja';
 
 /** Target-language word with reading: furigana/pinyin as ruby. */
@@ -83,7 +79,11 @@ const NAV: { to: string; key: Key; icon: ReactNode }[] = [
   { to: '/progress', key: 'navStats', icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
 ];
 
-export function Shell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+/**
+ * App frame. `immersive` is the practice-session layout: no primary navigation (the session brings its own exit button),
+ * no bottom padding reserved for the floating bar, and the bottom safe area respected instead.
+ */
+export function Shell({ children, aside, immersive = false }: { children: ReactNode; aside?: ReactNode; immersive?: boolean }) {
   const { t } = useT();
   const { me } = useSession();
   const [online, setOnline] = useState(navigator.onLine);
@@ -101,9 +101,9 @@ export function Shell({ children, aside }: { children: ReactNode; aside?: ReactN
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `flex min-w-10 flex-col lg:flex-row items-center gap-1 lg:gap-3 rounded-full px-1.5 min-[360px]:px-3 py-2 lg:px-4 lg:py-3 text-[11px] min-[360px]:text-xs lg:text-base font-semibold transition-colors ${isActive ? 'bg-accent text-accent-ink' : 'text-white/80 hover:text-white'}`;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[1240px] gap-8 px-4 pb-28 pt-5 lg:px-8 lg:pb-10">
+    <div className={`mx-auto flex min-h-dvh max-w-[1240px] gap-8 px-[max(1rem,env(safe-area-inset-left))] pt-[max(1.25rem,env(safe-area-inset-top))] lg:px-8 ${immersive ? 'pb-0' : 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-ink">Skip to content</a>
-      <nav aria-label="Main" className="fixed inset-x-3 bottom-3 z-40 lg:sticky lg:inset-auto lg:top-5 lg:h-[calc(100dvh-40px)] lg:w-56 lg:shrink-0">
+      {!immersive && <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:sticky lg:inset-auto lg:top-5 lg:h-[calc(100dvh-40px)] lg:w-56 lg:shrink-0">
         <div className="flex items-center justify-around rounded-full bg-ink p-1.5 shadow-[0_8px_0_0_rgba(29,29,27,.15)] lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-[32px] lg:p-3">
           <NavLink to="/today" className="mb-6 hidden px-4 pt-3 text-2xl font-extrabold tracking-tight text-white lg:block">{t('appName')}</NavLink>
           {NAV.map((n) => (
@@ -117,7 +117,7 @@ export function Shell({ children, aside }: { children: ReactNode; aside?: ReactN
             {t('navMe')}
           </NavLink>
         </div>
-      </nav>
+      </nav>}
       <main id="main" className="min-w-0 flex-1">
         {!online && <p role="status" className="mb-4 rounded-2xl bg-ink px-4 py-3 text-sm text-white">{t('offline')}</p>}
         {synced > 0 && <p role="status" className="mb-4 rounded-2xl bg-accent px-4 py-3 text-sm">{t('synced')}: {synced}</p>}

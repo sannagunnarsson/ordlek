@@ -12,9 +12,9 @@ const sourceIds = new Set(sources.map((s) => s.id));
 for (const s of sources) for (const k of ['id', 'name', 'url', 'license', 'licenseUrl', 'attribution', 'usedFor']) if (!s[k]) err(`source ${s.id} missing ${k}`);
 const allIds = new Set();
 const isStr = (x) => typeof x === 'string' && x.length > 0;
-const gOk = (v) => isStr(v) || (Array.isArray(v) && v.every(isStr)) || (v && typeof v === 'object' && Object.values(v).every(isStr));
+const gOk = (v) => isStr(v) || typeof v === 'boolean' || (Array.isArray(v) && v.every(gOk)) || (!!v && typeof v === 'object' && Object.values(v).every(gOk));
 
-for (const lang of ['fr', 'sv', 'zh', 'ja']) {
+for (const lang of ['fr', 'sv', 'zh', 'ja', 'es', 'it']) {
   const arr = JSON.parse(readFileSync(join(OUT, `${lang}.json`), 'utf8'));
   const ids = new Set();
   const byLevel = {}; let sv = 0, ill = 0, ex = 0, freq = 0;
@@ -46,6 +46,8 @@ for (const lang of ['fr', 'sv', 'zh', 'ja']) {
       }
       if (!e.example || e.example.text !== e.examples[0].text) err(`${p}: example must equal examples[0]`);
     }
+    if (e.senses !== undefined && (!Array.isArray(e.senses) || e.senses.some((x) => !POS.has(x.pos) || !Array.isArray(x.en) || !x.en.length || (x.examples && !x.examples.every((i) => Number.isInteger(i) && i >= 0 && i < (e.examples?.length ?? 0)))))) err(`${p}: senses`);
+    if (e.grammar?.verb?.tenses && !Object.values(e.grammar.verb.tenses).every((t) => Array.isArray(t) && t.length === 6 && t.every(isStr))) err(`${p}: verb tenses`);
     if ((e.sources || []).includes('wiktionary-pivot')) err(`${p}: retired source wiktionary-pivot`);
     if (e.translations?.sv && e.sources.includes('wiktionary-trans') && e.translations.sv.length > 4) err(`${p}: too many sv glosses`);
     if (e.illustration !== undefined && !existsSync(join(ROOT, 'public', 'illustrations', e.illustration + '.svg'))) err(`${p}: illustration file missing`);

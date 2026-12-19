@@ -1,22 +1,60 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi, useSession } from '../lib/session';
 import { Mascot } from '../components/art';
-import { ErrorNote, LANG_NAME, LEVELS, PageTitle, Segmented, Shell, Spinner } from '../components/ui';
+import { ErrorNote, PageTitle, Shell, Spinner } from '../components/ui';
+import { Discover } from '../components/groups/Discover';
+import { GroupSettingsForm, valueFromGroup } from '../components/groups/SettingsForm';
+import { ReportsList } from '../components/groups/Reports';
+import { EmptyState, TabBar, fill, langName, levelText, relTime, useGerr } from '../components/groups/shared';
 
-interface GroupRow { id: string; name: string; role: string; members: number; lang: string | null; word_mode: string }
+interface GroupRow {
+  id: string; name: string; role: string; members: number; maxMembers: number; lang: string | null; word_mode: string; visibility: 'public' | 'private';
+  levelMin: string | null; levelMax: string | null; lastActivityAt: string | null; unread: number;
+}
 interface Invite { id: string; groupName: string; invitedBy: string }
+interface Pending { id: string; groupId: string; name: string; lang: string | null }
+type Tab = 'mine' | 'discover' | 'create' | 'reports';
 
 export default function Groups() {
-  const { t, err, n, lang: ui } = useT();
+  const { t } = useT();
   const nav = useNavigate();
-  const { data, error, reload } = useApi<{ groups: GroupRow[]; invites: Invite[] }>('/groups');
-  const [code, setCode] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [fail, setFail] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const tab = (['mine', 'discover', 'create', 'reports'] as const).find((x) => x === params.get('tab')) ?? 'mine';
+  const setTab = (x: Tab) => setParams(x === 'mine' ? {} : { tab: x }, { replace: true });
+  const { data, error, reload } = useApi<{ groups: GroupRow[]; invites: Invite[]; requests: Pending[]; siteAdmin: boolean }>('/groups');
+  const unread = data?.groups.reduce((n, g) => n + g.unread, 0) ?? 0;
+  return (
+    <Shell>
+      <PageTitle art={<Mascot mood="wave" size={72} />}>{t('groups')}</PageTitle>
+      {error && <ErrorNote code={error.code} onRetry={reload} />}
+      {!data && !error && <Spinner />}
+      {data && (
+        <>
+          <TabBar label={t('groups')} value={tab} onChange={setTab} tabs={[
+            { value: 'mine', label: t('gTabMine'), badge: unread, badgeLabel: fill(t('gUnreadLabel'), { n: unread }) },
+            { value: 'discover', label: t('gTabDiscover') },
+            { value: 'create', label: t('gTabCreate') },
+            ...(data.siteAdmin ? [{ value: 'reports' as const, label: t('gTabReports') }] : []),
+          ]} />
+          {tab === 'mine' && <Mine data={data} reload={reload} onDiscover={() => setTab('discover')} onCreate={() => setTab('create')} />}
+          {tab === 'discover' && <Discover onJoined={(id) => nav(`/groups/${id}`)} onCreate={() => setTab('create')} onRequested={reload} />}
+          {tab === 'create' && <CreateGroup onCreated={(id) => nav(`/groups/${id}`)} />}
+          {tab === 'reports' && data.siteAdmin && <ReportsList path="/admin/reports" help={t('grAdminHelp')} />}
+        </>
+      )}
+    </Shell>
+  );
+}
 
+function Mine({ data, reload, onDiscover, onCreate }: { data: { groups: GroupRow[]; invites: Invite[]; requests: Pending[] }; reload: () => void; onDiscover: () => void; onCreate: () => void }) {
+  const { t, err, n, lang: ui } = useT();
+  const gerr = useGerr();
+  const nav = useNavigate();
+  const [code, setCode] = useState('');
+  const [fail, setFail] = useState<string | null>(null);
   async function join(e: FormEvent) {
     e.preventDefault();
     setFail(null);
@@ -36,145 +74,81 @@ export default function Groups() {
       setFail((e2 as ApiError).code);
     }
   }
-
   return (
-    <Shell>
-      <PageTitle art={<Mascot mood="wave" size={72} />}>{t('groups')}</PageTitle>
-      {error && <ErrorNote code={error.code} onRetry={reload} />}
-      {!data && !error && <Spinner />}
-      {data && (
-        <>
-          {data.invites.length > 0 && (
-            <section className="mb-8">
-              <h2 className="mb-3 text-xl font-bold">{t('pendingInvites')}</h2>
-              <ul className="space-y-2">
-                {data.invites.map((i) => (
-                  <li key={i.id} className="flex flex-wrap items-center gap-3 rounded-[24px] bg-accent/50 p-4 ring-2 ring-ink">
-                    <p className="flex-1"><strong>{i.groupName}</strong> <span className="text-ink-soft">· {i.invitedBy}</span></p>
-                    <button className="btn-ink" onClick={() => answerInvite(i.id, true)}>{t('accept')}</button>
-                    <button className="btn-quiet" onClick={() => answerInvite(i.id, false)}>{t('decline')}</button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {data.groups.length === 0 && !creating && <p className="mb-6 text-lg text-ink-soft">{t('noGroupsYet')}</p>}
-          <ul className="mb-8 space-y-3">
-            {data.groups.map((g) => (
-              <li key={g.id}>
-                <Link to={`/groups/${g.id}`} data-lang={g.lang ?? undefined} className="flex items-center gap-4 rounded-[28px] bg-paper p-5 ring-2 ring-ink transition hover:-translate-y-0.5">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-2xl font-extrabold">{g.name.slice(0, 1).toUpperCase()}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xl font-bold">{g.name}</span>
-                    <span className="text-sm text-ink-soft">
-                      {n(g.members, 'member')} · {g.lang ? LANG_NAME[g.lang][ui] : ui === 'sv' ? 'blandade språk' : 'mixed languages'}
-                    </span>
-                  </span>
-                </Link>
+    <div className="space-y-8">
+      {data.invites.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-xl font-bold">{t('pendingInvites')}</h2>
+          <ul className="space-y-2">
+            {data.invites.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3 rounded-[24px] bg-accent/50 p-4 ring-2 ring-ink">
+                <p className="min-w-0 flex-1 [overflow-wrap:anywhere]"><strong>{i.groupName}</strong> <span className="text-ink-soft">· {i.invitedBy}</span></p>
+                <button className="btn-ink" onClick={() => answerInvite(i.id, true)}>{t('accept')}</button>
+                <button className="btn-quiet" onClick={() => answerInvite(i.id, false)}>{t('decline')}</button>
               </li>
             ))}
           </ul>
-
-          {creating ? (
-            <CreateGroup onCancel={() => setCreating(false)} onCreated={(id) => nav(`/groups/${id}`)} />
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <button className="btn-ink py-4 text-lg" onClick={() => setCreating(true)}>{t('newGroup')}</button>
-              <form onSubmit={join} className="flex gap-2">
-                <label htmlFor="code" className="sr-only">{t('inviteCode')}</label>
-                <input id="code" className="field py-3 text-base uppercase tracking-widest" placeholder={t('inviteCode')} value={code} onChange={(e) => setCode(e.target.value)} maxLength={16} />
-                <button className="btn-ghost shrink-0" disabled={code.trim().length < 4}>{t('join')}</button>
-              </form>
-            </div>
-          )}
-          {fail && <p role="alert" className="mt-3 text-bad">{err(fail)}</p>}
-        </>
+        </section>
       )}
-    </Shell>
+      {data.requests.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-xl font-bold">{t('gWaitingApproval')}</h2>
+          <ul className="space-y-2">
+            {data.requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-[22px] bg-white/70 p-4 ring-1 ring-line">
+                <p className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{r.name}</p>
+                <button className="btn-quiet" onClick={() => api(`/groups/${r.groupId}/request`, { method: 'DELETE', body: {} }).then(reload)}>{t('gWithdraw')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {data.groups.length === 0 ? (
+        <EmptyState title={t('gMineEmptyTitle')} actions={<><button className="btn-ink" onClick={onDiscover}>{t('gTabDiscover')}</button><button className="btn-ghost" onClick={onCreate}>{t('gTabCreate')}</button></>}>
+          {t('gMineEmptyBody')}
+        </EmptyState>
+      ) : (
+        <ul className="space-y-3">
+          {data.groups.map((g) => (
+            <li key={g.id}>
+              <Link to={`/groups/${g.id}`} data-lang={g.lang ?? undefined} className="flex items-center gap-4 rounded-[28px] bg-paper p-4 ring-2 ring-ink transition hover:-translate-y-0.5 sm:p-5">
+                <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent text-2xl font-extrabold text-accent-ink">{[...g.name][0]?.toUpperCase()}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xl font-bold [overflow-wrap:anywhere]">{g.name}</span>
+                  <span className="block text-sm text-ink-soft">
+                    {g.lang ? `${langName(g.lang, ui)} · ${levelText(g.levelMin, g.levelMax, t('gAllLevels'))}` : ui === 'sv' ? 'Blandade språk' : 'Mixed languages'} · {n(g.members, 'member')}
+                  </span>
+                  <span className="block text-xs text-ink-soft">
+                    {g.role === 'owner' ? t('gRoleOwner') : g.role === 'admin' ? t('gRoleMod') : ''}{g.role !== 'member' ? ' · ' : ''}{g.visibility === 'public' ? t('gcPublic') : t('gcPrivate')}
+                    {g.lastActivityAt ? ` · ${relTime(g.lastActivityAt, ui, t('gJustNow'))}` : ''}
+                  </span>
+                </span>
+                {g.unread > 0 && <span aria-label={fill(t('gUnreadLabel'), { n: g.unread })} className="grid min-w-7 shrink-0 place-items-center rounded-full bg-ink px-2 py-1 text-sm font-extrabold text-accent">{g.unread > 99 ? '99+' : g.unread}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={join} className="flex max-w-md gap-2">
+        <label htmlFor="code" className="sr-only">{t('inviteCode')}</label>
+        <input id="code" className="field min-w-0 py-3 text-base uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" placeholder={t('inviteCode')} value={code} onChange={(e) => setCode(e.target.value)} maxLength={16} autoComplete="off" />
+        <button className="btn-ghost shrink-0" disabled={code.trim().length < 4}>{t('join')}</button>
+      </form>
+      {fail && <p role="alert" className="text-bad">{gerr(fail) || err(fail)}</p>}
+    </div>
   );
 }
 
-export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel }: {
-  initial: { name: string; wordMode: 'shared' | 'individual'; allowMixedLanguages: boolean; allowMixedLevels: boolean; lang: string | null; level: string | null };
-  submitLabel: string; onSubmit: (v: typeof initial) => Promise<void>; onCancel?: () => void;
-}) {
-  const { t, err, lang: ui } = useT();
-  const [v, setV] = useState(initial);
-  const [fail, setFail] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const shared = v.wordMode === 'shared';
-  const needsLang = !v.allowMixedLanguages || shared;
-  const needsLevel = shared || !v.allowMixedLevels;
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setFail(null);
-    try {
-      await onSubmit({ ...v, lang: needsLang ? v.lang : null, level: needsLevel ? v.level : null, allowMixedLanguages: shared ? false : v.allowMixedLanguages });
-    } catch (e2) {
-      setFail((e2 as ApiError).code);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form onSubmit={submit} className="space-y-5 rounded-[28px] bg-white p-5 ring-2 ring-ink sm:p-6">
-      <div>
-        <label className="label" htmlFor="gname">{t('groupName')}</label>
-        <input id="gname" className="field" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} maxLength={40} required />
-      </div>
-      <div>
-        <p className="label">{t('wordMode')}</p>
-        <Segmented label={t('wordMode')} value={v.wordMode} onChange={(w) => setV({ ...v, wordMode: w, allowMixedLanguages: w === 'shared' ? false : v.allowMixedLanguages })}
-          options={[{ value: 'individual', label: t('wordModeIndividual') }, { value: 'shared', label: t('wordModeShared') }]} />
-      </div>
-      <label className={`flex items-center gap-3 ${shared ? 'opacity-50' : ''}`}>
-        <input type="checkbox" className="h-5 w-5 accent-ink" checked={v.allowMixedLanguages && !shared} disabled={shared} onChange={(e) => setV({ ...v, allowMixedLanguages: e.target.checked })} />
-        {t('mixedLanguages')}
-      </label>
-      {shared && <p className="-mt-3 text-sm text-ink-soft">{err('shared_words_require_single_language').split('.')[0]}.</p>}
-      <label className="flex items-center gap-3">
-        <input type="checkbox" className="h-5 w-5 accent-ink" checked={v.allowMixedLevels} onChange={(e) => setV({ ...v, allowMixedLevels: e.target.checked })} />
-        {t('mixedLevels')}
-      </label>
-      {needsLang && (
-        <div>
-          <label className="label" htmlFor="glang">{t('groupLanguage')}</label>
-          <select id="glang" className="field" value={v.lang ?? ''} onChange={(e) => setV({ ...v, lang: e.target.value || null, level: null })} required>
-            <option value="">—</option>
-            {Object.keys(LANG_NAME).map((l) => <option key={l} value={l}>{LANG_NAME[l][ui]}</option>)}
-          </select>
-        </div>
-      )}
-      {needsLevel && v.lang && (
-        <div>
-          <label className="label" htmlFor="glevel">{t('groupLevel')}</label>
-          <select id="glevel" className="field" value={v.level ?? ''} onChange={(e) => setV({ ...v, level: e.target.value || null })} required>
-            <option value="">—</option>
-            {LEVELS[v.lang].map((l) => <option key={l} value={l}>{l}</option>)}
-          </select>
-        </div>
-      )}
-      {fail && <p role="alert" className="text-bad">{err(fail)}</p>}
-      <div className="flex gap-3">
-        {onCancel && <button type="button" className="btn-ghost" onClick={onCancel}>{t('back')}</button>}
-        <button className="btn-ink" disabled={busy || !v.name.trim()}>{submitLabel}</button>
-      </div>
-    </form>
-  );
-}
-
-function CreateGroup({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => void }) {
+function CreateGroup({ onCreated }: { onCreated: (id: string) => void }) {
   const { t } = useT();
   const { me } = useSession();
   const myLang = me?.activeLang ?? null;
   return (
     <GroupSettingsForm
-      initial={{ name: '', wordMode: 'individual', allowMixedLanguages: true, allowMixedLevels: true, lang: myLang, level: me?.languages.find((l) => l.lang === myLang)?.level ?? null }}
-      submitLabel={t('create')} onCancel={onCancel}
-      onSubmit={async (v) => {
-        const g = await api<{ id: string }>('/groups', { body: { ...v, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
+      initial={{ ...valueFromGroup({ name: '', visibility: 'private', lang: myLang, level: null, wordMode: 'individual', allowMixedLanguages: false, allowMixedLevels: true }), maxMembers: 10 }}
+      submitLabel={t('gcCreate')}
+      onSubmit={async (body) => {
+        const g = await api<{ id: string }>('/groups', { body: { ...body, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } });
         onCreated(g.id);
       }}
     />

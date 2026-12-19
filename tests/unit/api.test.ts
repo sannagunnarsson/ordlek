@@ -225,8 +225,8 @@ describe('competitive play', () => {
   it('enforces explicit group compatibility rules', async () => {
     const a = await signup(ctx.app, 'anna');
     const s = await signup(ctx.app, 'sven', 'sv');
-    expect((await a.post('/api/groups', { name: 'x', wordMode: 'shared', allowMixedLanguages: true })).data.error).toBe('shared_words_require_single_language');
-    const g = (await a.post('/api/groups', { name: 'Fr', wordMode: 'shared', allowMixedLanguages: false, lang: 'fr', level: 'A1' })).data;
+    expect((await a.post('/api/groups', { name: 'Xyz', wordMode: 'shared', allowMixedLanguages: true })).data.error).toBe('shared_words_require_single_language');
+    const g = (await a.post('/api/groups', { name: 'Fra', wordMode: 'shared', allowMixedLanguages: false, lang: 'fr', level: 'A1' })).data;
     const r = await s.post('/api/groups/join', { code: g.inviteCode });
     expect(r.status).toBe(409);
     expect(r.data.error).toBe('language_mismatch');

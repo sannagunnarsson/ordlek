@@ -1,23 +1,28 @@
 // IME-safe target-language input with built-in writing help for learners without a Chinese/Japanese keyboard.
 //   zh: Pinyin (built-in pinyin → hanzi) · Hanzi (own keyboard / native IME) · Ordbrickor (word tiles)
 //   ja: Romaji (romaji → kana → kanji, two visible steps) · Kana (own keyboard / native IME) · Ordbrickor
-//   fr, sv: a plain field.
+//   es, it, fr, sv: a plain field with an optional accent toolbar (LANGUAGES[lang].specialChars).
+// Candidates are shown whole phrase first, then multi-character words, then single characters (shared/ime/order.ts),
+// with sv/en meanings from the learner's own word tiles where known. Technical help, licences and settings sit in a
+// "Tips and settings" disclosure so the default view stays simple.
 // `value`/`onChange` only ever carry confirmed text. Unconverted pinyin/romaji lives in a separate buffer that is
 // shown as unconfirmed, and native IME composition is never reported as a change until it ends.
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CompositionEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
 import { useT, type Key } from '../../lib/i18n';
 import { api } from '../../lib/api';
-import { ReadingText, ReadingToggle } from '../reading';
+import { ReadingText, ReadingToggle, useReadingAids } from '../reading';
 import { isImeComposing } from './composition';
 import { useImeDict } from './dicts';
-import { zhCandidates, zhPhrase, restAfter, parsePinyin, entryPinyin, MAX_WORD_SYLLABLES, type ZhDict, type ZhCandidate } from '../../../shared/ime/pinyin';
-import { romajiToKana, jaCandidates, pendingRomaji, type JaDict, type JaCandidate } from '../../../shared/ime/kana';
+import { AccentBar, specialCharsFor } from './AccentBar';
+import { restAfter, parsePinyin, entryPinyin, MAX_WORD_SYLLABLES, type ZhDict, type ZhEntry } from '../../../shared/ime/pinyin';
+import { romajiToKana, jaCandidates, pendingRomaji, type JaDict } from '../../../shared/ime/kana';
+import { zhDisplayCandidates, jaDisplayCandidates, FIRST_PAGE, type CandTier, type ZhDisplayCandidate, type JaDisplayCandidate } from '../../../shared/ime/order';
 import { joinTiles, joinsWithoutSpaces, type TileGroupKey } from '../../../shared/ime/tiles';
 
 export type InputMode = 'pinyin' | 'hanzi' | 'romaji' | 'kana' | 'tiles' | 'plain';
 export interface Tile { id: string | null; text: string; reading: string | null; traditional: string | null; meaning: string | null }
 export interface TileGroup { key: TileGroupKey; tiles: Tile[] }
-export interface TargetWord { lemma: string; traditional?: string | null; forms?: string[] }
+export interface TargetWord { lemma: string; traditional?: string | null; forms?: string[]; /** Pinyin/kana, shown when reading aids are on. */ reading?: string | null }
 
 export interface TargetTextInputProps {
   /** Target language: zh, ja, fr, sv. */
@@ -46,6 +51,9 @@ export interface TargetTextInputProps {
   describedBy?: string;
   /** Pinyin/furigana for the confirmed text where the word list knows it. Default true. */
   showReading?: boolean;
+  /** sv/en meanings on candidates, from the word tiles. Default: on when tiles are offered (never in recall
+   *  exercises, where a meaning would give the answer away). */
+  meanings?: boolean;
 }
 
 const MODES: Record<string, InputMode[]> = { zh: ['pinyin', 'hanzi', 'tiles'], ja: ['romaji', 'kana', 'tiles'] };
@@ -87,11 +95,14 @@ function useKeyboardInset() {
   return inset;
 }
 
-type Cand = { text: string; sub: string; label: string; key: string; pick: () => void };
+type Cand = { text: string; sub: string; meaning: string | null; label: string; key: string; tier: CandTier; pick: () => void };
+type TilesState = { status: 'idle' | 'loading' | 'error'; groups: null } | { status: 'ready'; groups: TileGroup[] };
+interface ZhRev { py: string; score: number; key: string; tones: number[] }
 
 export function TargetTextInput(props: TargetTextInputProps) {
   const { lang, value, onChange, onSubmit, onPendingChange, tiles, boost, targetWords, label, placeholder, multiline = true, maxLength, required, disabled, describedBy, showReading = true } = props;
   const { t } = useT();
+  const [aidsOn] = useReadingAids();
   const baseId = props.id ?? `tti-${lang}`;
   const allowed = useMemo(() => (MODES[lang] ?? ['plain']).filter((m) => m !== 'tiles' || tiles), [lang, tiles]);
   const [mode, setModeState] = useState<InputMode>(() => storedMode(lang, allowed));
@@ -99,16 +110,19 @@ export function TargetTextInput(props: TargetTextInputProps) {
     if (!allowed.includes(mode)) setModeState(storedMode(lang, allowed));
   }, [allowed, lang, mode]);
   const assisted = mode === 'pinyin' || mode === 'romaji';
+  const cjkLang = lang === 'zh' || lang === 'ja';
 
   // Confirmed field, native IME handling
   const fieldRef = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const bufRef = useRef<HTMLInputElement>(null);
+  const candsRef = useRef<HTMLUListElement>(null);
   const valueRef = useRef(value);
   valueRef.current = value;
   const composingRef = useRef(false);
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState(value);
   const sel = useRef<{ start: number; end: number } | null>(null);
+  const [selRange, setSelRange] = useState<{ start: number; end: number } | null>(null);
   const caretAfter = useRef<number | null>(null);
 
   // Built-in conversion
@@ -135,6 +149,36 @@ export function TargetTextInput(props: TargetTextInputProps) {
     if (el) try { el.setSelectionRange(pos, pos); } catch { /* not focusable yet */ }
   }, [value]);
 
+  // Word tiles: today's and studied words with their readings and (when allowed) meanings. Loaded once, shared by
+  // the tiles mode, the meanings on candidates and the readings of today's words.
+  const meaningsOn = props.meanings ?? Boolean(tiles);
+  const wantTiles = Boolean(tiles) && cjkLang && (mode === 'tiles' || assisted || (targetWords?.length ?? 0) > 0);
+  const [tileState, setTileState] = useState<TilesState>(() => (Array.isArray(tiles) ? { status: 'ready', groups: tiles } : { status: 'idle', groups: null }));
+  const [tileAttempt, setTileAttempt] = useState(0);
+  useEffect(() => {
+    if (Array.isArray(tiles)) return setTileState({ status: 'ready', groups: tiles });
+    if (!wantTiles || tileState.status === 'ready') return;
+    let live = true;
+    setTileState({ status: 'loading', groups: null });
+    api<{ groups: TileGroup[] }>(`/input/tiles?lang=${encodeURIComponent(lang)}`).then(
+      (r) => live && setTileState({ status: 'ready', groups: r.groups }),
+      () => live && setTileState({ status: 'error', groups: null }),
+    );
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tiles, lang, wantTiles, tileAttempt]);
+  const tileInfo = useMemo(() => {
+    const m = new Map<string, { meaning: string | null; reading: string | null }>();
+    for (const g of tileState.groups ?? []) for (const x of g.tiles) for (const k of x.traditional ? [x.text, x.traditional] : [x.text]) {
+      const prev = m.get(k);
+      if (!prev || (!prev.meaning && x.meaning)) m.set(k, { meaning: x.meaning, reading: x.reading });
+    }
+    return m;
+  }, [tileState]);
+  const meaningOf = (text: string) => (meaningsOn ? tileInfo.get(text)?.meaning ?? null : null);
+
   function setMode(m: InputMode, focus = true) {
     setModeState(m);
     saveFlag(`ordlek:input-mode:${lang}`, m);
@@ -142,7 +186,7 @@ export function TargetTextInput(props: TargetTextInputProps) {
     if (focus) requestAnimationFrame(() => (m === 'pinyin' || m === 'romaji' ? bufRef.current : m === 'tiles' ? null : fieldRef.current)?.focus());
   }
 
-  /** Inserts confirmed text at the remembered cursor position of the confirmed field. */
+  /** Inserts confirmed text at the remembered cursor position of the confirmed field (replacing a selection). */
   function insert(text: string) {
     const cur = valueRef.current;
     const s = sel.current ?? { start: cur.length, end: cur.length };
@@ -151,6 +195,7 @@ export function TargetTextInput(props: TargetTextInputProps) {
     const next = cur.slice(0, start) + text + cur.slice(end);
     if (maxLength && next.length > maxLength) return false;
     sel.current = { start: start + text.length, end: start + text.length };
+    setSelRange(null);
     caretAfter.current = start + text.length;
     valueRef.current = next;
     onChange(next);
@@ -159,6 +204,7 @@ export function TargetTextInput(props: TargetTextInputProps) {
   function deleteBeforeCursor() {
     const cur = valueRef.current;
     const s = sel.current ?? { start: cur.length, end: cur.length };
+    setSelRange(null);
     if (s.end > s.start) {
       sel.current = { start: s.start, end: s.start };
       caretAfter.current = s.start;
@@ -173,56 +219,55 @@ export function TargetTextInput(props: TargetTextInputProps) {
     caretAfter.current = pos;
     onChange(before.join('') + cur.slice(s.start));
   }
-  const rememberSel = (el: HTMLTextAreaElement | HTMLInputElement) => (sel.current = { start: el.selectionStart ?? el.value.length, end: el.selectionEnd ?? el.value.length });
+  const rememberSel = (el: HTMLTextAreaElement | HTMLInputElement) => {
+    const r = { start: el.selectionStart ?? el.value.length, end: el.selectionEnd ?? el.value.length };
+    sel.current = r;
+    const next = r.start === r.end ? null : r;
+    setSelRange((p) => (p?.start === next?.start && p?.end === next?.end ? p : next));
+  };
 
   // Candidates -------------------------------------------------------------------------------------------------
   const kana = lang === 'ja' ? romajiToKana(buffer, kata) : '';
-  const zhList: ZhCandidate[] = useMemo(
-    () => (lang === 'zh' && zhState.status === 'ready' && buffer.trim() ? zhCandidates(buffer, zhState.dict, { boost: boostSet }) : []),
+  const zhList: ZhDisplayCandidate[] = useMemo(
+    () => (lang === 'zh' && zhState.status === 'ready' && buffer.trim() ? zhDisplayCandidates(buffer, zhState.dict, { boost: boostSet }) : []),
     [lang, zhState, buffer, boostSet],
   );
-  const jaList: JaCandidate[] = useMemo(
-    () => (lang === 'ja' && jaState.status === 'ready' && kana ? jaCandidates(kana, jaState.dict, { boost: boostSet }) : []),
+  const jaList: JaDisplayCandidate[] = useMemo(
+    () => (lang === 'ja' && jaState.status === 'ready' && kana ? jaDisplayCandidates(kana, jaCandidates(kana, jaState.dict, { boost: boostSet })) : []),
     [lang, jaState, kana, boostSet],
   );
-  const phrase = useMemo(() => {
-    if (lang !== 'zh' || zhState.status !== 'ready' || !buffer.trim()) return null;
-    const p = zhPhrase(buffer, zhState.dict, { boost: boostSet });
-    return p && p.picks.length > 1 ? p : null;
-  }, [lang, zhState, buffer, boostSet]);
 
   const cands: Cand[] = lang === 'zh'
     ? zhList.map((c, i) => {
         const text = trad && c.traditional ? c.traditional : c.text;
+        const meaning = c.picks ? null : meaningOf(c.text);
         return {
-          text, sub: c.pinyin, label: `${text} ${c.pinyin}`, key: `${c.text}|${c.consumed}|${i}`,
+          text, sub: c.pinyin, meaning, tier: c.tier, key: `${c.text}|${c.consumed}|${c.tier}|${i}`,
+          label: meaning ? fill(t('candidateWithMeaning'), { text, reading: c.pinyin, meaning }) : `${text} ${c.pinyin}`,
           pick: () => {
             if (!insert(text)) return;
-            readings.current.set(text, c.pinyin);
+            if (c.picks) for (const p of c.picks) readings.current.set(trad ? p.traditional ?? p.text : p.text, p.pinyin);
+            else readings.current.set(text, c.pinyin);
             setBuffer((b) => restAfter(b, c.consumed));
             setShowAll(false);
           },
         };
       })
-    : jaList.map((c, i) => ({
-        text: c.text, sub: c.kind === 'kanji' || c.kind === 'stem' ? c.reading : '', label: c.reading && c.reading !== c.text ? `${c.text} ${c.reading}` : c.text,
-        key: `${c.text}|${c.consumed}|${i}`,
-        pick: () => {
-          if (!insert(c.text)) return;
-          if (c.reading && c.reading !== c.text) readings.current.set(c.text, c.reading);
-          setBuffer(romajiToKana(buffer, kata).slice(c.consumed));
-          setShowAll(false);
-        },
-      }));
-  const visible = showAll ? cands : cands.slice(0, 9);
-
-  function usePhrase() {
-    if (!phrase) return;
-    const text = trad ? phrase.traditional : phrase.text;
-    if (!insert(text)) return;
-    for (const p of phrase.picks) readings.current.set(trad ? p.traditional ?? p.text : p.text, p.pinyin);
-    setBuffer('');
-  }
+    : jaList.map((c, i) => {
+        const sub = c.kind === 'kanji' || c.kind === 'stem' ? c.reading : '';
+        const meaning = c.kind === 'kanji' ? meaningOf(c.text) : null;
+        return {
+          text: c.text, sub, meaning, tier: c.tier, key: `${c.text}|${c.consumed}|${i}`,
+          label: meaning ? fill(t('candidateWithMeaning'), { text: c.text, reading: c.reading || c.text, meaning }) : c.reading && c.reading !== c.text ? `${c.text} ${c.reading}` : c.text,
+          pick: () => {
+            if (!insert(c.text)) return;
+            if (c.reading && c.reading !== c.text) readings.current.set(c.text, c.reading);
+            setBuffer(romajiToKana(buffer, kata).slice(c.consumed));
+            setShowAll(false);
+          },
+        };
+      });
+  const visible = showAll ? cands : cands.slice(0, FIRST_PAGE);
 
   function onBufferChange(v: string, isComposing: boolean) {
     if (!isComposing && lang === 'zh' && HAN.test(v) && !/[a-z]/i.test(v)) {
@@ -234,12 +279,20 @@ export function TargetTextInput(props: TargetTextInputProps) {
     setBuffer(v);
   }
 
+  function focusCand(i: number) {
+    const list = candsRef.current?.querySelectorAll<HTMLButtonElement>('[data-cand]');
+    if (!list?.length) return;
+    if (i < 0) return bufRef.current?.focus();
+    list[Math.min(i, list.length - 1)]?.focus();
+  }
+
   function onBufferKey(e: KeyboardEvent<HTMLInputElement>) {
     if (isImeComposing(e)) return;
     const hasBuf = buffer.trim() !== '';
     if (e.key === 'Enter') {
       e.preventDefault(); // never submits the surrounding form
-      if (!hasBuf && !multiline) onSubmit?.();
+      if (hasBuf && cands.length) cands[0].pick();
+      else if (!hasBuf && !multiline) onSubmit?.();
       return;
     }
     if (e.key === 'Escape' && hasBuf) {
@@ -250,6 +303,11 @@ export function TargetTextInput(props: TargetTextInputProps) {
     if (e.key === 'Backspace' && !buffer) {
       e.preventDefault();
       deleteBeforeCursor();
+      return;
+    }
+    if (e.key === 'ArrowDown' && hasBuf && cands.length) {
+      e.preventDefault();
+      focusCand(0);
       return;
     }
     if (e.key === ' ' && hasBuf && cands.length && !e.shiftKey) {
@@ -268,6 +326,22 @@ export function TargetTextInput(props: TargetTextInputProps) {
     }
   }
 
+  /** Arrow keys move between suggestions; ↑ from the first (or Escape) returns to the pinyin/romaji box. */
+  function onCandKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {
+    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: visible.length - 1 }[e.key];
+    if (next !== undefined) {
+      e.preventDefault();
+      focusCand(next);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      bufRef.current?.focus();
+    } else if (/^[1-9]$/.test(e.key)) {
+      e.preventDefault();
+      visible[Number(e.key) - 1]?.pick();
+      bufRef.current?.focus();
+    }
+  }
+
   // Native field ------------------------------------------------------------------------------------------------
   useEffect(() => {
     if (!composingRef.current) setDraft(value);
@@ -282,7 +356,7 @@ export function TargetTextInput(props: TargetTextInputProps) {
     required,
     disabled,
     'aria-describedby': describedBy,
-    className: `field ${multiline ? 'min-h-24' : ''} text-xl ${lang === 'zh' || lang === 'ja' ? 'cjk' : ''}`,
+    className: `field ${multiline ? 'min-h-24' : ''} text-xl ${cjkLang ? 'cjk' : ''}`,
     onCompositionStart: (e: CompositionEvent<HTMLTextAreaElement & HTMLInputElement>) => {
       composingRef.current = true;
       setDraft(e.currentTarget.value);
@@ -318,10 +392,10 @@ export function TargetTextInput(props: TargetTextInputProps) {
   const jaDict = jaState.status === 'ready' ? jaState.dict : null;
   const zhReverse = useMemo(() => {
     if (!zhDict) return null;
-    const m = new Map<string, { py: string; score: number }>();
-    for (const list of zhDict.values()) for (const e of list) for (const w of e.t ? [e.w, e.t] : [e.w]) {
+    const m = new Map<string, ZhRev>();
+    for (const [key, list] of zhDict) for (const e of list) for (const w of e.t ? [e.w, e.t] : [e.w]) {
       const prev = m.get(w);
-      if (!prev || prev.score < e.score) m.set(w, { py: entryPinyin(e), score: e.score });
+      if (!prev || prev.score < e.score) m.set(w, { py: entryPinyin(e), score: e.score, key, tones: e.tones });
     }
     return m;
   }, [zhDict]);
@@ -334,10 +408,51 @@ export function TargetTextInput(props: TargetTextInputProps) {
   const pinyinLine = useMemo(() => (lang === 'zh' && zhReverse && HAN.test(value) ? zhPinyin(value, zhReverse, readings.current) : undefined), [lang, value, zhReverse]);
   const ruby = useMemo(() => (lang === 'ja' && jaReverse && HAN.test(value) ? jaRuby(value, jaReverse, readings.current) : undefined), [lang, value, jaReverse]);
 
-  const used = (targetWords ?? []).map((w) => ({ w, on: [w.lemma, w.traditional, ...(w.forms ?? [])].some((f) => f && value.includes(f)) }));
+  // Replacing a character that is already confirmed: select it, pick another with the same sound.
+  const selText = selRange && !composing ? value.slice(selRange.start, selRange.end) : '';
+  const swaps = useMemo(() => {
+    if (!selText || Array.from(selText).length > MAX_WORD_SYLLABLES || !HAN.test(selText)) return null;
+    if (lang === 'zh' && zhDict && zhReverse && Array.from(selText).every((c) => HAN.test(c))) {
+      const picked = readings.current.get(selText);
+      const syl = picked ? parsePinyin(picked).syllables : null;
+      const key = syl?.length ? syl.map((s) => s.s).join(' ') : zhReverse.get(selText)?.key;
+      if (!key) return null;
+      const tones = syl?.length ? syl.map((s) => s.tone ?? 5) : zhReverse.get(selText)!.tones;
+      const fit = (e: ZhEntry) => e.tones.filter((x, i) => x === tones[i]).length;
+      const list = (zhDict.get(key) ?? []).filter((e) => e.w !== selText && e.t !== selText)
+        .sort((a, b) => fit(b) - fit(a) || b.score - a.score).slice(0, 12);
+      return list.map((e) => ({ text: trad && e.t ? e.t : e.w, sub: entryPinyin(e), meaning: meaningOf(e.w) }));
+    }
+    if (lang === 'ja' && jaDict && jaReverse) {
+      const rs = readings.current.get(selText) ? [readings.current.get(selText)!] : [...(jaReverse.get(selText) ?? [])];
+      if (!rs.length) return null;
+      const out: { text: string; sub: string; meaning: string | null }[] = [];
+      for (const r of rs) {
+        for (const e of [...(jaDict.exact.get(r) ?? [])].sort((a, b) => b.score - a.score))
+          if (e.k !== selText && !out.some((o) => o.text === e.k)) out.push({ text: e.k, sub: r, meaning: meaningOf(e.k) });
+        if (!out.some((o) => o.text === r)) out.push({ text: r, sub: '', meaning: null });
+      }
+      return out.slice(0, 12);
+    }
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selText, lang, zhDict, zhReverse, jaDict, jaReverse, trad, tileInfo]);
+  function swap(text: string, sub: string) {
+    if (!insert(text)) return;
+    if (sub) readings.current.set(text, sub);
+    fieldRef.current?.focus();
+  }
+
+  const used = (targetWords ?? []).map((w) => ({
+    w,
+    on: [w.lemma, w.traditional, ...(w.forms ?? [])].some((f) => f && value.includes(f)),
+    reading: w.reading ?? tileInfo.get(w.lemma)?.reading ?? (lang === 'zh' ? zhReverse?.get(w.lemma)?.py : null) ?? null,
+  }));
   const modeName = (m: InputMode) => t(MODE_LABEL[m]);
   const help = MODE_HELP[mode];
   const stickyStyle = assisted && bufFocused && inset > 0 ? { position: 'sticky' as const, bottom: inset + 8, zIndex: 50 } : undefined;
+  const accents = mode === 'plain' ? specialCharsFor(lang) : [];
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault(); // keep the phone keyboard open
 
   return (
     <div className="space-y-3">
@@ -359,7 +474,28 @@ export function TargetTextInput(props: TargetTextInputProps) {
       <div>
         {label && <label className="label" htmlFor={baseId}>{label}</label>}
         {multiline ? <textarea {...fieldProps} /> : <input {...fieldProps} type="text" />}
-        {showReading && (lang === 'zh' || lang === 'ja') && (pinyinLine || ruby) && (
+        {accents.length > 0 && <AccentBar lang={lang} disabled={disabled} className="mt-2" onInsert={(ch) => { const el = fieldRef.current; if (el && document.activeElement === el) rememberSel(el); insert(ch); el?.focus(); }} />}
+        {swaps && (
+          <div className="mt-2 rounded-2xl bg-white/70 p-2.5 ring-1 ring-line" role="group" aria-labelledby={`${baseId}-swap`}>
+            <p id={`${baseId}-swap`} className="mb-1.5 text-sm font-semibold">{fill(t('replaceLabel'), { text: selText })}</p>
+            {swaps.length === 0 ? <p className="text-sm text-ink-soft">{t('replaceNone')}</p> : (
+              <ul className="flex flex-wrap gap-1.5">
+                {swaps.map((c) => (
+                  <li key={c.text}>
+                    <button type="button" lang={lang} onPointerDown={keepFocus} onClick={() => swap(c.text, c.sub)}
+                      aria-label={c.meaning ? fill(t('candidateWithMeaning'), { text: c.text, reading: c.sub, meaning: c.meaning }) : `${c.text} ${c.sub}`}
+                      className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl bg-white px-2.5 py-1 ring-1 ring-line hover:ring-ink">
+                      <span className="cjk text-xl font-semibold leading-tight">{c.text}</span>
+                      {c.sub && <span aria-hidden className="text-[0.7rem] leading-tight text-ink-soft">{c.sub}</span>}
+                      {c.meaning && <span aria-hidden className="max-w-[7rem] truncate text-[0.7rem] leading-tight text-ink-soft">{c.meaning}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {showReading && cjkLang && (pinyinLine || ruby) && (
           <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-2xl bg-white/50 px-4 py-2">
             <ReadingText text={value} lang={lang} pinyin={pinyinLine} ruby={ruby} className="min-w-0 text-lg [overflow-wrap:anywhere]" />
             <ReadingToggle lang={lang} />
@@ -405,56 +541,75 @@ export function TargetTextInput(props: TargetTextInputProps) {
               cands.length === 0 ? <p className="text-sm">{t('noCandidates')}</p> : (
                 <>
                   <p className="sr-only">{t('candidatesLabel')}</p>
-                  <ul className={`flex flex-wrap gap-1.5 ${showAll ? 'max-h-60 overflow-y-auto' : ''}`}>
-                    {visible.map((c, i) => (
-                      <li key={c.key}>
-                        <button
-                          type="button" lang={lang}
-                          className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl bg-white px-2.5 py-1 ring-1 ring-line hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink"
-                          aria-label={i < 9 ? `${i + 1}. ${c.label}` : c.label}
-                          onPointerDown={(e) => e.preventDefault() /* keep the keyboard open */}
-                          onClick={() => (c.pick(), bufRef.current?.focus())}
-                        >
-                          <span className="flex items-baseline gap-1">
-                            {i < 9 && <span aria-hidden className="text-[0.7rem] font-semibold text-ink-soft">{i + 1}</span>}
-                            <span className="cjk text-xl font-semibold leading-tight">{c.text}</span>
-                          </span>
-                          {c.sub && <span aria-hidden className="text-[0.7rem] leading-tight text-ink-soft">{c.sub}</span>}
-                        </button>
-                      </li>
-                    ))}
-                    {cands.length > 9 && (
-                      <li><button type="button" className="btn-quiet min-h-11 text-sm" onPointerDown={(e) => e.preventDefault()} onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>{showAll ? t('fewerCandidates') : t('moreCandidates')}</button></li>
+                  <ul ref={candsRef} className={`flex flex-wrap gap-1.5 ${showAll ? 'max-h-72 overflow-y-auto p-0.5' : ''}`}>
+                    {visible.map((c, i) => {
+                      const phrase = c.tier === 'phrase' && lang === 'zh';
+                      return (
+                        <li key={c.key} className={phrase ? 'w-full' : 'min-w-0'}>
+                          <button
+                            type="button" lang={lang} data-cand
+                            className={phrase
+                              ? 'flex min-h-12 w-full flex-wrap items-center gap-x-3 gap-y-0.5 rounded-xl bg-accent px-3 py-1.5 text-left text-accent-ink ring-2 ring-ink hover:brightness-105'
+                              : 'flex min-h-11 min-w-11 max-w-full flex-col items-center justify-center rounded-xl bg-white px-2.5 py-1 ring-1 ring-line hover:ring-ink focus-visible:ring-2 focus-visible:ring-ink'}
+                            aria-label={`${i < 9 ? `${i + 1}. ` : ''}${phrase ? `${t('phraseSuggestion')}: ` : ''}${c.label}`}
+                            onPointerDown={keepFocus}
+                            onClick={() => (c.pick(), bufRef.current?.focus())}
+                            onKeyDown={(e) => onCandKey(e, i)}
+                          >
+                            {phrase ? (
+                              <>
+                                <span aria-hidden className="text-xs font-bold uppercase tracking-wide">{i < 9 && `${i + 1} · `}{t('phraseSuggestion')}</span>
+                                <span className="cjk text-2xl font-bold leading-tight">{c.text}</span>
+                                <span aria-hidden className="text-sm">{c.sub}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="flex items-baseline gap-1">
+                                  {i < 9 && <span aria-hidden className="text-[0.7rem] font-semibold text-ink-soft">{i + 1}</span>}
+                                  <span className="cjk text-xl font-semibold leading-tight">{c.text}</span>
+                                </span>
+                                {c.sub && <span aria-hidden className="text-[0.7rem] leading-tight text-ink-soft">{c.sub}</span>}
+                                {c.meaning && <span aria-hidden className="max-w-[7rem] truncate text-[0.7rem] leading-tight text-ink-soft">{c.meaning}</span>}
+                              </>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                    {cands.length > FIRST_PAGE && (
+                      <li><button type="button" className="btn-quiet min-h-11 text-sm" onPointerDown={keepFocus} onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>{showAll ? t('fewerCandidates') : `${t('moreCandidates')} (${cands.length - FIRST_PAGE})`}</button></li>
                     )}
                   </ul>
                 </>
               )
             )}
-            {phrase && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-sm">
-                <span className="font-semibold">{t('phraseSuggestion')}:</span>
-                <span lang="zh" className="cjk text-lg">{trad ? phrase.traditional : phrase.text}</span>
-                <span className="text-ink-soft">{phrase.pinyin}</span>
-                <button type="button" className="btn-ghost min-h-11 px-3 py-1 text-sm" onPointerDown={(e) => e.preventDefault()} onClick={() => (usePhrase(), bufRef.current?.focus())}>{t('usePhrase')}</button>
-                <span className="w-full text-xs text-ink-soft">{t('phraseHelp')}</span>
-              </div>
-            )}
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <p id={`${baseId}-hint`} className="text-xs text-ink-soft">{t(lang === 'zh' ? 'candidatesHintZh' : 'candidatesHintJa')}</p>
-            {lang === 'zh' ? (
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" checked={trad} onChange={(e) => (setTrad(e.target.checked), saveFlag('ordlek:input-trad', e.target.checked))} className="h-5 w-5 accent-[var(--color-ink)]" />
-                {t('traditionalChars')}
-              </label>
-            ) : (
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" checked={kata} onChange={(e) => setKata(e.target.checked)} className="h-5 w-5 accent-[var(--color-ink)]" />
-                {t('katakanaToggle')}
-              </label>
-            )}
-          </div>
-          <p className="mt-1 text-[0.7rem] text-ink-soft">{t('inputSources')}</p>
+
+          <details className="group mt-2 text-sm">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>
+              {t('tipsAndSettings')}
+            </summary>
+            <div className="mt-1 space-y-2 rounded-xl bg-white/60 p-3">
+              <p id={`${baseId}-hint`}>{t(lang === 'zh' ? 'candidatesHintZh' : 'candidatesHintJa')}</p>
+              <p>{t(lang === 'zh' ? 'toneTipZh' : 'kanaTipJa')}</p>
+              {lang === 'zh' && <p>{t('phraseHelp')}</p>}
+              <p>{t('replaceTip')}</p>
+              {lang === 'zh' ? (
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+                  <input type="checkbox" checked={trad} onChange={(e) => (setTrad(e.target.checked), saveFlag('ordlek:input-trad', e.target.checked))} className="h-5 w-5 accent-[var(--color-ink)]" />
+                  {t('traditionalChars')}
+                </label>
+              ) : (
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+                  <input type="checkbox" checked={kata} onChange={(e) => setKata(e.target.checked)} className="h-5 w-5 accent-[var(--color-ink)]" />
+                  {t('katakanaToggle')}
+                </label>
+              )}
+              {showReading && !(pinyinLine || ruby) && <div><ReadingToggle lang={lang} /></div>}
+              <p className="text-xs text-ink-soft">{t('inputSources')}</p>
+            </div>
+          </details>
         </div>
       )}
 
@@ -465,16 +620,25 @@ export function TargetTextInput(props: TargetTextInputProps) {
         </p>
       )}
 
-      {mode === 'tiles' && tiles && <TilesPanel lang={lang} value={value} onChange={onChange} tiles={tiles} known={zhReverse} />}
+      {mode === 'tiles' && tiles && (
+        <TilesPanel lang={lang} value={value} onChange={onChange} state={tileState} onRetry={() => setTileAttempt((n) => n + 1)} known={zhReverse} aidsOn={aidsOn} />
+      )}
 
       {used.length > 0 && (
         <div className="text-sm">
           <p className="font-semibold">{t('usedWords')}</p>
           <ul className="mt-1 flex flex-wrap gap-2">
-            {used.map(({ w, on }) => (
-              <li key={w.lemma} className={`chip ${on ? 'bg-good/15 ring-good' : ''}`}>
-                <span lang={lang} className="cjk font-semibold">{w.lemma}</span>
-                <span className="text-ink-soft">{on ? t('wordUsed') : t('wordNotUsed')}</span>
+            {used.map(({ w, on, reading }) => (
+              <li key={w.lemma}>
+                <button type="button" disabled={disabled} onPointerDown={keepFocus} onClick={() => { insert(w.lemma); if (mode !== 'tiles') fieldRef.current?.focus(); }}
+                  aria-label={`${fill(t('useTodayWord'), { text: w.lemma })}${reading && aidsOn ? ` (${reading})` : ''}, ${on ? t('wordUsed') : t('wordNotUsed')}`}
+                  className={`chip min-h-11 gap-2 text-left hover:ring-ink ${on ? 'bg-good/15 ring-good' : 'bg-white/70'}`}>
+                  <span className="flex flex-col leading-tight">
+                    <span lang={lang} className="cjk font-semibold">{w.lemma}</span>
+                    {aidsOn && reading && reading !== w.lemma && <span lang={lang === 'zh' ? 'zh-Latn-pinyin' : 'ja'} className="text-[0.7rem] text-ink-soft">{reading}</span>}
+                  </span>
+                  <span className="text-ink-soft">{on ? t('wordUsed') : t('wordNotUsed')}</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -550,26 +714,17 @@ function segment(lang: string, text: string, known: (w: string) => boolean): str
   return out;
 }
 
-function TilesPanel({ lang, value, onChange, tiles, known }: { lang: string; value: string; onChange: (v: string) => void; tiles: true | TileGroup[]; known: Map<string, unknown> | null }) {
+function TilesPanel({ lang, value, onChange, state, onRetry, known, aidsOn }: {
+  lang: string; value: string; onChange: (v: string) => void; state: TilesState; onRetry: () => void; known: Map<string, unknown> | null;
+  /** Pronunciation help on: pinyin/kana beside each tile. */
+  aidsOn: boolean;
+}) {
   const { t } = useT();
-  const [groups, setGroups] = useState<TileGroup[] | null>(Array.isArray(tiles) ? tiles : null);
-  const [failed, setFailed] = useState(false);
+  const groups = state.groups;
+  const failed = state.status === 'error';
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (Array.isArray(tiles)) return setGroups(tiles);
-    let live = true;
-    setFailed(false);
-    api<{ groups: TileGroup[] }>(`/input/tiles?lang=${encodeURIComponent(lang)}`).then(
-      (r) => live && setGroups(r.groups),
-      () => live && setFailed(true),
-    );
-    return () => {
-      live = false;
-    };
-  }, [tiles, lang]);
 
   const tileTexts = useMemo(() => new Set((groups ?? []).flatMap((g) => g.tiles.map((x) => x.text))), [groups]);
   const pieces = useMemo(() => segment(lang, value, (w) => tileTexts.has(w) || Boolean(known?.has(w))), [lang, value, tileTexts, known]);
@@ -631,7 +786,7 @@ function TilesPanel({ lang, value, onChange, tiles, known }: { lang: string; val
           onKeyDown={(e) => { if (!isImeComposing(e) && e.key === 'Enter') e.preventDefault(); }} autoComplete="off" />
       </div>
 
-      {failed && <p className="text-sm text-bad">{t('tilesLoadFailed')}</p>}
+      {failed && <p className="text-sm text-bad">{t('tilesLoadFailed')} <button type="button" className="btn-quiet min-h-11" onClick={onRetry}>{t('retry')}</button></p>}
       {!groups && !failed && <p className="text-sm">{t('loading')}</p>}
       {groups && (() => {
         const shown = groups.map((g) => ({ g, list: g.tiles.filter(match) })).filter((x) => x.list.length);
@@ -645,13 +800,19 @@ function TilesPanel({ lang, value, onChange, tiles, known }: { lang: string; val
               <ul className="flex flex-wrap gap-1.5">
                 {cut.map((x, i) => (
                   <li key={`${x.id ?? x.text}-${i}`}>
-                    <button type="button" onClick={() => add(x.text)} aria-label={fill(t('tileAdd'), { text: x.text }) + (x.reading ? ` (${x.reading})` : '') + (x.meaning ? `: ${x.meaning}` : '')}
-                      className="flex min-h-11 min-w-11 flex-col items-start justify-center rounded-xl bg-white px-3 py-1 text-left ring-1 ring-line hover:ring-ink">
-                      <span lang={lang} className={`text-lg font-semibold leading-tight ${cjk}`}>{x.text}</span>
-                      {(x.reading || x.meaning) && (
-                        <span className="max-w-[11rem] truncate text-[0.7rem] leading-tight text-ink-soft">{[x.reading !== x.text ? x.reading : null, x.meaning].filter(Boolean).join(' · ')}</span>
-                      )}
-                    </button>
+                    {(() => {
+                      const reading = aidsOn && x.reading && x.reading !== x.text ? x.reading : null;
+                      return (
+                        <button type="button" onClick={() => add(x.text)} aria-label={fill(t('tileAdd'), { text: x.text }) + (reading ? ` (${reading})` : '') + (x.meaning ? `: ${x.meaning}` : '')}
+                          className="flex min-h-11 min-w-11 flex-col items-start justify-center rounded-xl bg-white px-3 py-1 text-left ring-1 ring-line hover:ring-ink">
+                          <span className="flex items-baseline gap-1.5">
+                            <span lang={lang} className={`text-lg font-semibold leading-tight ${cjk}`}>{x.text}</span>
+                            {reading && <span lang={lang === 'zh' ? 'zh-Latn-pinyin' : 'ja'} className="text-xs leading-tight text-ink-soft">{reading}</span>}
+                          </span>
+                          {x.meaning && <span className="max-w-[11rem] truncate text-[0.7rem] leading-tight text-ink-soft">{x.meaning}</span>}
+                        </button>
+                      );
+                    })()}
                   </li>
                 ))}
                 {list.length > cut.length && (

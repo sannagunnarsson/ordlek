@@ -11,6 +11,7 @@ node scripts/vocab/build.mjs                  # download (cached in data/raw/) +
 node scripts/vocab/build.mjs --skip-download  # rebuild from the cached data/raw/
 node scripts/vocab/download.mjs --force       # re-download everything
 node scripts/vocab/validate.mjs               # schema check + per-level counts only
+node --max-old-space-size=3072 scripts/vocab/build-iter4.mjs  # iteration 4: es + it, fr/sv gloss clean-up, Swedish glosses, examples (needs data/raw)
 ```
 
 Needs Node 20+, `curl`, `tar`, `unzip`, `bzip2`, `gunzip`, `bash`, internet. `data/raw/` (~1.3 GB, gitignored) is untrusted input: scripts only
@@ -36,6 +37,11 @@ content filter, segmentation, pinyin, furigana), `build-illustrations.mjs`, `sou
 | tatoeba | Tatoeba | CC BY 2.0 FR | example sentences and translations |
 | tatoeba-transcriptions | Tatoeba transcriptions export (`transcriptions.tar.bz2`) | CC BY 2.0 FR | sentence pinyin (cmn) and furigana (jpn) |
 | fluent-emoji | Microsoft Fluent Emoji, Flat style | MIT | illustrations |
+| freqwords | FrequencyWords (hermitdave), OpenSubtitles 2018 `es_50k.txt` / `it_50k.txt` | CC BY-SA 4.0 (content), MIT (code) | es + it word frequency, frequency rank and level band |
+
+Iteration 4 reuses `wiktionary` (kaikki.org Spanish and Italian dictionaries, streamed: lemmas, POS, gender, plurals, adjective forms,
+conjugation tables, auxiliaries, regional synonyms, IPA), `wiktionary-trans` (es/it columns: Swedish glosses) and `tatoeba` (spa/ita
+sentences with direct eng and swe links, plus indirect Swedish translations spa/ita → eng → swe, marked `svIndirect: true`).
 
 Full machine-readable data with URLs and exact attribution text: `data/vocab/sources.json`. Show these in the app's
 "About / Credits" page:
@@ -56,6 +62,7 @@ before a public launch; the Kelly list is BY-SA 3.0 (it also offers LGPL 3.0), w
 
 - EDRDG licence page (edrdg.org/edrdg/licence.html): CC BY-SA 4.0. CC-CEDICT (mdbg.net page): CC BY-SA 4.0. Lexique (lexique.org): "CC BY-SA 4.0".
 - Kelly (spraakbanken.gu.se/en/resources/kelly): "CC-BY-SA 3.0, LGPL 3.0". Tatoeba terms of use: CC BY 2.0 FR default for sentences.
+- FrequencyWords (github.com/hermitdave/FrequencyWords): README states "CC-by-sa-4.0 for content"; LICENSE file is MIT (code).
 - complete-hsk-vocabulary and open-anki-jlpt-decks: MIT LICENSE files. Fluent Emoji: MIT LICENSE file.
 - tanos.co.uk was unreachable from the build machine; the "Use my data!" page (Internet Archive snapshot, 2023-01-30) states:
   everything is licenced under Creative Commons "BY", commercial and non-commercial use allowed with credit.
@@ -177,13 +184,72 @@ The data files are kept as built. When loading them into the database, the app d
 - It removes pivot-based Swedish glosses (`wiktionary-pivot` without `jmdict-swe`). The data no longer contains that source, so
   this rule is now a no-op; `wiktionary-trans` glosses pass through. The seed stores `example` only; `examples` needs a column/
   field in the app to be used.
-- It keeps the first English gloss and up to 4 more that are no longer than 40 characters and don't match a short blocklist of
-  grammar-note phrasings ("passive voice", "auxiliary", "used to", "indicates" and others).
+- It keeps the first English gloss and up to 4 more that are no longer than 40 characters and pass the generic rules in
+  `shared/text.ts` → `glossIssue` (also used by the pipeline): no unbalanced brackets, no grammar jargon ("passive voice",
+  "auxiliary", "infinitive", "synonym of"…), no fragments of split glosses ("to or date", "to of a file", "especially the sea"),
+  no "to must". No per-word special cases.
+- It writes `senses` for entries that have them (es/it: one sense per word class) and rebuilds the `vocab_forms` index
+  (migration 005: one row per inflected form and entry, tag `lemma`/`form`) when that table exists.
+- `seedLexicon` (also run at server start) upserts memory aids from `data/memory/<lang>.json` (per language code, so
+  `relations.json` is never read as aids) and deletes seeded `memory_aids` rows of that language whose ids are no longer in the
+  file. It never touches `saved_memory_aids`, `word_notes` or any user table. New languages are loaded by `npm run db:seed`
+  (or automatically only on an empty database), never by a server start.
 - For Swedish, it rebuilds `forms` from the lemma and the inflection table only, without articles ("en"/"ett") or "att", and
   without grammar labels. Otherwise "en" would count as a form of every noun, and any sentence would "contain" the word.
 
 Result: fr, sv and ja have 3,000 words each, and zh has 2,949. Rerun `npm run db:seed` after changing the rules. Ids stay
 stable, so user history survives.
+
+## Spanish and Italian (iteration 4, `build-romance.mjs`)
+
+- **Word list and frequency.** Lemmas from the kaikki Spanish/Italian dictionaries that occur in FrequencyWords. A lemma's
+  frequency is the sum of its forms' counts. A form shared by several lemmas (era: ser / era) is split by Tatoeba evidence: the
+  share of sentences containing the form whose English translation contains the lemma's glosses, smoothed (h+0.5)/(n+1), n ≥ 5.
+  Pages that are only form-of/contraction pages don't claim counts. `freqRank` is the rank of this lemma frequency.
+- **Levels (estimated, `levelSource: "estimated"`)** by rank band: A1 ≤ 600, A2 ≤ 1300, B1 ≤ 2300, B2 ≤ 3500, C1 ≤ 4300, C2 ≤ 5000.
+- **Grammar** (`shared/grammar.ts` `getGrammar` normalises it for the UI): noun gender, definite/indefinite article (es el/la,
+  stressed a-/ha- → el agua via IPA; it il/lo/l'/la/un/uno/una/un'), plural; adjective m/f singular/plural; verbs: present,
+  preterite/passato prossimo (with essere/avere auxiliary and participle), imperfect, future (6 persons each), participle, gerund,
+  `irregular` (paradigm differs from the generated regular one beyond spelling changes), `reflexive`. Italian forms have Wiktionary
+  stress marks removed except written final accents.
+- **Glosses:** English from Wiktionary senses (generic `glossIssue` filter), Swedish from translation tables (as for fr). Words
+  with several word classes get `senses` [{pos, en, sv, examples: [index]}]. `regional` lists region-tagged Wiktionary synonyms.
+- **Examples:** Tatoeba, scored as for fr; a direct Swedish translation is preferred, an indirect one (via English) counts 0.7.
+
+Coverage (5,000 entries each; % of entries; gender/plural % of nouns, conjugations % of verbs):
+
+| | A1 | A2 | B1 | B2 | C1 | C2 |
+|---|---|---|---|---|---|---|
+| es sv gloss | 93 | 90 | 86 | 80 | 76 | 72 |
+| es example / with sv translation | 99 / 88 | 98 / 74 | 98 / 56 | 99 / 40 | 96 / 28 | 94 / 23 |
+| es gender, plural, conjugations | 100, 100, 100 | 100, 99, 99 | 100, 99, 100 | 100, 98, 100 | 100, 97, 98 | 100, 97, 100 |
+| it sv gloss | 88 | 83 | 79 | 73 | 67 | 65 |
+| it example / with sv translation | 98 / 89 | 98 / 74 | 98 / 57 | 98 / 41 | 95 / 32 | 92 / 26 |
+| it gender, plural, conjugations | 100, 93, 95 | 100, 93, 92 | 100, 89, 90 | 100, 88, 87 | 100, 87, 83 | 100, 88, 83 |
+
+Limitations: like fr, at most 30 function words and none of two letters (yo, de, el, io, di, ci, ne are not cards); muy is
+missing. Italian reflexive flags are sparse (the -si pages are folded into the base verb). Levels are frequency estimates.
+Memory aids: `data/memory/es.json` (11) and `it.json` (8), hand-written grammar/compare notes (ser/estar, por/para,
+saber/conocer, tener/haber, muy/mucho, pretérito/imperfecto, tú/usted; essere/avere, sapere/conoscere, essere/stare,
+passato prossimo/imperfetto, ci/ne, tu/Lei), all `verified: false`.
+
+## Extra Swedish example translations for fr/zh/ja (iteration 4)
+
+`node scripts/vocab/build-sv-examples.mjs --tatoeba fr|zh|ja` searches the full Tatoeba candidate set (not only the sentence
+bank) for entries whose examples have no Swedish translation and appends one to `data/vocab/overrides/sv-examples.json`
+(direct swe link, same sense checks as before). `--indirect` is a second pass for A1–B1 / HSK1–3 / N5–N4 only: it accepts Tatoeba's
+indirect translation (the Swedish sentence linked to the English translation) and marks it `svIndirect: true` (1,215 of 1,850
+overrides). Share of entries with a Swedish example translation, before → after:
+
+- fr: A1 68 → 88%, A2 41 → 80%, B1 21 → 64%, B2 16 → 20%, C1 13 → 17%, C2 12 → 15%
+- zh: HSK1 34 → 70%, HSK2 15 → 56%, HSK3 10 → 37%, HSK4 6 → 8%, HSK5 5 → 7%, HSK6 4 → 6%, HSK7 2 → 3%
+- ja: N5 25 → 76%, N4 12 → 53%, N3 5 → 7%, N2 2 → 2%, N1 0 → 1%
+
+Gloss noise from the raw Wiktionary entry (`lib.mjs` `rawGlossNoise`, applied to fr/sv in `build-iter4.mjs`): inner items of an
+enumeration that continues a 3+ word description ("… owned by a person, family, or institution" → not "family") and glosses
+that only occur in senses marked vulgar/derogatory/humorous/rare/archaic/obsolete/dated/dialectal. Colloquial senses are kept
+on purpose (lur = phone), so a colloquial idiom gloss such as italienare "go commando" or a homograph from a second etymology
+(hus "beluga") is not caught by a generic rule.
 
 ## Learners translating into Swedish
 

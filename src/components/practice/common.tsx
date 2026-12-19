@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ReportEvaluation, useEvaluationMessage } from '../EvaluationNote';
 import { useT } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { ApiError } from '../../lib/api';
 import { isImeComposing } from '../input/composition';
 import { TargetTextInput } from '../input/TargetTextInput';
+import { AccentBar, specialCharsFor, useInsertAtCursor } from '../input/AccentBar';
 import { Headword } from '../ui';
 import { WordDetails, meanings, type Word } from '../play';
 import type { AnswerResult, Item } from './types';
@@ -11,7 +13,8 @@ import type { AnswerResult, Item } from './types';
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 
 // --- speech (free: the browser's own speechSynthesis; hidden when the device has no voice for the language) ---------------
-const BCP: Record<string, string> = { fr: 'fr', sv: 'sv', zh: 'zh', ja: 'ja' };
+// Language codes are BCP-47 primary subtags, so every code in shared/languages.ts works without a map.
+const BCP: Record<string, string> = {};
 export function useVoice(lang: string) {
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const [has, setHas] = useState(false);
@@ -60,11 +63,18 @@ export function AnswerField({ value, onChange, onSubmit, lang, label, disabled, 
   if (target && (lang === 'zh' || lang === 'ja')) {
     return <TargetTextInput id="pr-answer" lang={lang} value={value} onChange={onChange} onSubmit={onSubmit} onPendingChange={onPending} label={label} disabled={disabled} showReading={false} />;
   }
+  return <PlainAnswer value={value} onChange={onChange} onSubmit={onSubmit} lang={lang} label={label} disabled={disabled} autoFocus={autoFocus} />;
+}
+
+/** Latin-script answer field with the optional accent bar (es, it, fr, sv). */
+function PlainAnswer({ value, onChange, onSubmit, lang, label, disabled, autoFocus }: { value: string; onChange: (v: string) => void; onSubmit: () => void; lang: string; label: string; disabled?: boolean; autoFocus: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const insert = useInsertAtCursor(ref, value, onChange, 300);
   return (
     <div>
       <label className="label" htmlFor="pr-answer">{label}</label>
       <input
-        id="pr-answer" className="field" value={value} lang={lang} disabled={disabled} autoFocus={autoFocus} enterKeyHint="done"
+        ref={ref} id="pr-answer" className="field" value={value} lang={lang} disabled={disabled} autoFocus={autoFocus} enterKeyHint="done"
         autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
         onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center' })}
@@ -74,6 +84,7 @@ export function AnswerField({ value, onChange, onSubmit, lang, label, disabled, 
           onSubmit();
         }}
       />
+      {specialCharsFor(lang).length > 0 && <AccentBar lang={lang} onInsert={insert} disabled={disabled} className="mt-2" />}
     </div>
   );
 }
@@ -92,7 +103,8 @@ export function useAnswer(submit: Submit) {
     setBusy(true);
     setError(null);
     try {
-      setResult(await submit({ ...body, durationMs: Date.now() - started.current }));
+      const r = await submit({ ...body, durationMs: Date.now() - started.current });
+      setResult(typeof body.answer === 'string' ? { ...r, submitted: body.answer } : r);
     } catch (e) {
       setError(e instanceof ApiError ? e.code : 'server_error');
     } finally {
@@ -107,15 +119,23 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
   const { t } = useT();
   const { me } = useSession();
   const tl = me?.translationLang ?? 'en';
+  const evaluationMessage = useEvaluationMessage();
   const ref = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus(); ref.current?.scrollIntoView({ block: 'nearest' }); }, []);
   const w = result.word;
-  const note = result.note === 'accent' ? t('prAccentNote') : result.note === 'reading_only' ? t('prReadingNote') : result.note === 'typo' ? t('typoNote') : null;
+  const fb = result.feedback ?? result.note;
+  const evMsg = evaluationMessage(result.evaluation);
+  const note = evMsg ?? (fb === 'accent' ? t('prAccentNote') : fb === 'reading_only' ? t('prReadingNote') : fb === 'typo' ? t('typoNote') : fb === 'regional' ? t('prFbRegional') : fb === 'form' ? t('prFbForm') : null);
+  const verdict = result.evaluation?.verdict;
+  const review = verdict === 'review';
+  // the verdict is spelled out and marked with a symbol, never shown by colour alone
+  const [mark, title] = review ? ['≈', t('evReviewTitle')] : !result.correct ? ['✗', t('prWrong')] : verdict === 'almost' ? ['≈', t('evAlmost')] : ['✓', t('prRight')];
+  const canReport = Boolean(w && result.submitted && result.exercise && !result.wrong && (!result.correct || note));
   return (
-    <div ref={ref} role="status" aria-live="polite" className={`mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
-      <p className="text-lg font-extrabold">{result.correct ? t('prRight') : t('prWrong')}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
-      {note && <p className="text-sm text-ink-soft">{note}</p>}
+    <div ref={ref} role="status" aria-live="polite" className={`anim-pop mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${review ? 'bg-paper-deep ring-line' : result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
+      <p className="flex items-center gap-2 text-lg font-extrabold"><span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-base text-white ${review ? 'bg-ink-soft' : result.correct ? 'bg-good' : 'bg-bad anim-wobble'}`}>{mark}</span>{title}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
+      {note && <p className="mt-1 text-sm text-ink-soft">{note}</p>}
       {!result.correct && result.expected && w && !result.wrong && <p className="mt-1">{t('prAnswerWas')}: <b lang={/[\u3000-\u9fff]/.test(result.expected) ? lang : undefined}>{result.expected}</b></p>}
       {result.wrong && result.wrong.length > 0 && (
         <div className="mt-2">
@@ -129,6 +149,7 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
           <div className="mt-3"><WordDetails word={w as Word} compact /></div>
         </details>
       )}
+      {canReport && w && <ReportEvaluation vocabId={w.id} source="practice" exercise={result.exercise!} answer={result.submitted!} expected={result.expected} verdict={verdict ?? (result.correct ? 'correct' : 'incorrect')} />}
       <button ref={btn} type="button" className="btn-ink mt-4 w-full" onClick={onNext}>{last ? t('prFinish') : t('prNext')}</button>
     </div>
   );
@@ -141,4 +162,19 @@ export function Prompt({ children, label }: { children: ReactNode; label?: strin
       {children}
     </div>
   );
+}
+
+// --- input capability ---------------------------------------------------------------------------------------------------------
+/** True when the primary pointer is a mouse/trackpad with hover: keyboard hints and number badges are only shown there. */
+export function useFinePointer(): boolean {
+  const q = '(hover: hover) and (pointer: fine)';
+  const [fine, setFine] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(q).matches === true);
+  useEffect(() => {
+    const m = window.matchMedia?.(q);
+    if (!m) return;
+    const on = () => setFine(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return fine;
 }

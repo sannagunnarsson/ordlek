@@ -1,0 +1,75 @@
+[
+  {
+    "id": "it-essere-compare",
+    "vocabId": "it:essere:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Passato prossimo bildas med essere eller avere. Essere används med rörelse- och tillståndsverb (andare, venire, partire, nascere, restare) och med reflexiva verb, och då böjs particip efter subjektet: sono andata, ci siamo alzati. Övriga verb tar avere: ho mangiato.",
+    "en": "The passato prossimo is formed with essere or avere. Essere goes with verbs of motion and change of state (andare, venire, partire, nascere, restare) and with reflexive verbs, and the participle agrees with the subject: sono andata, ci siamo alzati. Other verbs take avere: ho mangiato.",
+    "example": { "text": "Sono arrivata ieri.", "sv": "Jag kom i går.", "en": "I arrived yesterday." },
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-avere-compare",
+    "vocabId": "it:avere:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Avere = ha, och hjälpverb för de flesta verb i passato prossimo (ho visto, abbiamo parlato). Som på spanska säger man 'ha' där svenskan har 'vara': ho fame (jag är hungrig), ho vent'anni (jag är tjugo).",
+    "en": "Avere = to have, and the auxiliary for most verbs in the passato prossimo (ho visto, abbiamo parlato). As in Spanish, Italian uses 'have' where English uses 'be': ho fame (I am hungry), ho vent'anni (I am twenty).",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-sapere-compare",
+    "vocabId": "it:sapere:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Sapere är att veta fakta eller kunna göra något (so nuotare = jag kan simma). Conoscere är att känna en person eller en plats (conosco Marco, conosco Roma). Som svenskans veta och känna.",
+    "en": "Sapere is knowing facts or how to do something (so nuotare = I can swim). Conoscere is knowing a person or a place (conosco Marco, conosco Roma). Like Swedish veta and känna.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-conoscere-compare",
+    "vocabId": "it:conoscere:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Conoscere = känna (personer, platser); i passato prossimo betyder det ofta 'träffa för första gången': ho conosciuto Anna ieri. Sapere = veta: so dove abita.",
+    "en": "Conoscere = to know (people, places); in the passato prossimo it often means 'to meet for the first time': ho conosciuto Anna ieri. Sapere = to know (facts): so dove abita.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-stare-compare",
+    "vocabId": "it:stare:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Essere = vara (sono stanco, è italiana). Stare = må, stanna, befinna sig: come stai? (hur mår du?), sto a casa. Stare + gerundium = hålla på att: sto mangiando. Stare per = vara på väg att: sto per uscire.",
+    "en": "Essere = to be (sono stanco, è italiana). Stare = to feel, to stay, to be located: come stai? (how are you?), sto a casa. Stare + gerund = progressive: sto mangiando. Stare per = to be about to: sto per uscire.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-parlare-grammar",
+    "vocabId": "it:parlare:verb",
+    "kind": "grammar",
+    "verified": false,
+    "sv": "Passato prossimo eller imperfetto? Passato prossimo för avslutade händelser (ieri ho parlato con Luca). Imperfetto för bakgrund, vanor och pågående läge i det förflutna (da bambino parlavo poco). Accenten ändrar betydelsen: parlo = jag talar, parlò = han/hon talade (passato remoto).",
+    "en": "Passato prossimo or imperfetto? Passato prossimo for completed events (ieri ho parlato con Luca). Imperfetto for background, habits and ongoing states in the past (da bambino parlavo poco). The accent changes the meaning: parlo = I speak, parlò = he/she spoke (passato remoto).",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-pensare-grammar",
+    "vocabId": "it:pensare:verb",
+    "kind": "grammar",
+    "verified": false,
+    "sv": "Ci och ne ersätter fraser. Ci står för 'a/in + något' (dit, på det): ci penso io = jag tar hand om det, ci vado domani = jag åker dit i morgon. Ne står för 'di + något' (om det, av det): che ne pensi? = vad tycker du om det?, ne voglio due = jag vill ha två (av dem).",
+    "en": "Ci and ne replace phrases. Ci stands for 'a/in + something' (there, about it): ci penso io = I'll take care of it, ci vado domani = I'm going there tomorrow. Ne stands for 'di + something' (of it, about it): che ne pensi? = what do you think of it?, ne voglio due = I want two (of them).",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "it-lei-compare",
+    "vocabId": "it:lei:pronoun",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Lei betyder 'hon', men med stor bokstav är Lei artigt 'du/ni' och tar verbet i tredje person: come sta Lei? Tu är vardagligt 'du': come stai? Svenskan har nästan slutat niga, men på italienska är Lei vanligt med främlingar och i butiker.",
+    "en": "Lei means 'she', but Lei is also the polite 'you' and takes the verb in the third person: come sta Lei? Tu is informal 'you': come stai? Lei is common with strangers and in shops.",
+    "source": "Ordlek (hand-written)"
+  }
+]

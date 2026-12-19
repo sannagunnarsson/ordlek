@@ -1,10 +1,13 @@
 // Illustrated header bands, one per target language. Art direction (docs/ILLUSTRATION_BRIEF.md): a risograph print —
 // ink linework with a hand-drawn wobble, two flat spot inks per language printed slightly off-register, paper grain.
 // Places are everyday streets and shores, not landmarks or costumes: a Beijing hutong, a Kyoto backstreet,
-// Paris zinc rooftops, a Stockholm archipelago jetty.
+// Paris zinc rooftops, a Stockholm archipelago jetty, an Andalusian patio, an Italian coastal village.
+// Replacement artwork (public/illustrations/landscapes/<lang>.webp) takes over via src/illustrations/assets.ts with
+// no component change; these SVG scenes stay as the fallback.
 //
 // Word-level illustrations live in src/illustrations/ (curated registry). Nothing here is assigned to words.
 import { useId, type ReactNode } from 'react';
+import { assetFor } from '../illustrations/assets';
 
 const INK = 'var(--color-ink)';
 
@@ -28,12 +31,14 @@ const dashes = (rows: [number, number, number][], len: number, gap: number) =>
     return d;
   }).join('');
 
-interface Inks { a: string; b: string; c?: string; sky: string }
+interface Inks { a: string; b: string; c?: string; d?: string; sky: string }
 const INKS: Record<string, Inks> = {
   zh: { a: '#cf4a2c', b: '#6d7f8c', c: '#ee9a3a', sky: '#f8ead8' },
   ja: { a: '#2f4f86', b: '#e2a23f', sky: '#f3ecdb' },
   fr: { a: '#4f6d8f', b: '#8e2f45', sky: '#ebe7f6' },
   sv: { a: '#3c6e62', b: '#b8402e', sky: '#eaf0dd' },
+  es: { a: '#c4532f', b: '#315e93', c: '#e9aa35', d: '#6f8a4a', sky: '#f8ebd9' },
+  it: { a: '#36758a', b: '#718355', c: '#e6b94a', d: '#c9b99a', sky: '#f2efdc' },
 };
 
 /** Shared print filters: wobbly ink, grainy spot-colour coverage, paper speckle. */
@@ -311,20 +316,137 @@ function Archipelago({ id }: { id: string }) {
   );
 }
 
-const SCENES: Record<string, (p: { id: string }) => ReactNode> = { sv: Archipelago, fr: ParisRoofs, ja: KyotoStreet, zh: Hutong };
+/** Spanish: an Andalusian patio — a whitewashed wall with terracotta roof tiles and a cobalt azulejo dado, a
+ *  horseshoe-arched doorway with a small fountain inside, an orange tree in a planter, and a terracotta wall with an
+ *  iron window grille and blue flowerpots (as in the patios of Córdoba). */
+function Patio({ id }: { id: string }) {
+  const k = INKS.es;
+  const oranges = [[54, 58], [70, 46], [92, 52], [108, 64], [62, 76], [86, 72], [100, 40], [116, 50]];
+  const pots = [290, 404, 440];
+  return (
+    <>
+      <Spot id={id}>
+        <path d="M-80 40 h282 v8 h-282z" fill={k.a} opacity=".55" />
+        <path d="M262 40 h218 v94 h-218z" fill={k.a} opacity=".5" />
+        <path d="M200 134 v-52 q0 -28 30 -28 q30 0 30 28 v52z" fill={k.b} opacity=".55" />
+        <path d="M-80 110 h280 v14 h-280z" fill={k.b} opacity=".8" />
+        <path d="M44 86 q-22 -4 -20 -26 q2 -22 26 -26 q16 -16 40 -6 q26 0 28 24 q8 22 -14 32 q-20 10 -40 6 q-12 6 -20 -4z" fill={k.d} opacity=".85" />
+        {oranges.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4.4" fill={k.c} />)}
+        <path d="M64 134 v-16 h40 v16z" fill={k.a} />
+        {pots.map((x) => <path key={x} d={`M${x} 54 h16 l-2 11 h-12z`} fill={k.b} />)}
+        {pots.map((x) => <circle key={x} cx={x + 8} cy="49" r="4.5" fill={k.a} />)}
+        <path d="M-80 134 h560 v16 h-560z" fill={k.c} opacity=".35" />
+      </Spot>
+      <Ink id={id}>
+        {/* roof tiles along the whitewashed wall */}
+        <path d="M-80 40 h282" strokeWidth="2.6" />
+        <path d={arcs(-80, 202, 40, 7, 6)} strokeWidth="1.2" />
+        <path d="M-80 48 h282" strokeWidth="1" opacity=".7" />
+        {/* azulejo dado: a tile grid with a small diamond in each tile */}
+        <path d="M-80 110 h280 M-80 124 h280" strokeWidth="1.6" />
+        <path d={slats(-80, 200, 110, 124, 14)} strokeWidth=".8" />
+        <path d={Array.from({ length: 20 }, (_, i) => `M${-73 + i * 14} 113 l4 4 -4 4 -4 -4z `).join('')} stroke="#fffaf0" strokeWidth="1" />
+        {/* horseshoe arch with a fountain in the shade */}
+        <path d="M194 134 v-50 q-4 -38 36 -38 q40 0 36 38 v50" strokeWidth="2.4" />
+        <path d="M200 134 v-52 q0 -28 30 -28 q30 0 30 28 v52" strokeWidth="1.2" />
+        <path d="M212 134 v-9 h36 v9 M230 125 v-11 M223 114 h14" strokeWidth="1.4" />
+        <path d="M230 112 q-7 -8 -12 2 M230 112 q7 -8 12 2" stroke="#fffaf0" strokeWidth="1.2" />
+        {/* terracotta wall: cornice, iron window grille with a curled top, hanging blue pots with geraniums */}
+        <path d="M258 40 h222 M262 44 h218 M262 40 v94" strokeWidth="2.2" />
+        <path d="M300 70 h56 v42 h-56z" strokeWidth="1.8" />
+        <path d={slats(307, 350, 70, 112, 7)} strokeWidth="1" />
+        <path d="M300 70 q28 -16 56 0 M318 64 q10 -8 20 0" strokeWidth="1.3" />
+        <path d="M296 112 h64" strokeWidth="2" />
+        {pots.map((x) => <path key={x} d={`M${x} 54 h16 l-2 11 h-12z M${x + 8} 54 v-10`} strokeWidth="1.3" />)}
+        {pots.map((x) => <path key={x} d={`M${x + 2} 54 q-4 4 -6 10 M${x + 14} 54 q4 4 6 10`} strokeWidth="1" />)}
+        {/* orange tree in its planter */}
+        <path d="M84 118 q-2 -16 2 -30 M84 98 q-12 -6 -16 -14 M85 94 q10 -6 14 -14" strokeWidth="2" />
+        <path d="M44 86 q-22 -4 -20 -26 q2 -22 26 -26 q16 -16 40 -6 q26 0 28 24 q8 22 -14 32 q-20 10 -40 6 q-12 6 -20 -4z" strokeWidth="1.5" />
+        {oranges.map(([x, y]) => <path key={`${x}${y}`} d={`M${x - 1.5} ${y - 4.4} q2 -2 4 -1`} strokeWidth="1" />)}
+        <path d="M60 118 h48 M64 118 v16 M104 118 v16" strokeWidth="2" />
+        {/* swallows and cobbles */}
+        <path d="M150 22 q5 -5 10 0 q5 -5 10 0 M178 12 q3 -3 6 0 q3 -3 6 0" strokeWidth="1.2" />
+        <path d="M-80 134 h560" strokeWidth="2.2" />
+        <path d="M-20 142 q6 -3 12 0 M30 145 q8 -3 16 0 M130 141 q6 -3 12 0 M200 145 q8 -3 16 0 M290 142 q6 -3 12 0 M370 145 q8 -3 16 0" strokeWidth="1" opacity=".75" />
+      </Ink>
+    </>
+  );
+}
+
+/** Italian: a coastal village — pastel houses with sea-blue shutters climbing a hill beside a bell tower, a lemon
+ *  tree in a pot on the quay, a wooden fishing boat on the water and an olive-grey headland across the bay. */
+function Coast({ id }: { id: string }) {
+  const k = INKS.it;
+  const houses: [number, number, number, string, number][] = [
+    [188, 40, 38, k.c!, 0.7], [228, 34, 58, k.d!, 0.9], [262, 44, 46, k.a, 0.25], [330, 46, 64, k.c!, 0.45], [376, 50, 42, k.d!, 0.9], [426, 54, 56, k.c!, 0.7],
+  ];
+  const lemons = [[154, 82], [166, 74], [176, 86], [146, 92], [170, 96]];
+  return (
+    <>
+      <Spot id={id}>
+        <path d="M-80 92 h560 v58 h-560z" fill={k.a} opacity=".32" />
+        <path d="M-80 92 q40 -24 92 -16 q30 -8 56 16z" fill={k.b} opacity=".5" />
+        <path d="M150 134 q40 -64 124 -80 q80 -12 206 -4 v84z" fill={k.d} opacity=".35" />
+        {houses.map(([x, w, h, c, o]) => <path key={x} d={`M${x} 134 v-${h} h${w} v${h}z`} fill={c} opacity={o} />)}
+        <path d="M308 134 v-84 h20 v84z" fill={k.d} />
+        <path d="M306 50 l12 -14 12 14z" fill={k.a} opacity=".7" />
+        {houses.map(([x, w, h]) => <path key={x} d={`M${x + w / 2 - 9} ${134 - h + 10} h6 v9 h-6z M${x + w / 2 + 3} ${134 - h + 10} h6 v9 h-6z`} fill={k.a} />)}
+        <path d="M40 122 q34 9 68 0 l-7 9 h-54z" fill="#fffaf0" />
+        <path d="M44 124 q30 7 60 0" stroke={k.a} strokeWidth="2.4" fill="none" />
+        <path d="M148 98 q-12 -6 -8 -18 q4 -14 18 -14 q14 -6 24 6 q8 12 -2 22 q-14 8 -32 4z" fill={k.b} opacity=".85" />
+        {lemons.map(([x, y]) => <ellipse key={`${x}${y}`} cx={x} cy={y} rx="4.6" ry="3.4" fill={k.c} />)}
+        <path d="M150 134 v-14 h26 v14z" fill="#c4532f" opacity=".75" />
+      </Spot>
+      <Ink id={id}>
+        {/* horizon, headland and its olive trees */}
+        <path d="M-80 92 h230" strokeWidth="1.2" />
+        <path d="M-80 92 q40 -24 92 -16 q30 -8 56 16" strokeWidth="1.3" />
+        <path d="M-40 80 q4 -8 10 -6 q4 -6 10 0 q6 2 2 8 M10 78 q4 -6 9 -4 q5 -5 9 1" strokeWidth="1" />
+        {/* water and the fishing boat */}
+        <path d={dashes([[-70, 140, 102], [-60, 150, 112], [-76, 30, 140], [110, 150, 140], [-70, 140, 146]], 12, 9)} strokeWidth="1" opacity=".75" />
+        <path d="M40 122 q34 9 68 0 l-7 9 h-54z" strokeWidth="1.8" />
+        <path d="M74 126 v-22 M74 106 l14 12 h-14" strokeWidth="1.3" />
+        {/* village on the hill: houses, shutters, a bell tower */}
+        <path d="M150 134 q40 -64 124 -80 q80 -12 206 -4" strokeWidth="1.2" opacity=".7" />
+        {houses.map(([x, w, h]) => <path key={x} d={`M${x} 134 v-${h} h${w} v${h} M${x - 2} ${134 - h} h${w + 4}`} strokeWidth="1.8" />)}
+        {houses.map(([x, w, h]) => <path key={x} d={`M${x + w / 2 - 9} ${134 - h + 10} h6 v9 h-6z M${x + w / 2 + 3} ${134 - h + 10} h6 v9 h-6z`} strokeWidth="1" />)}
+        {houses.filter(([, , h]) => h > 45).map(([x, w]) => <path key={x} d={`M${x + w / 2 - 6} 134 v-14 q6 -6 12 0 v14`} strokeWidth="1.2" />)}
+        <path d="M308 134 v-84 h20 v84 M306 50 l12 -14 12 14 M313 64 v8 q5 -6 10 0 v-8 q-5 -6 -10 0" strokeWidth="1.8" />
+        {/* a balcony with laundry between two houses */}
+        <path d="M228 96 h34 M231 96 v6 M240 96 v6 M249 96 v6 M258 96 v6 M228 102 h34" strokeWidth="1" />
+        <path d="M376 104 q24 8 50 0 M384 106 v6 h6 v-5 M400 108 v7 h7 v-7" strokeWidth="1" />
+        {/* lemon tree in a pot on the quay */}
+        <path d="M163 120 v-22 M163 106 q-8 -2 -12 -8 M163 102 q8 -2 12 -8" strokeWidth="1.8" />
+        <path d="M148 98 q-12 -6 -8 -18 q4 -14 18 -14 q14 -6 24 6 q8 12 -2 22 q-14 8 -32 4z" strokeWidth="1.4" />
+        <path d="M150 134 v-14 h26 v14 M148 120 h30" strokeWidth="1.6" />
+        {/* gulls and the quay */}
+        <path d="M120 30 q5 -5 10 0 q5 -5 10 0 M150 18 q3 -3 6 0 q3 -3 6 0" strokeWidth="1.2" />
+        <path d="M140 134 h340" strokeWidth="2.2" />
+        <path d="M200 142 h18 M280 145 h12 M360 141 h20 M430 146 h14" strokeWidth="1" opacity=".7" />
+      </Ink>
+    </>
+  );
+}
+
+const SCENES: Record<string, (p: { id: string }) => ReactNode> = { sv: Archipelago, fr: ParisRoofs, ja: KyotoStreet, zh: Hutong, es: Patio, it: Coast };
 
 /** Wide illustrated band for page headers. Decorative: hidden from assistive tech. */
 export function LangScene({ lang, className = '', children }: { lang: string; className?: string; children?: ReactNode }) {
   const id = `sc${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const key = SCENES[lang] ? lang : 'sv';
   const Scene = SCENES[key];
+  const art = assetFor('landscapes', lang);
   return (
     <div data-lang={lang} className={`relative overflow-hidden rounded-[32px] ring-2 ring-ink ${className}`} style={{ background: INKS[key].sky }}>
-      <svg viewBox="-80 0 560 150" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden="true" data-scene={key}>
+      {art ? (
+        // Finished artwork (public/illustrations/landscapes/). Bottom-anchored like the SVG, cropped at the sides.
+        <img src={art.src} srcSet={art.src2x ? `${art.src} 1x, ${art.src2x} 2x` : undefined} width={art.width} height={art.height}
+          alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full object-cover object-bottom" />
+      ) : <svg viewBox="-80 0 560 150" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden="true" data-scene={key}>
         <PrintDefs id={id} />
         <Scene id={id} />
         <rect x="-80" width="560" height="150" filter={`url(#${id}-paper)`} style={{ mixBlendMode: 'multiply' }} />
-      </svg>
+      </svg>}
       {children && <div className="relative">{children}</div>}
     </div>
   );

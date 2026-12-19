@@ -2,7 +2,9 @@ import { all, get, run, id, now, json, tx, db, type Q } from '../db.ts';
 import { dayInTz } from '../../shared/dates.ts';
 import { pickDailyWords, type Candidate } from '../../shared/daily.ts';
 import { levelsUpTo, type LangCode, type TranslationLang } from '../../shared/languages.ts';
-import { matchGloss, normalizeAnswer } from '../../shared/text.ts';
+import { normalizeAnswer } from '../../shared/text.ts';
+import { evaluateMeaning } from '../../shared/evaluate.ts';
+import { acceptFor } from './accept.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
 import { awardXp, maybeCompleteDay, takeAiQuota } from './progress.ts';
@@ -11,7 +13,57 @@ import { getProvider, judgeWord } from '../ai/index.ts';
 export interface VocabRow {
   id: string; lang: string; lemma: string; reading: string | null; traditional: string | null; pos: string; level: string;
   level_source: string; freq_rank: number | null; translations: string; grammar: string; forms: string; example: string | null;
-  illustration: string | null; sources: string;
+  illustration: string | null; sources: string; senses?: string | null;
+}
+
+type SenseRow = { pos: string; en: string[]; sv?: string[]; examples?: number[] };
+const STOP = new Set(['to', 'a', 'an', 'the', 'be', 'of', 'sb', 'sth', 'something', 'someone']);
+const stem = (w: string) => { const a = w.length > 5 ? w.replace(/(ing|ed)$/, '') : w; return a.length > 3 ? a.replace(/(es|s)$/, '') : a; };
+/** Words of the first glosses, for matching an example's English translation to the meaning being taught. */
+const glossWords = (glosses: string[]) => glosses.slice(0, 3).flatMap((g) => g.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/)).filter((w) => w.length > 1 && !STOP.has(w)).map(stem);
+
+/** Tags examples of a sense other than the first (curated senses) with that sense, so a card can label them. */
+export function tagExamples<E extends object>(examples: E[], sensesJson: string | null | undefined): (E & { sense?: number; otherSense?: { pos: string; gloss: Record<string, string> } })[] {
+  const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
+  if (!senses?.length) return examples;
+  const senseOf = new Map<number, number>();
+  senses.forEach((s, si) => (s.examples ?? []).forEach((i) => { if (!senseOf.has(i)) senseOf.set(i, si); }));
+  const senseWords = senses.map((s) => new Set(glossWords(s.en ?? [])));
+  // An example no sense lists is placed by its English translation, but only when that is unambiguous: it shares a
+  // word with another sense and none with the taught one (你说得对 "You're right" → 对 "right", not "towards").
+  const inferred = (e: E): number | undefined => {
+    const t = e as { translations?: Record<string, string>; translation?: string | null };
+    const tr = (t.translations?.en ?? t.translation ?? '').toLowerCase().split(/[^a-z]+/).map(stem);
+    if (!tr.length || tr.some((w) => senseWords[0]?.has(w))) return undefined;
+    const hit = senseWords.findIndex((ws, si) => si > 0 && tr.some((w) => ws.has(w)));
+    return hit > 0 ? hit : undefined;
+  };
+  return examples.map((e, i) => {
+    const si = senseOf.get(i) ?? inferred(e);
+    if (si === undefined) return e;
+    if (si === 0) return { ...e, sense: 0 };
+    const s = senses[si];
+    return { ...e, sense: si, otherSense: { pos: s.pos, gloss: { en: s.en[0], ...(s.sv?.[0] ? { sv: s.sv[0] } : {}) } } };
+  });
+}
+
+/**
+ * Indexes of an entry's examples, best first for the meaning being taught (the first sense / first translations).
+ *  - curated senses: the first sense's own examples, then unassigned ones, then examples of another sense (labelled,
+ *    never presented as an example of the taught meaning: 你说得对 "you're right" is not 对 "towards").
+ *  - no curated senses: examples whose English translation contains a word of the first glosses come first.
+ * Within a group, shorter sentences first (fewer unfamiliar words for a beginner).
+ */
+export function orderExamples(examples: { text: string; translations?: Record<string, string>; translation?: string | null; sense?: number; otherSense?: unknown }[], sensesJson: string | null | undefined, translations: Record<string, string[]>): number[] {
+  const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
+  const curated = Boolean(senses?.some((s) => s.examples?.length));
+  const words = new Set(glossWords(senses?.[0]?.en ?? translations.en ?? []));
+  const rank = (e: (typeof examples)[number]) => {
+    if (curated) return e.sense === 0 ? 0 : e.otherSense ? 2 : 1;
+    const tr = (e.translations?.en ?? e.translation ?? '').toLowerCase().split(/[^a-z]+/).map(stem);
+    return words.size && tr.some((w) => words.has(w)) ? 0 : 1;
+  };
+  return examples.map((e, i) => ({ i, r: rank(e), l: [...e.text].length })).sort((a, b) => a.r - b.r || a.l - b.l || a.i - b.i).map((x) => x.i);
 }
 
 /** Public shape. `reveal=false` hides everything that gives away the meaning (translations, illustration, example translation). */
@@ -22,15 +74,19 @@ export function vocabOut(v: VocabRow, reveal: boolean) {
   const hide = (e: Ex): Ex => ({ text: e.text, pinyin: e.pinyin, ruby: e.ruby, source: e.source });
   const full = (e: Ex): Ex & { translation: string | null } => ({ ...e, translation: e.translation ?? e.translations?.en ?? null });
   const { examples: more = [], ...first } = stored ?? ({} as Ex & { examples?: Ex[] });
-  const example = stored ? full(first as Ex) : null;
-  const examples = (more.length ? more : stored ? [first as Ex] : []).map(full);
+  const translations = json<Record<string, string[]>>(v.translations, {});
+  // `examples` keeps the stored order (sense example indexes point into it); `exampleOrder` lists the indexes best first
+  // and `example` is the best one for the meaning being taught.
+  const examples = tagExamples((more.length ? more : stored ? [first as Ex] : []).map(full), v.senses);
+  const exampleOrder = orderExamples(examples, v.senses, translations);
+  const example = examples[exampleOrder[0]] ?? null;
   return {
     id: v.id, lang: v.lang, lemma: v.lemma, reading: v.reading, traditional: v.traditional, pos: v.pos, level: v.level,
     levelSource: v.level_source, freqRank: v.freq_rank, grammar: json<Record<string, unknown>>(v.grammar, {}),
     sources: json<string[]>(v.sources, []),
     ...(reveal
-      ? { translations: json<Record<string, string[]>>(v.translations, {}), illustration: v.illustration, example, examples }
-      : { translations: null, illustration: null, example: example ? { ...hide(example), translation: null } : null, examples: [] }),
+      ? { translations, illustration: v.illustration, example, examples, exampleOrder }
+      : { translations: null, illustration: null, example: example ? { ...hide(example), translation: null } : null, examples: [], exampleOrder: [] as number[] }),
   };
 }
 
@@ -114,8 +170,10 @@ export async function todayWords(user: AuthUser, lang: LangCode) {
     q, `SELECT dw.slot, dw.status, dw.last_answer, dw.replaced_vocab_id, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id
          WHERE dw.assignment_id = ? ORDER BY dw.slot`, [assignmentId],
   );
+  // Words dictated by a group are labelled as the group's, distinct from the user's personal daily words.
+  const groupName = assignment?.group_id ? (await get<{ name: string }>(q, 'SELECT name FROM groups WHERE id = ?', [assignment.group_id]))?.name ?? null : null;
   return {
-    day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, level: assignment?.level,
+    day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, groupName, level: assignment?.level,
     words: rows.map((r) => ({ slot: r.slot, status: r.status, lastAnswer: r.last_answer, replaced: Boolean(r.replaced_vocab_id), word: vocabOut(r, r.status !== 'new') })),
   };
 }
@@ -140,17 +198,11 @@ export async function answerWord(user: AuthUser, lang: LangCode, slot: number, a
   const tl: TranslationLang = user.translation_lang;
   const glosses = json<Record<string, string[]>>(row.translations, {});
   const lists = [glosses[tl], tl !== 'en' ? glosses.en : undefined].filter((x): x is string[] => Array.isArray(x) && x.length > 0);
-  let verdict: 'correct' | 'incorrect' = 'incorrect';
-  let method: 'dictionary' | 'dictionary_typo' | 'ai' = 'dictionary';
+  // The daily word is shown on its own: isolated recall, every meaning the data supports counts (shared/evaluate.ts).
+  const evaluation = evaluateMeaning(answer, { lang: row.lang, pos: row.pos, glosses, senses: json<SenseRow[] | null>(row.senses ?? null, null), accept: acceptFor(row.id) }, tl);
+  let verdict: 'correct' | 'incorrect' = evaluation.correct ? 'correct' : 'incorrect';
+  let method: 'dictionary' | 'dictionary_typo' | 'ai' = evaluation.reason === 'typo' ? 'dictionary_typo' : 'dictionary';
   let explanation: string | null = null;
-  for (const [i, list] of lists.entries()) {
-    const m = matchGloss(answer, list, i === 0 ? tl : 'en');
-    if (m.verdict === 'correct') {
-      verdict = 'correct';
-      method = m.typo ? 'dictionary_typo' : 'dictionary';
-      break;
-    }
-  }
   if (verdict === 'incorrect' && getProvider() && normalizeAnswer(answer, tl).length > 0) {
     const key = `word:${row.id}:${tl}:${normalizeAnswer(answer, tl)}`;
     const cached = await get<{ result: string }>(q, 'SELECT result FROM ai_cache WHERE key = ?', [key]);
@@ -178,7 +230,7 @@ export async function answerWord(user: AuthUser, lang: LangCode, slot: number, a
     return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer, word: vocabOut(row, true) };
   }
   await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, answer, verdict, method, clientKey);
-  return { verdict, method, explanation, word: vocabOut(row, true) };
+  return { verdict, method, explanation, evaluation: method === 'ai' ? undefined : { verdict: evaluation.verdict, reason: evaluation.reason, matched: evaluation.matched, taught: evaluation.taught }, word: vocabOut(row, true) };
 }
 
 /** Learner's own judgement, only allowed when automatic grading wasn't possible (see answerWord). */
