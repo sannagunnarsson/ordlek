@@ -18,7 +18,9 @@ import {
 import { getGrammar } from '../../shared/grammar.ts';
 import type { Client } from '@libsql/client';
 import { directionsFor, newCard, previewIntervals, type Direction, type Grade } from '../../shared/srs.ts';
-import { checkCharacters, checkMeaning, checkReading, checkRecall, checkSequence, checkTones } from '../../shared/answer-check.ts';
+import { evaluateMeaning, type MeaningResult } from '../../shared/evaluate.ts';
+import { acceptFor } from './accept.ts';
+import { checkCharacters, checkReading, checkRecall, checkSequence, checkTones } from '../../shared/answer-check.ts';
 
 const q = () => db();
 
@@ -46,11 +48,20 @@ async function requireLang(user: AuthUser, lang: unknown): Promise<LangCode> {
   return lang;
 }
 
+/** Examples best first for the taught meaning; examples of another sense only when nothing else exists (hints, gaps,
+ *  sentence building never present another sense as the meaning being practised). */
+function senseExamples(out: ReturnType<typeof vocabOut>) {
+  const ordered = out.exampleOrder.map((i: number) => out.examples[i]).filter(Boolean);
+  const same = ordered.filter((e) => !('otherSense' in e && e.otherSense));
+  return same.length ? same : ordered;
+}
+
 function toPWord(row: VocabRow): PWord {
   const out = vocabOut(row, true);
   return {
     id: row.id, lang: row.lang as LangCode, lemma: row.lemma, reading: row.reading, traditional: row.traditional, pos: row.pos, level: row.level,
-    forms: json<string[]>(row.forms, []), glosses: out.translations ?? {}, examples: out.examples, grammar: json<unknown>(row.grammar, {}),
+    forms: json<string[]>(row.forms, []), glosses: out.translations ?? {}, examples: senseExamples(out), grammar: json<unknown>(row.grammar, {}),
+    senses: json<PWord['senses']>(row.senses ?? null, null),
   };
 }
 
@@ -235,7 +246,7 @@ const rowFor = async (vid: string) => (await get<VocabRow>(q(), 'SELECT * FROM v
 
 export interface AnswerInput { item: number; answer?: string; grade?: number; pairs?: [string, string][]; order?: string[]; tones?: number[]; durationMs?: number }
 
-function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput): { correct: boolean; expected: string; note?: string; weight: number; right: number; wrongIds?: string[]; grade?: Grade } {
+function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput): { correct: boolean; expected: string; note?: string; evaluation?: MeaningResult; weight: number; right: number; wrongIds?: string[]; grade?: Grade } {
   const w = toPWord(row);
   const k = it.key;
   const str = (a.answer ?? '').toString().slice(0, 300);
@@ -249,7 +260,11 @@ function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput
       const d = it.direction!;
       let r;
       let expected: string;
-      if (d === 'target_meaning') { r = checkMeaning(str, w.glosses, user.translation_lang); expected = glossList(w, user.translation_lang).slice(0, 3).join(', '); }
+      if (d === 'target_meaning') {
+        const m = evaluateMeaning(str, { lang: w.lang, pos: w.pos, glosses: w.glosses, senses: w.senses, accept: acceptFor(w.id) }, user.translation_lang);
+        expected = glossList(w, user.translation_lang).slice(0, 3).join(', ');
+        return { correct: m.correct, expected, note: m.reason === 'typo' ? 'typo' : undefined, evaluation: m, weight: 1, right: m.correct ? 1 : 0 };
+      }
       else if (d === 'hanzi_pinyin' || d === 'kanji_reading') { r = checkReading(str, w); expected = w.reading ?? ''; }
       else { r = checkRecall(str, { lang: w.lang, lemma: w.lemma, traditional: w.traditional, forms: w.forms }); expected = w.lemma; }
       return { correct: r.correct, expected, note: r.note, weight: 1, right: r.correct ? 1 : 0 };
@@ -337,7 +352,7 @@ export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
   }
   let words: unknown;
   if (it.kind === 'match') words = await Promise.all(g.wrongIds!.map(async (vid) => vocabOut(await rowFor(vid), true)));
-  return { correct: g.correct, expected: g.expected, note: g.note, right: g.right, total: g.weight, wrong: it.kind === 'match' ? words : undefined, word, card };
+  return { exercise: it.kind, correct: g.correct, expected: g.expected, note: g.note, evaluation: g.evaluation ? { verdict: g.evaluation.verdict, reason: g.evaluation.reason, matched: g.evaluation.matched, taught: g.evaluation.taught } : undefined, right: g.right, total: g.weight, wrong: it.kind === 'match' ? words : undefined, word, card };
 }
 
 /** Flashcard back: fetched on flip so answers are never in the session payload. */
@@ -522,10 +537,10 @@ export async function stats(user: AuthUser) {
   const pct = (ok: unknown, n: unknown) => (Number(n) ? Number(ok) / Number(n) : null);
   return {
     reviewedTotal: total, reviewedToday: await reviewedOn(user, day), goal: await getGoal(user),
-    accuracy: pct(acc?.ok, acc?.n), reviews30: Number(acc?.n ?? 0),
+    accuracy: pct(acc?.ok, acc?.n), reviews30: Number(acc?.n ?? 0), correct30: Number(acc?.ok ?? 0),
     perLang: Object.fromEntries(cards.map((c) => [c.lang, {
       cards: Number(c.n), learned: Number(c.learned), mature: Number(c.mature), due: Number(c.due),
-      retention: pct(ret.find((r) => r.lang === c.lang)?.ok, ret.find((r) => r.lang === c.lang)?.n), retentionSample: Number(ret.find((r) => r.lang === c.lang)?.n ?? 0),
+      retention: pct(ret.find((r) => r.lang === c.lang)?.ok, ret.find((r) => r.lang === c.lang)?.n), retentionSample: Number(ret.find((r) => r.lang === c.lang)?.n ?? 0), retentionOk: Number(ret.find((r) => r.lang === c.lang)?.ok ?? 0),
     }])),
     difficult: hard.map((h) => ({ vocabId: h.vocab_id, lemma: h.lemma, lang: h.lang, lapses: Number(h.lapses), wrong: Number(h.wrong) })),
     recent: recent.map((r) => ({ ...r, answered: Number(r.answered), correct: Number(r.correct), xp: Number(r.xp), startedAt: r.started_at })),

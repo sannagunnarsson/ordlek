@@ -131,7 +131,7 @@ function Mine({ data, reload, onDiscover, onCreate }: { data: { groups: GroupRow
       )}
       <form onSubmit={join} className="flex max-w-md gap-2">
         <label htmlFor="code" className="sr-only">{t('inviteCode')}</label>
-        <input id="code" className="field py-3 text-base uppercase tracking-widest" placeholder={t('inviteCode')} value={code} onChange={(e) => setCode(e.target.value)} maxLength={16} autoComplete="off" />
+        <input id="code" className="field min-w-0 py-3 text-base uppercase tracking-widest placeholder:normal-case placeholder:tracking-normal" placeholder={t('inviteCode')} value={code} onChange={(e) => setCode(e.target.value)} maxLength={16} autoComplete="off" />
         <button className="btn-ghost shrink-0" disabled={code.trim().length < 4}>{t('join')}</button>
       </form>
       {fail && <p role="alert" className="text-bad">{gerr(fail) || err(fail)}</p>}
@@ -145,7 +145,7 @@ function CreateGroup({ onCreated }: { onCreated: (id: string) => void }) {
   const myLang = me?.activeLang ?? null;
   return (
     <GroupSettingsForm
-      initial={{ ...valueFromGroup({ name: '', visibility: 'public', lang: myLang, level: null, wordMode: 'individual', allowMixedLanguages: false, allowMixedLevels: true }), maxMembers: 10 }}
+      initial={{ ...valueFromGroup({ name: '', visibility: 'private', lang: myLang, level: null, wordMode: 'individual', allowMixedLanguages: false, allowMixedLevels: true }), maxMembers: 10 }}
       submitLabel={t('gcCreate')}
       onSubmit={async (body) => {
         const g = await api<{ id: string }>('/groups', { body: { ...body, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } });

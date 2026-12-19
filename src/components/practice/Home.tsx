@@ -75,14 +75,17 @@ export function Home({ preset, starting, error, onStart, onClearPreset }: {
   };
 
   // --- quick shortcuts: only what is available now ------------------------------------------------------------------------
-  const quick: { id: string; label: string; run: () => void }[] = [];
+  // Labels give the real number of cards the session will have (never "five" when only three exist).
+  const quick: { id: string; label: string; detail: string; run: () => void }[] = [];
   if (ov) {
     const c = ov.counts;
-    if (c.studied > 0 || c.level > 0) quick.push({ id: 'five', label: t('prQuickFive'), run: () => go(base('flashcards', ownSource, 5)) });
-    if (c.mistakes > 0) quick.push({ id: 'mistakes', label: t('prQuickMistakes'), run: () => go(base('flashcards', 'mistakes', Math.min(10, c.mistakes), { replay: true })) });
-    if (c.difficult > 0) quick.push({ id: 'difficult', label: t('prQuickDifficult'), run: () => go(base('flashcards', 'difficult', Math.min(10, c.difficult))) });
-    if (c.today > 0) quick.push({ id: 'today', label: t('prQuickToday'), run: () => go(base('flashcards', 'today', Math.min(10, c.today))) });
-    if (c.studied >= 5) quick.push({ id: 'mixed', label: t('prQuickMixed'), run: () => go(base('mixed', 'studied', 10)) });
+    const own = ownSource === 'studied' ? c.studied : c.level;
+    const k = Math.min(5, own);
+    if (k > 0) quick.push({ id: 'five', label: fill(t('prQuickN'), { n: n(k, 'card') }), detail: t('prQuickSchedules'), run: () => go(base('flashcards', ownSource, k)) });
+    if (c.mistakes > 0) quick.push({ id: 'mistakes', label: t('prQuickMistakes'), detail: fill(t('prQuickReplay'), { n: n(Math.min(10, c.mistakes), 'word') }), run: () => go(base('flashcards', 'mistakes', Math.min(10, c.mistakes), { replay: true })) });
+    if (c.difficult > 0) quick.push({ id: 'difficult', label: t('prQuickDifficult'), detail: n(Math.min(10, c.difficult), 'card'), run: () => go(base('flashcards', 'difficult', Math.min(10, c.difficult))) });
+    if (c.today > 0) quick.push({ id: 'today', label: t('prQuickToday'), detail: n(Math.min(10, c.today), 'card'), run: () => go(base('flashcards', 'today', Math.min(10, c.today))) });
+    if (c.studied >= 5) quick.push({ id: 'mixed', label: t('prQuickMixed'), detail: fill(t('prQuickUpTo'), { n: Math.min(10, c.studied) }), run: () => go(base('mixed', 'studied', 10)) });
   }
 
   // --- categories ---------------------------------------------------------------------------------------------------------------
@@ -177,9 +180,14 @@ export function Home({ preset, starting, error, onStart, onClearPreset }: {
       {!selected && quick.length > 0 && (
         <section aria-labelledby="pr-quick">
           <h2 id="pr-quick" className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">{t('prQuick')}</h2>
-          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {quick.map((q) => (
-              <li key={q.id} className="shrink-0"><button type="button" disabled={disabled} onClick={q.run} className="btn-ghost min-h-12 whitespace-nowrap bg-white/70">{q.label}</button></li>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {quick.map((q, i) => (
+              <li key={q.id} className={quick.length % 2 === 1 && i === quick.length - 1 ? 'col-span-2 sm:col-span-1' : ''}>
+                <button type="button" disabled={disabled} onClick={q.run} className="flex min-h-14 w-full flex-col items-start justify-center rounded-2xl bg-white/70 px-4 py-2 text-left ring-1 ring-line transition-colors hover:bg-white hover:ring-ink disabled:opacity-50">
+                  <span className="font-semibold leading-tight">{q.label}</span>
+                  <span className="text-xs text-ink-soft">{q.detail}</span>
+                </button>
+              </li>
             ))}
           </ul>
         </section>

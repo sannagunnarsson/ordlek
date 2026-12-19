@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useT } from '../../lib/i18n';
 import { en as gEn, sv as gSv } from '../../lib/i18n/groups';
 import { api, ApiError } from '../../lib/api';
@@ -48,7 +48,9 @@ export function GroupCard({ g, onJoined, onRequested }: { g: PublicGroup; onJoin
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState<string | null>(null);
   const full = g.members >= g.maxMembers;
-  const when = relTime(g.lastActivityAt, ui, t('gJustNow'));
+  // Coarse activity buckets only: no exact times, and never "active now" (last activity is not presence).
+  const age = g.lastActivityAt ? (Date.now() - Date.parse(g.lastActivityAt)) / 86_400_000 : null;
+  const activity = age == null ? t('gNoActivity') : age < 1 ? t('gActToday') : age < 7 ? t('gActWeek') : age < 30 ? t('gActMonth') : t('gActInactive');
   async function act() {
     setBusy(true);
     setFail(null);
@@ -83,7 +85,7 @@ export function GroupCard({ g, onJoined, onRequested }: { g: PublicGroup; onJoin
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-deep" aria-hidden="true"><div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} /></div>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">{when ? fill(t('gActiveAgo'), { when }) : t('gNoActivity')}</p>
+        <p className="text-sm text-ink-soft">{activity}</p>
         {g.state === 'member' ? <span className="chip">{t('gYouAreIn')}</span>
           : g.state === 'requested' ? <span className="chip">{t('gRequested')}</span>
           : full ? <span className="chip">{t('gFull')}</span>
@@ -105,11 +107,28 @@ export function EmptyState({ title, children, actions }: { title: string; childr
 }
 
 export function TabBar<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; badge?: number; badgeLabel?: string }[]; label: string }) {
+  // Up to three tabs share the row equally and may wrap onto two lines, so none is ever clipped (320 px). Longer tab
+  // lists scroll sideways; the selected tab is scrolled into view and the edges fade to show there is more.
+  const fit = tabs.length <= 3;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (fit) return;
+    ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [value, fit]);
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = tabs.findIndex((x) => x.value === value);
+    const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+    if (j === null) return;
+    e.preventDefault();
+    onChange(tabs[(j + tabs.length) % tabs.length].value);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
+  };
   return (
-    <div role="tablist" aria-label={label} className="-mx-1 mb-6 flex gap-1 overflow-x-auto px-1 pb-1">
+    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey}
+      className={fit ? 'mb-6 grid auto-cols-fr grid-flow-col gap-1' : 'scroll-fade -mx-1 mb-6 flex gap-1 overflow-x-auto px-1 pb-1'}>
       {tabs.map((tb) => (
-        <button key={tb.value} role="tab" aria-selected={value === tb.value} onClick={() => onChange(tb.value)}
-          className={`relative shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors sm:px-5 sm:py-2.5 sm:text-base ${value === tb.value ? 'bg-ink text-white' : 'bg-white/70 ring-1 ring-line hover:bg-paper-deep'}`}>
+        <button key={tb.value} role="tab" aria-selected={value === tb.value} tabIndex={value === tb.value ? 0 : -1} onClick={() => onChange(tb.value)}
+          className={`relative min-h-11 rounded-full px-3 py-2 text-[15px] font-semibold leading-tight transition-colors sm:px-5 sm:py-2.5 sm:text-base ${fit ? 'text-center' : 'shrink-0'} ${value === tb.value ? 'bg-ink text-white' : 'bg-white/70 ring-1 ring-line hover:bg-paper-deep'}`}>
           {tb.label}
           {!!tb.badge && <span aria-label={tb.badgeLabel} className="ml-2 inline-grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-extrabold text-accent-ink">{tb.badge > 99 ? '99+' : tb.badge}</span>}
         </button>

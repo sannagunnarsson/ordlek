@@ -270,3 +270,15 @@ ruby rt {
 .mascot-sway { animation: mascot-sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 .mascot-wave { animation: mascot-wave 1.2s ease-in-out 2; transform-origin: 50% 90%; }
 .mascot-confetti { animation: confetti-fall 900ms ease-out both; }
+
+/* Iteration 5: a sideways-scrolling row fades at its edges so it is clear there is more to scroll to. */
+.scroll-fade {
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  scrollbar-width: none;
+}
+.scroll-fade::-webkit-scrollbar { display: none; }
+
+/* keep focused fields and anchored sections clear of the floating bottom nav on phones */
+@media (max-width: 1023.98px) {
+  html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); scroll-padding-top: 1rem; }
+}

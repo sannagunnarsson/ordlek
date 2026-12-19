@@ -17,6 +17,8 @@ export interface SessionData { id: string; lang: string; mode: Mode; source: Sou
 export interface AnswerResult {
   alreadyAnswered?: boolean; correct: boolean; expected: string; note?: string; feedback?: string; word: Word; card?: { due: string; state: number } | null;
   right?: number; total?: number; wrong?: Word[];
+  /** iteration 5: how a meaning answer was evaluated, the exercise kind, and the answer the learner sent */
+  evaluation?: import('../EvaluationNote').Evaluation; exercise?: string; submitted?: string;
 }
 export interface FinishData {
   id: string; lang: string; mode: Mode; replay: boolean; answered: number; correct: number; size: number; xp: number; mistakes: Word[]; mistakeIds: string[];

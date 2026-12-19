@@ -6,6 +6,7 @@ import { all, get, run, db, json, now, type Q } from '../db.ts';
 import { dayInTz } from '../../shared/dates.ts';
 import { bad, notFound } from '../http.ts';
 import { isLang, type LangCode } from '../../shared/languages.ts';
+import { normalizePinyin, tonelessPinyin, toHiragana } from '../../shared/answer-check.ts';
 import { vocabOut, type VocabRow } from './words.ts';
 import { buildIndex, displaySenses, normalizeSenses, primaryFirst, segment, senseGloss, type Token, type WordIndex } from './lexicon-text.ts';
 
@@ -31,7 +32,8 @@ const aidOut = (r: AidRow, saved: Set<string>) => {
 };
 
 const CJK = /[\u3400-\u9fff\uf900-\ufaff]/u;
-const toneless = (s: string | null) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s'’]/g, '').toLowerCase();
+/** Comparable pronunciation key: marked pinyin without spaces (zh) or hiragana (ja). */
+const soundKey = (lang: string, s: string | null) => (!s ? '' : lang === 'zh' ? normalizePinyin(s) : toHiragana(s));
 const gloss = (translations: string, tl: string) => {
   const t = json<Record<string, string[]>>(translations, {});
   return (t[tl]?.length ? t[tl] : t.en ?? []).slice(0, 2);
@@ -104,8 +106,15 @@ export async function lexiconEntry(user: { id: string; timezone: string; transla
   }
   const similar: ReturnType<typeof card>[] = [];
   if (v.lang === 'zh' || v.lang === 'ja') {
-    const key = toneless(v.reading);
-    if (key) for (const r of usable) { if (similar.length >= 6) break; if (toneless(r.reading) === key) similar.push(card(r, 'sound')); }
+    // Pronunciation: identical reading (same syllables AND same tones) is 'homophone'; same syllables with different tones
+    // is 'tone' (Mandarin only). Numbered and accented pinyin are normalised first, so tā = ta1 and lǚ = lv3.
+    const exact = soundKey(v.lang, v.reading);
+    const loose = v.lang === 'zh' ? tonelessPinyin(v.reading ?? '') : exact;
+    if (exact) {
+      const same = usable.filter((r) => soundKey(v.lang, r.reading) === exact).slice(0, 5).map((r) => card(r, 'homophone'));
+      const tone = v.lang === 'zh' ? usable.filter((r) => r.reading && soundKey('zh', r.reading) !== exact && tonelessPinyin(r.reading) === loose).slice(0, 4).map((r) => card(r, 'tone')) : [];
+      similar.push(...same, ...tone);
+    }
     // Shape: words whose character shares a written component listed in a memory aid (hand-checked decompositions).
     const parts = new Set(aids.flatMap((a) => (a.kind === 'components' ? (a.parts as { part: string }[]) : []).map((p) => p.part)).filter((p) => CJK.test(p) || /[\u2e80-\u2fdf]/u.test(p)));
     if (parts.size) {

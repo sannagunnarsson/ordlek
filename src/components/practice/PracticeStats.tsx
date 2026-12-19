@@ -7,8 +7,8 @@ import { Headword, LANG_NAME } from '../ui';
 import { fill } from './common';
 
 interface PStats {
-  reviewedTotal: number; reviewedToday: number; goal: number; accuracy: number | null; reviews30: number;
-  perLang: Record<string, { cards: number; learned: number; mature: number; due: number; retention: number | null; retentionSample: number }>;
+  reviewedTotal: number; reviewedToday: number; goal: number; accuracy: number | null; reviews30: number; correct30?: number;
+  perLang: Record<string, { cards: number; learned: number; mature: number; due: number; retention: number | null; retentionSample: number; retentionOk?: number }>;
   difficult: { vocabId: string; lemma: string; lang: string; lapses: number; wrong: number }[];
   recent: { id: string; lang: string; mode: string; answered: number; correct: number; xp: number; startedAt: string }[];
 }
@@ -57,11 +57,12 @@ export function PracticeStats() {
               [s.reviewedTotal, `${t('prStatsReviewed')}`],
               [`${s.reviewedToday}/${s.goal}`, `${t('prStatsGoal')} (${t('prStatsToday')})`],
               [langs.reduce((a, [, v]) => a + v.due, 0), t('prStatsDue')],
-              [s.reviews30 >= 5 ? pct(s.accuracy) : '—', t('prStatsAccuracy')],
-            ].map(([v, l]) => (
+              [s.reviews30 >= 5 ? pct(s.accuracy) : '—', t('prStatsAccuracy'), s.reviews30 > 0 ? fill(t('statOfN'), { ok: s.correct30 ?? 0, n: s.reviews30 }) : null],
+            ].map(([v, l, c]) => (
               <div key={String(l)} className="border-t-2 border-ink pt-2">
                 <dt className="text-sm text-ink-soft first-letter:uppercase">{l}</dt>
                 <dd className="text-3xl font-extrabold tabular-nums">{v}</dd>
+                {c && <dd className="text-xs text-ink-soft tabular-nums">{c}</dd>}
               </div>
             ))}
           </dl>
@@ -83,7 +84,7 @@ export function PracticeStats() {
                         <div className="h-3 flex-1 overflow-hidden rounded-full bg-paper-deep" role="img" aria-label={`${t('prStatsRetention')} ${pct(v.retention)}`}>
                           <div className="h-full rounded-full bg-ink" style={{ width: pct(v.retention) }} />
                         </div>
-                        <span className="w-12 text-right text-sm font-semibold tabular-nums">{pct(v.retention)}</span>
+                        <span className="text-right text-sm font-semibold tabular-nums">{pct(v.retention)} <span className="font-normal text-ink-soft">({fill(t('statOfN'), { ok: v.retentionOk ?? 0, n: v.retentionSample })})</span></span>
                       </div>
                     ) : (
                       <p className="mt-2 text-sm text-ink-soft">{t('prStatsNotEnough')}</p>

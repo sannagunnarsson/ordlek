@@ -25,6 +25,8 @@ export interface PWord {
   forms: string[]; glosses: Partial<Record<TranslationLang, string[]>>; examples: PExample[];
   /** raw `vocabulary.grammar` JSON; only read through ctx.grammarOf */
   grammar?: unknown;
+  /** curated senses (vocabulary.senses), for meaning evaluation */
+  senses?: { pos: string; en: string[]; sv?: string[] }[] | null;
 }
 export type PoolWord = Pick<PWord, 'id' | 'lemma' | 'reading' | 'pos' | 'level' | 'glosses'>;
 export interface Cand { word: PWord; direction: Direction }
@@ -110,6 +112,14 @@ function translate(c: Cand, ctx: GenCtx): ServerItem {
   return { n: 0, kind: 'translate', direction: d, vocabId: w.id, srs: d, view: { ...view, lang: w.lang }, key: {} };
 }
 
+const gapHint = (answer: string, lemma: string) => (answer.toLowerCase() === lemma.toLowerCase()
+  ? { hint: `${[...answer][0]}…`, hintKind: 'first' as const }
+  : { hint: lemma, hintKind: 'base' as const });
+/** Distinct options by text, and none that is also a valid translation of the asked word (two right answers). */
+const distinctBy = <T,>(xs: T[], key: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => key(y) === key(x)) === i);
+const glossSet = (w: Pick<PWord, 'glosses'>, tl: TranslationLang) => new Set(glossList(w, tl).flatMap((g) => g.toLowerCase().split(/[;,]/)).map((g) => g.trim().replace(/^(to|att) /, '')).filter(Boolean));
+const overlaps = (a: Set<string>, b: Set<string>) => [...a].some((x) => b.has(x));
+
 // --- gap-fill ----------------------------------------------------------------------------------------------------------
 function gap(c: Cand, ctx: GenCtx): ServerItem | null {
   const w = c.word;
@@ -130,13 +140,14 @@ function gap(c: Cand, ctx: GenCtx): ServerItem | null {
     const answer = m[0];
     let options: string[] | null = null;
     if (asian) {
-      const dis = pickDistractors(ctx.pool, new Set([w.id]), 3, rng, (p) => p.pos === w.pos && p.lemma !== answer && !ex.text.includes(p.lemma));
+      const dis = distinctBy(pickDistractors(ctx.pool.filter((p) => p.lemma !== answer && p.lemma !== w.traditional), new Set([w.id]), 6, rng, (p) => p.pos === w.pos && !ex.text.includes(p.lemma)), (p) => p.lemma).slice(0, 3);
       if (dis.length < 2) continue;
       options = shuffle([answer, ...dis.map((d) => d.lemma)], rng);
     }
     return {
       n: 0, kind: 'gap', direction: null, vocabId: w.id, srs: null,
-      view: { before, after, translation: exampleText(ex, ctx.tl), options, hint: w.lemma, pos: w.pos, lang: w.lang },
+      // the hint must not give the answer away: the base form only when the blank holds another form, else the first letter
+      view: { before, after, translation: exampleText(ex, ctx.tl), options, ...gapHint(answer, w.lemma), pos: w.pos, lang: w.lang },
       key: { answer, alts: asian ? [] : [] },
     };
   }
@@ -207,8 +218,8 @@ function characters(c: Cand, ctx: GenCtx): ServerItem | null {
   if (w.lang !== 'zh' || !w.reading || ![...w.lemma].every(hasHan)) return null;
   const rng = seededRng(`${ctx.seed}:chr:${w.id}`);
   const base = tonelessPinyin(w.reading);
-  const dis = pickDistractors(ctx.pool.filter((p) => p.reading && tonelessPinyin(p.reading) === base && p.lemma !== w.lemma && hasHan(p.lemma)), new Set([w.id]), 3, rng,
-    (p) => [...p.lemma].length === [...w.lemma].length);
+  const dis = distinctBy(pickDistractors(ctx.pool.filter((p) => p.reading && tonelessPinyin(p.reading) === base && p.lemma !== w.lemma && p.lemma !== w.traditional && hasHan(p.lemma)), new Set([w.id]), 6, rng,
+    (p) => [...p.lemma].length === [...w.lemma].length), (p) => p.lemma).slice(0, 3);
   if (dis.length < 2) return null;
   return {
     n: 0, kind: 'characters', direction: 'pinyin_hanzi', vocabId: w.id, srs: 'pinyin_hanzi',
@@ -223,7 +234,9 @@ function listen(c: Cand, ctx: GenCtx): ServerItem | null {
   const rng = seededRng(`${ctx.seed}:listen:${w.id}`);
   const mine = glossText(w, ctx.tl, 2);
   if (!mine) return null;
-  const dis = pickDistractors(ctx.pool.filter((p) => glossText(p, ctx.tl, 2) && firstGloss(p, ctx.tl) !== firstGloss(w, ctx.tl)), new Set([w.id]), 3, rng, (p) => p.pos === w.pos);
+  const own = glossSet(w, ctx.tl);
+  // no distractor that is also a meaning of the spoken word, and no two options with the same text
+  const dis = distinctBy(pickDistractors(ctx.pool.filter((p) => p.lemma !== w.lemma && glossText(p, ctx.tl, 2) && glossText(p, ctx.tl, 2) !== mine && !overlaps(glossSet(p, ctx.tl), own)), new Set([w.id]), 6, rng, (p) => p.pos === w.pos), (p) => glossText(p, ctx.tl, 2)).slice(0, 3);
   if (dis.length < 2) return null;
   return {
     n: 0, kind: 'listen', direction: 'target_meaning', vocabId: w.id, srs: 'target_meaning',
@@ -241,10 +254,14 @@ function matchGroups(cands: Cand[], ctx: GenCtx): { items: ServerItem[]; skipped
   const seen = new Set<string>();
   const ok: Cand[] = [];
   let skipped = 0;
+  const sets: Set<string>[] = [];
   for (const c of cands) {
     const g = firstGloss(c.word, ctx.tl);
-    if (!g || seen.has(g)) { skipped++; continue; }
+    const gs = glossSet(c.word, ctx.tl);
+    // two words sharing a meaning (big / large) would make two pairings right: keep only the first
+    if (!g || seen.has(g) || sets.some((x) => overlaps(x, gs)) || ok.some((o) => o.word.lemma === c.word.lemma)) { skipped++; continue; }
     seen.add(g);
+    sets.push(gs);
     ok.push(c);
   }
   if (ok.length < 3) return { items: [], skipped: skipped + ok.length };

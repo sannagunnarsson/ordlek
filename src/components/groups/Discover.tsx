@@ -8,6 +8,8 @@ import { Spinner } from '../ui';
 interface Filters { q: string; lang: string; level: string; size: string; sort: string; places: boolean; open: boolean }
 const NONE: Filters = { q: '', lang: '', level: '', size: '', sort: 'recommended', places: false, open: false };
 
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+
 export function Discover({ onJoined, onCreate, onRequested }: { onJoined: (id: string) => void; onCreate: () => void; onRequested: () => void }) {
   const { t, lang: ui } = useT();
   const gerr = useGerr();
@@ -18,6 +20,8 @@ export function Discover({ onJoined, onCreate, onRequested }: { onJoined: (id: s
   const [fail, setFail] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [randomMiss, setRandomMiss] = useState(false);
+  // Whether a random join can succeed (server-side check of the same pool); re-checked when the language filter changes.
+  const [avail, setAvail] = useState<{ available: boolean; count: number; reason: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const filtered = JSON.stringify({ ...f, q: '' }) !== JSON.stringify(NONE) || f.q !== '';
 
@@ -48,6 +52,15 @@ export function Discover({ onJoined, onCreate, onRequested }: { onJoined: (id: s
       .catch((e: ApiError) => live && setFail(e.code));
     return () => { live = false; };
   }, [url]);
+
+  useEffect(() => {
+    let live = true;
+    setAvail(null);
+    api<{ available: boolean; count: number; reason: string | null }>(`/random-group/availability${f.lang ? `?lang=${f.lang}` : ''}`)
+      .then((r) => live && setAvail(r))
+      .catch(() => live && setAvail({ available: true, count: 0, reason: null })); // unknown: leave the button on; the join itself re-checks
+    return () => { live = false; };
+  }, [f.lang]);
 
   async function loadMore() {
     if (!next) return;
@@ -85,7 +98,12 @@ export function Discover({ onJoined, onCreate, onRequested }: { onJoined: (id: s
           <h2 className="text-2xl font-extrabold">{t('gRandomJoin')}</h2>
           <p className="mt-1 max-w-[46ch] text-white/75">{t('gRandomHelp')}</p>
         </div>
-        <button className="btn-accent shrink-0 px-6 py-3 text-lg" onClick={random} disabled={busy}>{t('gRandomJoin')}</button>
+        <div className="min-w-0 sm:max-w-[18rem] sm:shrink-0 sm:text-right">
+          <button className="btn-accent px-6 py-3 text-lg" onClick={random} disabled={busy || !avail || !avail.available} aria-describedby="g-random-status">{t('gRandomJoin')}</button>
+          <p id="g-random-status" className="mt-2 text-sm text-white/75" aria-live="polite">
+            {!avail ? t('gRandomChecking') : avail.available ? (avail.count > 0 ? fill(t('gRandomAvailable'), { n: avail.count }) : '') : t(`gRandomWhy_${avail.reason ?? 'no_public_groups'}` as never)}
+          </p>
+        </div>
       </section>
       {randomMiss && (
         <EmptyState title={t('gRandomNoneTitle')} actions={<>

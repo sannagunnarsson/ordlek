@@ -173,3 +173,47 @@ Spec: `docs/ITERATION4_SPEC.md`. Work split and shared contracts: `docs/ITERATIO
 - Chat polls every 5 seconds.
 - Group page tabs scroll horizontally on narrow phones.
 - The meaning language (`translationLang`) defaults to English even when the interface is Swedish; users change it under Jag.
+
+## Fifth iteration (2026-12-19): quality assurance, linguistic accuracy, UX refinement
+Branch `iteration-5` (from `iteration-4`); not committed or merged yet. Backup before migration 007: `~/ordlek-backups/<timestamp>-pre-iter5/ordlek.db` (integrity ok, 3 users, 9 user_vocab, 18 xp_events).
+
+### Root causes and fixes
+- **Answer evaluation** (`shared/evaluate.ts`, one evaluator for daily words, practice and placement). 她 → "her" was rejected because only the flat gloss list was compared. Now there are generic pronoun-case pairs (en, sv), and inflection variants are accepted as correct for zh/ja (no case or number) and as "almost" for inflecting languages. 对 → "yes" was missing from CC-CEDICT. It is now in the curated `data/vocab/accept.json` (46 entries across 6 languages, each with a note), and every curated sense counts in isolated recall. Verdicts: correct, correct_alternative, almost, incorrect, review (contextual answers that match another sense). No per-word code exceptions.
+- **Evaluation reports**: migration `007_evaluation_reports.sql` (additive). `POST /api/evaluation-reports` (rate limited, one per user+word+exercise+answer); `GET /api/admin/evaluation-reports` (site admins only). Reports never change statistics.
+- **Examples match the taught sense**: `vocabOut` picked the first stored example regardless of sense. Now it orders by sense (`exampleOrder`). Examples of another sense are labelled ("Example of another meaning: …"), including unlisted examples whose translation fits only another sense.
+- **Easy to mix up (zh)**: the 'sound' relation compared toneless pinyin and always said "other tones". Now: `homophone` (identical normalised reading), `tone` (same syllables, different tone), `shape` (shared component).
+- **Duel states**: one-member groups showed "Challenge sent". The sentence now shows "Sent to {name}" or "Saved", the duel is optional, and the streak depends only on words plus your own sentence. No points without an opponent.
+- **Daily words**: after the third answer the page jumped to Create and hid the last feedback. Learn now stays open until "Write today's sentence" is pressed.
+- **Groups**: new groups are private by default, and making a group public needs a confirmation checkbox. Random join is disabled with a reason (`GET /api/random-group/availability`), and the server still re-checks on join. Activity buckets are today/week/month/inactive. The tab bar uses an equal-width grid (no clipping at 320 px) with arrow-key navigation.
+- **Practice**: no duplicate options, no distractor that is also a meaning of the target (listen, gap, characters, match). The gap hint shows the first letter when the blank is the base form. Quick start is adaptive ("Quick round: 3 cards"). Mobile uses a grid instead of horizontal scrolling. The touch hint no longer mentions the space bar.
+- **Mobile**: the floating nav and page padding respect `env(safe-area-inset-*)`, and `scroll-padding-bottom` keeps focused fields above the nav.
+- **Stats**: every percentage shows its counts ("2 of 3 correct"), taken from stored rows.
+- **Round timer**: `msUntilNextDay` ignored DST, so it was an hour off on change days. It is now exact (23 h / 25 h days).
+- **Performance**: React, react-dom and the router moved to a `vendor` chunk (81 kB gzip) that stays cached across app updates. App entry is 47 kB gzip; routes were already lazy.
+
+### Verification (2026-12-19)
+- `tsc -b --noEmit` clean. `vitest run`: 25 files, 312 tests pass. `vite build` ok.
+- New tests:
+  - `evaluate.test.ts`: evaluator, example sense ordering and labels.
+  - `exercise-quality.test.ts`: every mode × fr/zh × small vocabularies × 4 seeds.
+  - `iteration5.test.ts`:
+    - API: 她/对 daily answers, reports, availability reasons, one-member group.
+    - Matchmaking: group sizes 1/2/3/5/10/30.
+    - Dates: DST in Stockholm, New York and Tokyo.
+  - `vocab-audit.test.ts`.
+- Browser (built-in browser, isolated copy of the DB on ports 8917/5197, two QA users, sv and en UI):
+  - Answers: 她 "her" correct; 对 "yes" correct_alternative with report link; first 对 example is the "towards" sense, and "right" examples are labelled. A report is stored in the copy.
+  - Today: solo day shows "Sentence saved", "Not in a group", streak 1.
+  - Practice: quick start "Snabbrunda: 3 kort"; mistake review runs.
+  - Progress: "67 %, 2 av 3 rätt" matches the stored answers.
+  - Layout: no horizontal overflow on the tested pages at 320/360/390/430/768/1024/1440. One overflow found at 768 on Discover was fixed.
+- The real DB was never written by QA (3 users, 9 user_vocab, 18 xp_events after QA; only migration 007 was applied).
+
+### Linguistic audit
+`docs/LINGUISTIC_AUDIT.md`, `scripts/vocab/audit.mjs`. The audit is sample-based: 300 of ~22,000 entries (50 per language, ~1.4 %), and the Japanese sample is not frequency-based. Findings are recommendations; vocabulary data files were not changed except `accept.json`.
+
+### Not verified / limitations
+- Native device behaviour (real iOS/Android safe areas, IME, screen readers): only emulated viewports were tested.
+- Matchmaking for groups of 10/30 is tested as a pure function, not with 30 live sessions.
+- accept.json entries are the reviewers' own language knowledge, not native-speaker checked.
+- Lighthouse/PWA audits and offline flows were not re-run this iteration.

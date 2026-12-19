@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ReportEvaluation, useEvaluationMessage } from '../EvaluationNote';
 import { useT } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { ApiError } from '../../lib/api';
@@ -102,7 +103,8 @@ export function useAnswer(submit: Submit) {
     setBusy(true);
     setError(null);
     try {
-      setResult(await submit({ ...body, durationMs: Date.now() - started.current }));
+      const r = await submit({ ...body, durationMs: Date.now() - started.current });
+      setResult(typeof body.answer === 'string' ? { ...r, submitted: body.answer } : r);
     } catch (e) {
       setError(e instanceof ApiError ? e.code : 'server_error');
     } finally {
@@ -117,16 +119,23 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
   const { t } = useT();
   const { me } = useSession();
   const tl = me?.translationLang ?? 'en';
+  const evaluationMessage = useEvaluationMessage();
   const ref = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus(); ref.current?.scrollIntoView({ block: 'nearest' }); }, []);
   const w = result.word;
   const fb = result.feedback ?? result.note;
-  const note = fb === 'accent' ? t('prAccentNote') : fb === 'reading_only' ? t('prReadingNote') : fb === 'typo' ? t('typoNote') : fb === 'regional' ? t('prFbRegional') : fb === 'form' ? t('prFbForm') : null;
+  const evMsg = evaluationMessage(result.evaluation);
+  const note = evMsg ?? (fb === 'accent' ? t('prAccentNote') : fb === 'reading_only' ? t('prReadingNote') : fb === 'typo' ? t('typoNote') : fb === 'regional' ? t('prFbRegional') : fb === 'form' ? t('prFbForm') : null);
+  const verdict = result.evaluation?.verdict;
+  const review = verdict === 'review';
+  // the verdict is spelled out and marked with a symbol, never shown by colour alone
+  const [mark, title] = review ? ['≈', t('evReviewTitle')] : !result.correct ? ['✗', t('prWrong')] : verdict === 'almost' ? ['≈', t('evAlmost')] : ['✓', t('prRight')];
+  const canReport = Boolean(w && result.submitted && result.exercise && !result.wrong && (!result.correct || note));
   return (
-    <div ref={ref} role="status" aria-live="polite" className={`mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
-      <p className="text-lg font-extrabold">{result.correct ? t('prRight') : t('prWrong')}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
-      {note && <p className="text-sm text-ink-soft">{note}</p>}
+    <div ref={ref} role="status" aria-live="polite" className={`anim-pop mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${review ? 'bg-paper-deep ring-line' : result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
+      <p className="flex items-center gap-2 text-lg font-extrabold"><span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-base text-white ${review ? 'bg-ink-soft' : result.correct ? 'bg-good' : 'bg-bad anim-wobble'}`}>{mark}</span>{title}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
+      {note && <p className="mt-1 text-sm text-ink-soft">{note}</p>}
       {!result.correct && result.expected && w && !result.wrong && <p className="mt-1">{t('prAnswerWas')}: <b lang={/[\u3000-\u9fff]/.test(result.expected) ? lang : undefined}>{result.expected}</b></p>}
       {result.wrong && result.wrong.length > 0 && (
         <div className="mt-2">
@@ -140,6 +149,7 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
           <div className="mt-3"><WordDetails word={w as Word} compact /></div>
         </details>
       )}
+      {canReport && w && <ReportEvaluation vocabId={w.id} source="practice" exercise={result.exercise!} answer={result.submitted!} expected={result.expected} verdict={verdict ?? (result.correct ? 'correct' : 'incorrect')} />}
       <button ref={btn} type="button" className="btn-ink mt-4 w-full" onClick={onNext}>{last ? t('prFinish') : t('prNext')}</button>
     </div>
   );

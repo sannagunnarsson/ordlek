@@ -54,7 +54,7 @@ export function Gap({ item, lang, submit, onNext, last }: ExerciseProps) {
         </p>
         {item.translation && <p className="mt-2 text-ink-soft">{item.translation}</p>}
         {!options && !result && (
-          <button type="button" className="btn-quiet mt-2" aria-expanded={hint} onClick={() => setHint((v) => !v)}>{t('prGapHint')}{hint ? `: ${item.hint}` : ''}</button>
+          <button type="button" className="btn-quiet mt-2" aria-expanded={hint} onClick={() => setHint((v) => !v)}>{item.hintKind === 'first' ? t('prGapHintFirst') : t('prGapHint')}{hint ? `: ${item.hint}` : ''}</button>
         )}
       </div>
       {options ? (

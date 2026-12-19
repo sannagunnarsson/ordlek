@@ -153,6 +153,30 @@ social.post('/groups/random-join', async (c) => {
   throw notFound('no_suitable_group');
 });
 
+/**
+ * Whether "Join a random group" can succeed right now, and if not, why. The same pool the join uses (public, open,
+ * with room, compatible language and level, not banned, no blocked member); the join re-checks everything.
+ */
+social.get('/random-group/availability', async (c) => {
+  const user = c.get('user');
+  await rateLimit(`randomavail:${user.id}`, 120, 60);
+  const lang = c.req.query('lang');
+  const l = lang && isLang(lang) ? lang : undefined;
+  const q = db();
+  if (await memberships(q, user.id) >= MAX_MEMBERSHIPS) return c.json({ available: false, count: 0, reason: 'too_many_groups' });
+  const pool = (await discover(q, { userId: user.id, lang: l, randomPool: true, limit: 30 })).groups;
+  if (pool.length) return c.json({ available: true, count: pool.length, reason: null });
+  const mine = (await all<{ lang: string; level: string }>(q, 'SELECT lang, level FROM user_languages WHERE user_id = ?', [user.id])).filter((m) => isLang(m.lang) && (!l || m.lang === l));
+  const any = async (o: Partial<Parameters<typeof discover>[1]>) => (await discover(q, { userId: user.id, limit: 1, ...o })).groups.length > 0;
+  let reason = 'no_public_groups';
+  if (await any({ lang: l })) {
+    reason = 'no_compatible_language';
+    for (const m of mine) if (await any({ lang: m.lang })) { reason = 'no_compatible_level'; break; }
+    for (const m of mine) if (await any({ lang: m.lang, level: m.level })) { reason = (await any({ lang: m.lang, level: m.level, places: true })) ? 'approval_required' : 'all_full'; break; }
+  }
+  return c.json({ available: false, count: 0, reason });
+});
+
 async function memberships(q: Q, userId: string) {
   return Number((await get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM group_members WHERE user_id = ?', [userId]))?.n ?? 0);
 }

@@ -33,6 +33,9 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
   const [fail, setFail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pub = v.visibility === 'public';
+  // Going public is a deliberate choice: a group that wasn't public already needs an explicit confirmation.
+  const [pubOk, setPubOk] = useState(initial.visibility === 'public');
+  const needsPubOk = pub && !pubOk;
   const shared = v.wordMode === 'shared';
   const levels = levelsOf(v.lang);
   const needsLang = pub || shared || !v.allowMixedLanguages;
@@ -77,7 +80,7 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
       <fieldset>
         <legend className="label">{t('gcVisibility')}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {(['public', 'private'] as const).map((k) => (
+          {(['private', 'public'] as const).map((k) => (
             <label key={k} className={`flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 ${v.visibility === k ? 'bg-accent/30 ring-ink' : 'ring-line hover:ring-ink'}`}>
               <input type="radio" name="vis" className="mt-1 h-5 w-5 accent-ink" checked={v.visibility === k} onChange={() => setV({ ...v, visibility: k, lang: k === 'public' ? v.lang : v.lang })} />
               <span><span className="block font-bold">{k === 'public' ? t('gcPublic') : t('gcPrivate')}</span>
@@ -85,6 +88,12 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
             </label>
           ))}
         </div>
+        {pub && initial.visibility !== 'public' && (
+          <label className="mt-3 flex gap-3 rounded-2xl bg-paper-deep/70 p-3 text-sm">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-ink" checked={pubOk} onChange={(e) => setPubOk(e.target.checked)} required />
+            <span>{t('gcPublicConfirm')}</span>
+          </label>
+        )}
       </fieldset>
       {!pub && !shared && (
         <label className="flex items-center gap-3">
@@ -152,7 +161,7 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
       {fail && <p role="alert" className="text-bad">{gerr(fail)}</p>}
       <div className="flex gap-3">
         {onCancel && <button type="button" className="btn-ghost" onClick={onCancel}>{t('back')}</button>}
-        <button className="btn-ink" disabled={busy || nameLen < 3 || sharedLevelMissing || (needsLang && !v.lang)}>{submitLabel}</button>
+        <button className="btn-ink" disabled={busy || nameLen < 3 || sharedLevelMissing || needsPubOk || (needsLang && !v.lang)}>{submitLabel}</button>
       </div>
     </form>
   );

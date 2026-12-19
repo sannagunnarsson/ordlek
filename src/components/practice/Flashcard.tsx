@@ -3,7 +3,7 @@ import { useT } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { api } from '../../lib/api';
 import { Headword, PosLabel, isCjk } from '../ui';
-import { meanings, type Word } from '../play';
+import { meanings, orderedExamples, OtherSenseLabel, type Word } from '../play';
 import { MemoryAids, FavoriteButton } from '../memory';
 import { ReadingText } from '../reading';
 import { isImeComposing } from '../input/composition';
@@ -67,8 +67,7 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
   const speakText = back?.word.lemma ?? (front.text && !front.asReading ? front.text : undefined);
   const GRADES: [G, string, string][] = [[1, t('prGradeAgain'), 'bg-bad/15'], [2, t('prGradeHard'), 'bg-paper-deep'], [3, t('prGradeGood'), 'bg-good/15'], [4, t('prGradeEasy'), 'bg-accent']];
   const w = back?.word;
-  const examples = w?.examples?.length ? w.examples : w?.example ? [w.example] : [];
-  const ex = examples.find((e) => e.translations?.[tl]) ?? examples[0];
+  const ex = w ? orderedExamples(w, tl)[0] : undefined;
   const exTr = ex ? ex.translations?.[tl] ?? ex.translation : null;
 
   return (
@@ -120,6 +119,7 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
               </div>
               {ex && (
                 <div className="rounded-2xl bg-paper-deep/60 p-3">
+                  <OtherSenseLabel ex={ex} tl={tl} className="mb-1" />
                   <ReadingText text={ex.text} lang={w.lang} pinyin={ex.pinyin} ruby={ex.ruby} className="text-lg" />
                   {exTr && <p className="text-ink-soft">{exTr}</p>}
                 </div>

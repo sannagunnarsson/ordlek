@@ -8,13 +8,35 @@ import { MemoryAids, Senses, invalidateLexicon, useLexicon } from './memory';
 import { ReadingText, ReadingToggle } from './reading';
 import { Headword, LevelBadge, PosLabel } from './ui';
 
-export interface Example { text: string; translation: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string }
+export interface Example {
+  text: string; translation: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string;
+  /** set when the example shows another sense than the one taught (curated senses) */
+  otherSense?: { pos: string; gloss: Record<string, string> };
+}
 export interface Word {
   id: string; lang: string; lemma: string; reading: string | null; traditional: string | null; pos: string; level: string; levelSource: string;
   freqRank: number | null; grammar: Record<string, unknown>; sources: string[];
   translations: Record<string, string[]> | null; illustration: string | null;
   example: Example | null;
   examples?: Example[];
+  /** indexes into examples, best first for the taught meaning */
+  exampleOrder?: number[];
+}
+
+/** Examples best first for the meaning being taught; within the taught sense, ones translated into the learner's language first. */
+export function orderedExamples(w: Word, tl: string): Example[] {
+  const all = w.examples?.length ? w.examples : w.example ? [w.example] : [];
+  const base = w.exampleOrder?.length === all.length ? w.exampleOrder.map((i) => all[i]) : all;
+  const has = (e: Example) => (tl !== 'en' && e.translations?.[tl] ? 0 : 1);
+  return base.map((e, i) => ({ e, i })).sort((a, b) => Number(Boolean(a.e.otherSense)) - Number(Boolean(b.e.otherSense)) || has(a.e) - has(b.e) || a.i - b.i).map((x) => x.e);
+}
+
+/** "Example of another meaning: “right”" — shown above an example that does not illustrate the taught sense. */
+export function OtherSenseLabel({ ex, tl, className = '' }: { ex: Example; tl: string; className?: string }) {
+  const { t } = useT();
+  if (!ex.otherSense) return null;
+  const g = ex.otherSense.gloss[tl] ?? ex.otherSense.gloss.en;
+  return <p className={`text-xs font-semibold text-ink-soft ${className}`}>{t('exOtherSense').replace('{gloss}', g)}</p>;
 }
 
 const GRAMMAR_LABEL: Record<string, { en: string; sv: string }> = {
@@ -54,8 +76,9 @@ export function WordDetails({ word, compact = false, memoryAids = true }: { word
   }, [lex.data?.pending, word.id]);
   const senses = lex.data && !lex.data.pending ? lex.data.senses : null;
   const allExamples = word.examples?.length ? word.examples : word.example ? [word.example] : [];
-  // Swedish readers see examples with a Swedish translation first (indexes in `senses` refer to allExamples).
-  const shown = tl === 'en' ? allExamples : [...allExamples].sort((a, b) => Number(Boolean(b.translations?.[tl])) - Number(Boolean(a.translations?.[tl])));
+  // Best example for the taught meaning first; Swedish readers see Swedish-translated ones first within that (indexes in
+  // `senses` refer to allExamples, which keeps the stored order).
+  const shown = orderedExamples(word, tl);
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-4">
@@ -116,6 +139,7 @@ export function WordDetails({ word, compact = false, memoryAids = true }: { word
             const fallback = tl !== 'en' && !ex.translations?.[tl] && tr;
             return (
               <div key={ex.source + i} className={i > 0 ? 'mt-3 border-t border-ink/10 pt-3' : ''}>
+                <OtherSenseLabel ex={ex} tl={tl} className="mb-1" />
                 <ReadingText text={ex.text} lang={word.lang} pinyin={ex.pinyin} ruby={ex.ruby} className="text-lg" />
                 {tr && <p className="text-ink-soft">{tr}</p>}
                 {fallback && i === 0 && <p className="text-xs text-ink-soft">{t('exampleInEnglish')}</p>}

@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { requireAuth, rateLimit, type AppEnv } from '../auth.ts';
-import { bad, readJson, str, oneOf } from '../http.ts';
-import { db } from '../db.ts';
+import { bad, forbidden, readJson, str, oneOf } from '../http.ts';
+import { all, db, get, id, now, run } from '../db.ts';
+import { isSiteAdmin } from '../services/groups.ts';
 import { MODES, SOURCES, type Mode, type Source } from '../../shared/practice.ts';
 import { DIRECTIONS, type Direction, type Grade } from '../../shared/srs.ts';
 import { addCards, cardsForWord, isDirection, reviewDirect } from '../services/srs.ts';
@@ -125,3 +126,28 @@ practice.put('/practice/goal', async (c) => {
 });
 practice.get('/practice/stats', async (c) => c.json(await stats(c.get('user'))));
 
+
+// Iteration 5 — "Report this evaluation": stored for content review only; never changes statistics by itself.
+practice.post('/evaluation-reports', async (c) => {
+  const user = c.get('user');
+  await rateLimit(`evalreport:${user.id}`, 60, 3600);
+  const b = await readJson(c.req.raw);
+  const vocabId = str(b, 'vocabId', { max: 120 });
+  const source = oneOf(b, 'source', ['daily', 'practice'] as const)!;
+  const exercise = str(b, 'exercise', { max: 40 });
+  const answer = str(b, 'answer', { max: 300 });
+  const expected = str(b, 'expected', { max: 300, optional: true }) ?? '';
+  const verdict = str(b, 'verdict', { max: 40 });
+  const comment = str(b, 'comment', { max: 500, optional: true }) || null;
+  if (!(await get(db(), 'SELECT 1 AS x FROM vocabulary WHERE id = ?', [vocabId]))) throw bad('invalid_field', { field: 'vocabId' });
+  await run(db(), `INSERT INTO evaluation_reports (id, user_id, vocab_id, source, exercise, answer, expected, verdict, comment, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(user_id, vocab_id, exercise, answer) DO UPDATE SET comment = COALESCE(excluded.comment, evaluation_reports.comment)`,
+    [id(), user.id, vocabId, source, exercise, answer, expected, verdict, comment, now()]);
+  return c.json({ ok: true });
+});
+practice.get('/admin/evaluation-reports', async (c) => {
+  if (!isSiteAdmin(c.get('user').username)) throw forbidden('not_site_admin');
+  const rows = await all(db(), `SELECT r.id, r.vocab_id AS vocabId, v.lemma, r.source, r.exercise, r.answer, r.expected, r.verdict, r.comment, r.status, r.created_at AS createdAt
+                                  FROM evaluation_reports r LEFT JOIN vocabulary v ON v.id = r.vocab_id WHERE r.status = 'open' ORDER BY r.created_at DESC LIMIT 200`);
+  return c.json({ reports: rows });
+});
