@@ -106,7 +106,7 @@ export default function Me() {
                   <select id={`lv-${l.lang}`} className="rounded-full bg-white px-4 py-2 ring-1 ring-line" value={l.level} onChange={(e) => setLevel(l.lang, e.target.value)}>
                     {LEVELS[l.lang].map((x) => <option key={x}>{x}</option>)}
                   </select>
-                  <span className="text-sm text-ink-soft">{l.setBy === 'placement' ? (ui === 'sv' ? 'från nivåtest (uppskattad)' : 'from placement test (estimate)') : ui === 'sv' ? 'vald själv' : 'chosen by you'}</span>
+                  <span className="text-sm text-ink-soft">{t(l.setBy === 'placement' ? 'levelSetByPlacement' : 'levelSetByUser')}</span>
                   <button className="btn-quiet text-sm" onClick={() => setPlacingFor(placingFor === l.lang ? null : l.lang)}>{t('takePlacement')}</button>
                   {me.languages.length > 1 && <button className="btn-quiet text-sm text-bad" onClick={async () => confirm(`${t('remove')} ${LANG_NAME[l.lang][ui]}?`) && setMe(await api(`/me/languages/${l.lang}`, { method: 'DELETE' }))}>{t('remove')}</button>}
                 </div>
@@ -206,7 +206,7 @@ export default function Me() {
         <Section title={t('attributions')}>
           <ul className="space-y-2 text-sm">
             {meta?.sources.map((s) => (
-              <li key={s.id}><a className="font-semibold underline" href={s.url} target="_blank" rel="noreferrer">{s.name}</a> — <a className="underline" href={s.licenseUrl} target="_blank" rel="noreferrer">{s.license}</a>. <span className="text-ink-soft">{s.attribution}</span></li>
+              <li key={s.id} className="break-words [overflow-wrap:anywhere]"><a className="font-semibold underline" href={s.url} target="_blank" rel="noreferrer">{s.name}</a> — <a className="underline" href={s.licenseUrl} target="_blank" rel="noreferrer">{s.license}</a>. <span className="text-ink-soft">{s.attribution}</span></li>
             ))}
           </ul>
         </Section>

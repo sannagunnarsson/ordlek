@@ -27,7 +27,17 @@ const SV_BAD = W([
 ]);
 const ZH_BAD = /杀|死|凶手|报复|复仇|枪|炸|战争|打仗|血|尸|犯罪|罪犯|罪|监狱|坐牢|毒品|吸毒|贩毒|性交|做爱|色情|强奸|妓|自杀|谋杀|政治|政府|共产|党|选举|总统|军队|士兵|武器|恐怖|屎|操你|他妈|妈的|婊|傻逼|鸡巴|偷|抢|绑架|暴力|打架|葬|癌|笨蛋|白痴|混蛋|地狱/;
 const JA_BAD = /殺|死|戦争|銃|爆弾|爆発|血|犯罪|犯人|刑務所|麻薬|薬物|自殺|政治|政府|選挙|大統領|軍|武器|テロ|セックス|強姦|レイプ|売春|泥棒|盗|暴力|遺体|葬|クソ|ちくしょう|畜生|バカ|馬鹿|復讐|犯|罪|撃|癌|地獄/;
-const LANG_BAD = { en: EN_BAD, fr: FR_BAD, sv: SV_BAD, zh: ZH_BAD, ja: JA_BAD };
+const ES_BAD = W([
+  'mat(ar|ó|a|an|é|aron|ado|ada)', 'asesin\\w*', 'suicidio', 'muert(e|o|a|os|as)', 'morir', 'muer(e|o|en)', 'muri(ó|eron)', 'guerra(s)?', 'pistola(s)?', 'arma(s)?', 'bomba(s)?',
+  'sangre', 'crimen(es)?', 'criminal(es)?', 'cárcel', 'prisión', 'droga(s)?', 'sexo', 'sexual\\w*', 'polític\\w*', 'gobierno(s)?', 'elecci(ón|ones)', 'presidente(s)?',
+  'mierda', 'puta\\w*', 'joder', 'coño', 'cabr(ón|ones)', 'gilipollas', 'viol(ar|ó|ación)', 'venganza', 'cadáver(es)?', 'cocaína', 'borrach\\w*', 'nazi\\w*', 'terroris\\w*', 'infierno', 'soldado(s)?', 'ejército', 'idiota(s)?', 'estúpid\\w*',
+]);
+const IT_BAD = W([
+  'uccid\\w*', 'ucci(so|sa|si|se)', 'ammazz\\w*', 'assassin\\w*', 'suicidio', 'mort(e|o|a|i)', 'morire', 'muor\\w*', 'morì', 'guerra', 'guerre', 'pistol(a|e)', 'arm(a|i)', 'bomb(a|e)',
+  'sangue', 'crimin\\w*', 'prigione', 'carcere', 'drog(a|he)', 'sesso', 'sessual\\w*', 'politic\\w*', 'governo', 'elezion(e|i)', 'president(e|i)',
+  'merda', 'cazz\\w*', 'stronz\\w*', 'vaffanculo', 'puttan\\w*', 'stupr\\w*', 'vendetta', 'cadavere', 'cocaina', 'ubriac\\w*', 'nazist\\w*', 'terroris\\w*', 'inferno', 'soldat(o|i)', 'esercito', 'idiot(a|i)', 'stupid\\w*',
+]);
+const LANG_BAD = { en: EN_BAD, fr: FR_BAD, sv: SV_BAD, zh: ZH_BAD, ja: JA_BAD, es: ES_BAD, it: IT_BAD };
 /** true when the text should never be shown as a learner example (lang = language of THIS string). */
 export function isBlocked(text, lang) {
   const re = LANG_BAD[lang];

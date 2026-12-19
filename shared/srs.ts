@@ -65,6 +65,14 @@ export async function previewDue(card: SrsCard, now: Date): Promise<Record<Grade
   return out;
 }
 
+/** Time until the card is next due for each grade, in milliseconds from `now` (what the grade buttons show: "10 min", "3 dagar"). */
+export async function previewIntervals(card: SrsCard, now: Date): Promise<Record<Grade, number>> {
+  const due = await previewDue(card, now);
+  const out = {} as Record<Grade, number>;
+  for (const g of GRADES) out[g] = Math.max(0, new Date(due[g]).getTime() - now.getTime());
+  return out;
+}
+
 /** Estimated probability of recall at `now` (0..1); null for a card that has never been reviewed. */
 export async function retrievability(card: SrsCard, now: Date): Promise<number | null> {
   if (!card.lastReview || card.stability <= 0) return null;

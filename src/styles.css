@@ -87,6 +87,40 @@
   --scene-d: #8a8a80;
   --scene-sky: #fbefe0;
 }
+/* Spanish: an Andalusian courtyard — terracotta walls, cobalt azulejos, golden light, orange trees.
+   Accent is a sun-baked terracotta (redder and darker than zh's lantern orange); cobalt carries the depth.
+   Contrast: accent vs ink 5.3:1, deep vs white 9.1:1, ink-soft on paper 7.6:1. */
+[data-lang='es'] {
+  --paper: #f8ebd9;
+  --paper-deep: #f1d7b6;
+  --accent: #e0714b;
+  --accent-ink: #1d1d1b;
+  --second: #4a78b5;
+  --deep: #24497a;
+  /* scene: terracotta, cobalt, golden yellow, orange-tree green */
+  --scene-a: #c4532f;
+  --scene-b: #315e93;
+  --scene-c: #e9aa35;
+  --scene-d: #6f8a4a;
+  --scene-sky: #f8ebd9;
+}
+/* Italian: a coastal village — lemon trees, olive groves, sea-blue shutters, pale stone.
+   Accent is lemon (warmer and yellower than sv's lime), olive carries the depth, sea blue is the second ink.
+   Contrast: accent vs ink 10.9:1, deep vs white 7.1:1, ink-soft on paper 7.9:1. */
+[data-lang='it'] {
+  --paper: #f6f1de;
+  --paper-deep: #e9e2c1;
+  --accent: #f0cd4f;
+  --accent-ink: #1d1d1b;
+  --second: #36758a;
+  --deep: #4d5e2f;
+  /* scene: sea blue, olive, lemon, stone */
+  --scene-a: #36758a;
+  --scene-b: #718355;
+  --scene-c: #e6b94a;
+  --scene-d: #c9b99a;
+  --scene-sky: #f2efdc;
+}
 
 html {
   background: var(--paper);

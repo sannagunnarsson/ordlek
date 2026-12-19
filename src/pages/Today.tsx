@@ -14,7 +14,7 @@ import { scriptProblem } from '../../shared/ime/script';
 
 interface Slot { slot: number; status: 'new' | 'correct' | 'incorrect' | 'revealed'; lastAnswer: string | null; replaced: boolean; word: Word }
 interface TodayData {
-  lang: string; day: string; level: string; source: string; groupId: string | null; words: Slot[]; completed: boolean; streakToday: boolean; ai: boolean;
+  lang: string; day: string; level: string; source: string; groupId: string | null; groupName?: string | null; words: Slot[]; completed: boolean; streakToday: boolean; ai: boolean;
   sentence: { id: string; text: string; intendedTranslation: string; vocabId: string; wordFound: boolean } | null;
   progress: { xp: number; todayXp: number; level: number; into: number; span: number; streak: { current: number; longest: number } };
 }
@@ -283,6 +283,12 @@ function LearnStage({ data, onPatch, onReplaced, onNext }: { data: TodayData; on
     <section aria-labelledby="s-learn">
       <h2 id="s-learn" className="sr-only">{t('stageLearn')}</h2>
       <p className="mb-4 text-ink-soft">{t('learnIntro')}</p>
+      {data.source === 'group' && data.groupId && (
+        <p className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full bg-accent/50 px-4 py-1.5 text-sm font-semibold ring-1 ring-ink">
+          <span aria-hidden="true">●</span>
+          <span className="truncate">{t('grpSharedWordsFrom').replace('{name}', data.groupName ?? '')}</span>
+        </p>
+      )}
       <div className="mb-5 grid grid-cols-3 gap-2" role="tablist" aria-label={t('stepWords')}>
         {data.words.map((w, i) => {
           const done = w.status !== 'new';
@@ -476,7 +482,7 @@ function SentenceWriter({ data, opponent, onSent }: { data: TodayData; opponent:
   const chosen = data.words.find((w) => w.word.id === vocabId)?.word;
   const tl = me?.translationLang ?? 'en';
   const todayLemmas = useMemo(() => data.words.map((w) => w.word.lemma), [data.words]);
-  const targetWords = useMemo(() => data.words.map((w) => ({ lemma: w.word.lemma, traditional: w.word.traditional })), [data.words]);
+  const targetWords = useMemo(() => data.words.map((w) => ({ lemma: w.word.lemma, traditional: w.word.traditional, reading: w.word.reading })), [data.words]);
   // zh needs confirmed characters, ja kana/kanji; unconverted pinyin/romaji or an open IME composition blocks sending.
   const script = text.trim() ? scriptProblem(data.lang, text) : null;
   const blocked = pending || Boolean(script);

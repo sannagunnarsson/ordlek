@@ -1,25 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
+import { useSession } from '../../lib/session';
 import { api } from '../../lib/api';
 import { Headword, PosLabel, isCjk } from '../ui';
-import { WordDetails, type Word } from '../play';
+import { meanings, type Word } from '../play';
 import { MemoryAids, FavoriteButton } from '../memory';
+import { ReadingText } from '../reading';
 import { isImeComposing } from '../input/composition';
-import { SpeakButton, useAnswer, Prompt, type ExerciseProps } from './common';
+import { SpeakButton, useAnswer, useFinePointer, Prompt, fill, type ExerciseProps } from './common';
+import { WordMore } from './WordMore';
+import { formatInterval } from './interval';
 
-interface Back { vocabId: string; word: Word; note: { note: string; mnemonic: string } | null }
+interface Back { vocabId: string; word: Word; note: { note: string; mnemonic: string } | null; intervals: Record<1 | 2 | 3 | 4, number> | null; replay: boolean }
+type G = 1 | 2 | 3 | 4;
 
-/** Self-graded flashcard. The back (meaning, examples) is fetched on flip, so it is never in the session payload. */
+/**
+ * Self-graded flashcard. Front: the prompt only. Back: word, pronunciation, main meaning, one example, the memory aid and the
+ * four grades with the real next interval; everything else sits under "Mer om ordet". The back is fetched on flip, so it is
+ * never in the session payload. The grade bar is a sticky last child (not an overlay), so it reserves its own space and never
+ * hides content, and it clears the bottom safe area.
+ */
 export function Flashcard({ item, lang, submit, onNext, sessionId }: ExerciseProps & { sessionId: string }) {
-  const { t } = useT();
+  const { t, lang: ui } = useT();
+  const { me } = useSession();
+  const tl = me?.translationLang ?? 'en';
+  const fine = useFinePointer();
   const { result, busy, send } = useAnswer(submit);
   const [back, setBack] = useState<Back | null>(null);
   const [flipping, setFlipping] = useState(false);
   const [hint, setHint] = useState(false);
   const [reading, setReading] = useState(false);
   const front = item.front as { text?: string; gloss?: string; reading?: string | null; pos: string; asReading?: boolean };
-  const root = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const backRef = useRef<HTMLDivElement>(null);
 
   const flip = useCallback(async () => {
     if (back || flipping) return;
@@ -30,8 +43,9 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
       setFlipping(false);
     }
   }, [back, flipping, item.n, sessionId]);
+  useEffect(() => { if (back) backRef.current?.focus({ preventScroll: true }); }, [back]);
 
-  const grade = useCallback(async (g: 1 | 2 | 3 | 4) => {
+  const grade = useCallback(async (g: G) => {
     if (!back || busy || result) return;
     await send({ item: item.n, grade: g });
     onNext();
@@ -43,7 +57,7 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
       const el = e.target as HTMLElement;
       if (el.closest('input, textarea, select, button, a, summary, [contenteditable="true"]')) return;
       if ((e.key === ' ' || e.key === 'Enter') && !back) { e.preventDefault(); void flip(); }
-      else if (back && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); void grade(Number(e.key) as 1 | 2 | 3 | 4); }
+      else if (back && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); void grade(Number(e.key) as G); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -51,11 +65,15 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
 
   const cjk = isCjk(lang);
   const speakText = back?.word.lemma ?? (front.text && !front.asReading ? front.text : undefined);
-  const GRADES: [1 | 2 | 3 | 4, string, string][] = [[1, t('prGradeAgain'), 'bg-bad/15'], [2, t('prGradeHard'), 'bg-paper-deep'], [3, t('prGradeGood'), 'bg-good/15'], [4, t('prGradeEasy'), 'bg-accent']];
+  const GRADES: [G, string, string][] = [[1, t('prGradeAgain'), 'bg-bad/15'], [2, t('prGradeHard'), 'bg-paper-deep'], [3, t('prGradeGood'), 'bg-good/15'], [4, t('prGradeEasy'), 'bg-accent']];
+  const w = back?.word;
+  const examples = w?.examples?.length ? w.examples : w?.example ? [w.example] : [];
+  const ex = examples.find((e) => e.translations?.[tl]) ?? examples[0];
+  const exTr = ex ? ex.translations?.[tl] ?? ex.translation : null;
 
   return (
     <div
-      ref={root}
+      className="flex flex-1 flex-col"
       onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
       onTouchEnd={(e) => {
         const s = touch.current;
@@ -66,63 +84,85 @@ export function Flashcard({ item, lang, submit, onNext, sessionId }: ExercisePro
         if (Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(dy) * 2) void grade(dx > 0 ? 3 : 1);
       }}
     >
-      <Prompt>
-        <p className="mb-1 text-xs uppercase tracking-wide text-white/60"><PosLabel pos={front.pos} /> · {item.level}</p>
-        {front.gloss ? (
-          <p className="text-3xl font-extrabold leading-tight sm:text-4xl">{front.gloss}</p>
-        ) : (
-          <p lang={lang} className={`${cjk ? 'cjk' : ''} break-words text-5xl font-extrabold leading-tight sm:text-6xl`}>
-            {reading && front.reading && cjk ? <Headword lemma={front.text!} reading={front.reading} lang={lang} /> : front.text}
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
-          {front.reading && cjk && !front.asReading && (
-            <button type="button" className="chip bg-white/10 text-white ring-white/30 min-h-9" aria-pressed={reading} onClick={() => setReading((v) => !v)}>{t('prShowReading')}</button>
-          )}
-          {!back && item.hint && (
-            <button type="button" className="chip bg-white/10 text-white ring-white/30 min-h-9" aria-expanded={hint} onClick={() => setHint((v) => !v)}>{t('prHint')}</button>
-          )}
-          {speakText && <SpeakButton text={speakText} lang={lang} />}
-        </div>
-        {hint && !back && <p lang={item.direction === 'target_meaning' ? lang : undefined} className="mt-3 text-white/80">{item.hint}</p>}
-      </Prompt>
-
-      {!back ? (
-        <div className="mt-5">
-          <button type="button" className="btn-ink w-full min-h-14 text-lg" disabled={flipping} onClick={() => void flip()}>{t('prFlip')}</button>
-          <p className="mt-2 hidden text-center text-sm text-ink-soft sm:block">{t('prGradeHelp')}</p>
-        </div>
-      ) : (
-        <div className="mt-5 space-y-4">
-          <div className="panel p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <Headword lemma={back.word.lemma} reading={back.word.reading} lang={lang} traditional={back.word.traditional} className="text-3xl font-extrabold" />
-              </div>
-              <FavoriteButton vocabId={back.vocabId} />
-            </div>
-            <div className="mt-3"><WordDetails word={back.word} compact /></div>
-            {back.note && (back.note.note || back.note.mnemonic) && (
-              <div className="mt-3 rounded-2xl bg-accent/30 p-3 text-sm">
-                <p className="font-semibold">{t('prYourNote')}</p>
-                {back.note.mnemonic && <p>{back.note.mnemonic}</p>}
-                {back.note.note && <p>{back.note.note}</p>}
-              </div>
+      <div className="flex-1 space-y-4 pb-4">
+        <div onClick={() => { if (!back) void flip(); }}>
+          <Prompt>
+            <p className="mb-1 text-xs uppercase tracking-wide text-white/60"><PosLabel pos={front.pos} /> · {item.level}</p>
+            {front.gloss ? (
+              <p className="text-3xl font-extrabold leading-tight sm:text-4xl">{front.gloss}</p>
+            ) : (
+              <p lang={lang} className={`${cjk ? 'cjk' : ''} break-words text-5xl font-extrabold leading-tight sm:text-6xl`}>
+                {reading && front.reading && cjk ? <Headword lemma={front.text!} reading={front.reading} lang={lang} /> : front.text}
+              </p>
             )}
-            <div className="mt-3"><MemoryAids vocabId={back.vocabId} lang={lang} initiallyOpen={false} /></div>
-          </div>
-          {/* Sticky so the grade buttons stay reachable above a mobile keyboard / below a long card */}
-          <div className="sticky bottom-24 z-10 grid grid-cols-4 gap-2 rounded-3xl bg-paper/90 p-1 backdrop-blur lg:bottom-4" role="group" aria-label={t('prGradeHelp')}>
-            {GRADES.map(([g, label, tone]) => (
-              <button key={g} type="button" disabled={busy} onClick={() => void grade(g)} className={`btn min-h-14 flex-col gap-0 px-1 ring-2 ring-ink ${tone}`}>
-                <span className="text-base font-bold">{label}</span>
-                <span className="text-xs opacity-60" aria-hidden="true">{g}</span>
-              </button>
-            ))}
-          </div>
-          <p className="text-center text-xs text-ink-soft">{t('prSwipeHelp')}</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm" onClick={(e) => e.stopPropagation()}>
+              {front.reading && cjk && !front.asReading && !back && (
+                <button type="button" className="chip min-h-11 bg-white/10 text-white ring-white/30" aria-pressed={reading} onClick={() => setReading((v) => !v)}>{t('prShowReading')}</button>
+              )}
+              {!back && item.hint && (
+                <button type="button" className="chip min-h-11 bg-white/10 text-white ring-white/30" aria-expanded={hint} onClick={() => setHint((v) => !v)}>{t('prHint')}</button>
+              )}
+              {speakText && <SpeakButton text={speakText} lang={lang} />}
+            </div>
+            {hint && !back && <p lang={item.direction === 'target_meaning' ? lang : undefined} className="mt-3 text-white/80">{item.hint}</p>}
+          </Prompt>
         </div>
-      )}
+
+        {back && w && (
+          <div ref={backRef} tabIndex={-1} aria-label={t('prMeaningLabel')} className="space-y-3">
+            <div className="panel space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Headword lemma={w.lemma} reading={w.reading} lang={lang} traditional={w.traditional} className="text-3xl font-extrabold" />
+                  <p className="mt-1 text-xl font-bold leading-snug">{meanings(w, tl)[0] ?? '—'}</p>
+                </div>
+                <FavoriteButton vocabId={back.vocabId} />
+              </div>
+              {ex && (
+                <div className="rounded-2xl bg-paper-deep/60 p-3">
+                  <ReadingText text={ex.text} lang={w.lang} pinyin={ex.pinyin} ruby={ex.ruby} className="text-lg" />
+                  {exTr && <p className="text-ink-soft">{exTr}</p>}
+                </div>
+              )}
+            </div>
+            <MemoryAids vocabId={back.vocabId} lang={lang} initiallyOpen={false} />
+            <details className="group rounded-[24px] bg-white/60 px-4 ring-1 ring-line open:ring-ink/40">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold">
+                {t('prMoreAbout')}
+                <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" className="transition-transform group-open:rotate-180"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              </summary>
+              <div className="pb-4 pt-1"><WordMore word={w} note={back.note} /></div>
+            </details>
+          </div>
+        )}
+      </div>
+
+      {/* Sticky last child: takes its own space in the flow, so nothing scrolls underneath it. */}
+      <div className="sticky bottom-0 z-20 -mx-4 bg-paper/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur">
+        {!back ? (
+          <>
+            <button type="button" className="btn-ink min-h-14 w-full text-lg" disabled={flipping} onClick={() => void flip()}>{t('prFlip')}</button>
+            <p className="mt-1 text-center text-xs text-ink-soft">{fine ? t('prKeysHint') : t('prFlipHint')}</p>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-4 gap-2" role="group" aria-label={t('prGradeHelp')}>
+              {GRADES.map(([g, label, tone]) => {
+                const next = back.intervals ? formatInterval(back.intervals[g], ui) : null;
+                return (
+                  <button key={g} type="button" disabled={busy} onClick={() => void grade(g)} aria-label={next ? `${label}, ${fill(t('prNextIn'), { t: next })}` : label}
+                    className={`btn min-h-16 min-w-0 flex-col gap-0 px-1 ring-2 ring-ink ${tone}`}>
+                    <span className="text-base font-bold leading-tight">{label}</span>
+                    {next && <span className="text-xs font-medium tabular-nums opacity-70" aria-hidden="true">{next}</span>}
+                    {fine && <span className="text-[10px] opacity-50" aria-hidden="true">{g}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-center text-xs text-ink-soft">{back.replay ? t('prNoSchedule') : fine ? t('prKeysHint') : t('prSwipeHint2')}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -35,7 +35,7 @@ practice.post('/practice/sessions', async (c) => {
   const direction = typeof b.direction === 'string' ? b.direction : undefined;
   if (direction && direction !== 'mixed' && !isDirection(direction)) throw bad('invalid_field', { field: 'direction' });
   return c.json(await createSession(user, {
-    lang: b.lang ?? user.active_lang, mode, source, size, direction,
+    lang: b.lang ?? user.active_lang, mode, source, size, direction, replay: b.replay === true,
     filters: {
       level: typeof f.level === 'string' ? f.level.slice(0, 8) : undefined, pos: typeof f.pos === 'string' ? f.pos.slice(0, 20) : undefined,
       collectionId: typeof f.collectionId === 'string' ? f.collectionId.slice(0, 80) : undefined, vocabIds: idList(f, 'vocabIds'),

@@ -1,12 +1,19 @@
 import { Hono } from 'hono';
 import { requireAuth, type AppEnv } from '../auth.ts';
 import { readJson, str } from '../http.ts';
-import { lexiconEntry, saveNote, setAidSaved, setFavorite } from '../services/lexicon.ts';
+import { lexiconEntry, lookupWords, segmentTexts, saveNote, setAidSaved, setFavorite } from '../services/lexicon.ts';
 
 // Iteration 3 — see docs/ITERATION3_CONTRACTS.md for the endpoints this file owns.
 // Notes, favourites and saved aids are always scoped to the signed-in user; nothing here reads another user's rows.
 export const lexicon = new Hono<AppEnv>();
 lexicon.use('/lexicon/*', requireAuth);
+
+// Clickable example sentences: no external calls, answered from the vocabulary table. Declared before /lexicon/:id.
+lexicon.get('/lexicon/lookup', async (c) => c.json(await lookupWords(c.get('user'), c.req.query('lang'), c.req.query('q'))));
+lexicon.post('/lexicon/segment', async (c) => {
+  const b = await readJson(c.req.raw);
+  return c.json(await segmentTexts(c.get('user'), b.lang, b.texts));
+});
 
 lexicon.get('/lexicon/:id', async (c) => c.json(await lexiconEntry(c.get('user'), c.req.param('id'))));
 

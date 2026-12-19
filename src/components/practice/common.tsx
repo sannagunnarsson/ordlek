@@ -4,6 +4,7 @@ import { useSession } from '../../lib/session';
 import { ApiError } from '../../lib/api';
 import { isImeComposing } from '../input/composition';
 import { TargetTextInput } from '../input/TargetTextInput';
+import { AccentBar, specialCharsFor, useInsertAtCursor } from '../input/AccentBar';
 import { Headword } from '../ui';
 import { WordDetails, meanings, type Word } from '../play';
 import type { AnswerResult, Item } from './types';
@@ -11,7 +12,8 @@ import type { AnswerResult, Item } from './types';
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 
 // --- speech (free: the browser's own speechSynthesis; hidden when the device has no voice for the language) ---------------
-const BCP: Record<string, string> = { fr: 'fr', sv: 'sv', zh: 'zh', ja: 'ja' };
+// Language codes are BCP-47 primary subtags, so every code in shared/languages.ts works without a map.
+const BCP: Record<string, string> = {};
 export function useVoice(lang: string) {
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const [has, setHas] = useState(false);
@@ -60,11 +62,18 @@ export function AnswerField({ value, onChange, onSubmit, lang, label, disabled, 
   if (target && (lang === 'zh' || lang === 'ja')) {
     return <TargetTextInput id="pr-answer" lang={lang} value={value} onChange={onChange} onSubmit={onSubmit} onPendingChange={onPending} label={label} disabled={disabled} showReading={false} />;
   }
+  return <PlainAnswer value={value} onChange={onChange} onSubmit={onSubmit} lang={lang} label={label} disabled={disabled} autoFocus={autoFocus} />;
+}
+
+/** Latin-script answer field with the optional accent bar (es, it, fr, sv). */
+function PlainAnswer({ value, onChange, onSubmit, lang, label, disabled, autoFocus }: { value: string; onChange: (v: string) => void; onSubmit: () => void; lang: string; label: string; disabled?: boolean; autoFocus: boolean }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const insert = useInsertAtCursor(ref, value, onChange, 300);
   return (
     <div>
       <label className="label" htmlFor="pr-answer">{label}</label>
       <input
-        id="pr-answer" className="field" value={value} lang={lang} disabled={disabled} autoFocus={autoFocus} enterKeyHint="done"
+        ref={ref} id="pr-answer" className="field" value={value} lang={lang} disabled={disabled} autoFocus={autoFocus} enterKeyHint="done"
         autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
         onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center' })}
@@ -74,6 +83,7 @@ export function AnswerField({ value, onChange, onSubmit, lang, label, disabled, 
           onSubmit();
         }}
       />
+      {specialCharsFor(lang).length > 0 && <AccentBar lang={lang} onInsert={insert} disabled={disabled} className="mt-2" />}
     </div>
   );
 }
@@ -111,7 +121,8 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => { btn.current?.focus(); ref.current?.scrollIntoView({ block: 'nearest' }); }, []);
   const w = result.word;
-  const note = result.note === 'accent' ? t('prAccentNote') : result.note === 'reading_only' ? t('prReadingNote') : result.note === 'typo' ? t('typoNote') : null;
+  const fb = result.feedback ?? result.note;
+  const note = fb === 'accent' ? t('prAccentNote') : fb === 'reading_only' ? t('prReadingNote') : fb === 'typo' ? t('typoNote') : fb === 'regional' ? t('prFbRegional') : fb === 'form' ? t('prFbForm') : null;
   return (
     <div ref={ref} role="status" aria-live="polite" className={`mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
       <p className="text-lg font-extrabold">{result.correct ? t('prRight') : t('prWrong')}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
@@ -141,4 +152,19 @@ export function Prompt({ children, label }: { children: ReactNode; label?: strin
       {children}
     </div>
   );
+}
+
+// --- input capability ---------------------------------------------------------------------------------------------------------
+/** True when the primary pointer is a mouse/trackpad with hover: keyboard hints and number badges are only shown there. */
+export function useFinePointer(): boolean {
+  const q = '(hover: hover) and (pointer: fine)';
+  const [fine, setFine] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(q).matches === true);
+  useEffect(() => {
+    const m = window.matchMedia?.(q);
+    if (!m) return;
+    const on = () => setFine(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return fine;
 }

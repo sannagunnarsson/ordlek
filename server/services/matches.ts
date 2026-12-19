@@ -52,7 +52,17 @@ export async function ensureGroupDay(groupId: string) {
   for (const r of await all<{ a: string; b: string }>(
     q, `SELECT l.author_id AS a, l.translator_id AS b FROM match_links l JOIN matches m ON m.id = l.match_id WHERE m.group_id = ? AND m.day >= ?`, [groupId, addDays(day, -14)],
   )) history.set(pairKey(r.a, r.b), (history.get(pairKey(r.a, r.b)) ?? 0) + 1);
-  const plan = planMatches(pending, history, `${groupId}:${day}:${already.size}`);
+  // The same two people in two of their groups on one day would share one sentence and its answer: avoid that when possible.
+  const ids = pending.map((p) => p.userId);
+  const inList = ids.map(() => '?').join(',');
+  const blocked = new Set<string>();
+  if (ids.length > 1) {
+    for (const r of await all<{ a: string; b: string }>(q, `SELECT blocker_id AS a, blocked_id AS b FROM user_blocks WHERE blocker_id IN (${inList}) AND blocked_id IN (${inList})`, [...ids, ...ids])) blocked.add(pairKey(r.a, r.b));
+    for (const r of await all<{ a: string; b: string }>(q, `SELECT l.author_id AS a, l.translator_id AS b FROM match_links l JOIN matches m ON m.id = l.match_id WHERE m.group_id <> ? AND m.day = ? AND l.author_id IN (${inList})`, [groupId, day, ...ids])) {
+      if (ids.includes(r.b)) history.set(pairKey(r.a, r.b), (history.get(pairKey(r.a, r.b)) ?? 0) + 3);
+    }
+  }
+  const plan = planMatches(pending, history, `${groupId}:${day}:${already.size}`, 60, blocked);
 
   await tx(q, async (t) => {
     if (!dayRow) {
@@ -73,6 +83,7 @@ export async function ensureGroupDay(groupId: string) {
       }
     }
     await run(t, 'UPDATE group_days SET notes = ? WHERE group_id = ? AND day = ?', [JSON.stringify(plan.unmatched), groupId, day]);
+    if (plan.matches.length) await run(t, 'UPDATE groups SET last_activity_at = ? WHERE id = ?', [now(), groupId]);
   });
   return day;
 }
@@ -114,7 +125,11 @@ async function recordEvaluation(
 }
 
 async function applyScore(t: Q, link: LinkRow, translationId: string, evalId: string, verdict: 'correct' | 'incorrect' | 'pending') {
-  const desired = verdict === 'pending' ? null : pointRecipient(verdict, link.author_id, link.translator_id);
+  // The same translator translating the same sentence again in another group (author reused it) earns/costs nobody a point.
+  const repeat = link.sentence_id
+    ? await get(t, `SELECT 1 FROM translations x JOIN translations me ON me.id = ? WHERE x.sentence_id = me.sentence_id AND x.translator_id = me.translator_id AND x.id <> me.id AND (x.created_at < me.created_at OR (x.created_at = me.created_at AND x.id < me.id))`, [translationId])
+    : undefined;
+  const desired = verdict === 'pending' || repeat ? null : pointRecipient(verdict, link.author_id, link.translator_id);
   const nets = await all<{ user_id: string; net: number }>(t, 'SELECT user_id, SUM(points) AS net FROM score_events WHERE translation_id = ? GROUP BY user_id', [translationId]);
   const ins = (userId: string, points: 1 | -1, reason: string, ref: string) =>
     run(t, `INSERT OR IGNORE INTO score_events (id, ref, group_id, match_id, translation_id, user_id, points, reason, day, week, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -158,7 +173,8 @@ export async function submitTranslation(user: AuthUser, matchId: string, text: s
       [tid, link.sentence_id, matchId, user.id, text, user.translation_lang, now()]);
     if (!inserted) return;
     await recordEvaluation(t, tid, exact ? { method: 'exact_match', verdict: 'correct', explanation: null, confidence: 1 } : { method: 'pending', verdict: 'pending' });
-    await awardXp(t, user.id, 'match_translation', tid, dayInTz(user.timezone));
+    // One duel XP award per day, however many groups the user plays in (joining groups never multiplies XP).
+    await awardXp(t, user.id, 'match_translation', `day:${dayInTz(user.timezone)}`, dayInTz(user.timezone));
   });
   if (!inserted) throw conflict('already_translated');
   if (!exact) {
@@ -322,7 +338,13 @@ export async function groupDayView(viewerId: string, groupId: string, day?: stri
   const exchanges = [];
   for (const l of links) exchanges.push(await exchangeView(q, viewerId, l, finished));
   const notes = await get<{ notes: string }>(q, 'SELECT notes FROM group_days WHERE group_id = ? AND day = ?', [groupId, d]);
-  return { day: d, today, viewerFinished: finished, exchanges, unmatched: json<{ userId: string; reason: string }[]>(notes?.notes, []) };
+  const g = await get<GroupRow>(q, 'SELECT id, name, timezone, allow_mixed_languages, lang FROM groups WHERE id = ?', [groupId]);
+  const cutoff = addDays(today, -7);
+  const eligible = (await memberLangs(q, g!)).filter((p) => p.active && p.active >= cutoff).length;
+  return {
+    day: d, today, viewerFinished: finished, exchanges, unmatched: json<{ userId: string; reason: string }[]>(notes?.notes, []),
+    msLeft: msUntilNextDay(g!.timezone), eligiblePlayers: eligible,
+  };
 }
 
 /** All of today's exchanges involving the user, across groups. */

@@ -3,7 +3,7 @@
 For an illustrator (or for us, drawing by hand) who adds word art and scenes to Ordlek.
 Read with `docs/DESIGN.md`. The house style is set by what already ships:
 
-- `src/components/scenes.tsx`: the four language scenes (Beijing hutong, Kyoto backstreet, Paris rooftops, Stockholm archipelago jetty).
+- `src/components/scenes.tsx`: the six language scenes (Beijing hutong, Kyoto backstreet, Paris rooftops, Stockholm archipelago jetty, Andalusian patio, Italian coastal village). They are the fallback until finished artwork is registered (section 8).
 - `src/illustrations/zh-*.svg`: the first curated word art (休/休息, 看, 会, 他/她/它).
 - You can preview both at `/src/illustrations/gallery.html` with the Vite dev server running. It is a dev-only page.
 
@@ -25,6 +25,10 @@ The look is a vintage language textbook printed on a risograph. Think ink-drawn 
 | Japanese (ja) | indigo `#2f4f86` | ochre `#e2a23f` | – | `#f3ecdb` |
 | French (fr) | zinc blue `#4f6d8f` | bordeaux `#8e2f45` | – | `#ebe7f6` |
 | Swedish (sv) | pine green `#3c6e62` | falu red `#b8402e` | granite `#8f8a7a` | `#eaf0dd` |
+| Spanish (es) | terracotta `#c4532f` | cobalt `#315e93` | golden `#e9aa35` (+ orange-leaf `#6f8a4a`) | `#f8ebd9` |
+| Italian (it) | sea blue `#36758a` | olive `#718355` | lemon `#e6b94a` (+ stone `#c9b99a`) | `#f2efdc` |
+
+Spanish direction: Andalusian courtyards, orange trees, terracotta walls, azulejo tiles, blue flowerpots, hard midday light. Italian direction: coastal villages, lemon trees, pale stone, sea-blue shutters, balconies and laundry, espresso bars, olive groves, vintage travel posters. Keep the two apart: Spanish is warm and red-earth with cobalt; Italian is pale, lemon and sea.
 
 Character labels and radicals in word art always use **ink A** of that language. That way the colour itself teaches "this is the part to notice".
 
@@ -75,3 +79,34 @@ The order is based on frequency in our data and the teaching payoff. Ids are exa
 **P6 – Swedish (4):** `sv:barn:noun`, `sv:dag:noun`, `sv:läsa:verb`, `sv:stå:verb`.
 
 Before you draw, check each id with `grep '"id": "<id>"' data/vocab/<lang>.json`, because the vocabulary data changes over time.
+
+## 8. Asset manifest (finished artwork wanted)
+
+Folders: `public/illustrations/{landscapes,exercises,mascot,empty,achievements,vocab}/`. To ship a file, put it in its
+folder and add one entry to `src/illustrations/assets.ts` (src, width, height, alt or `decorative`, credit, licence).
+Components look assets up by key (`assetFor`, `<Illustration>`, `LangScene`, `Mascot`) and fall back to the built-in SVG,
+so no component changes are needed. Vocabulary art keeps using `src/illustrations/registry.ts` (it needs `teaches`); its
+`src` may point at `/illustrations/vocab/...`.
+
+Format: WebP (lossy, q≈80) for painted or textured art, SVG for flat ink art, each with an `@2x` version for raster.
+Budget: landscapes ≤ 120 kB, others ≤ 40 kB. Art direction for all files: sections 1–3 (riso inks, ink line, paper).
+
+| File | Use | Size (1x) | Ratio | Transparency | Direction |
+|---|---|---|---|---|---|
+| `landscapes/{zh,ja,fr,sv,es,it}.webp` | Header band on Today (`LangScene`), cropped at the sides on phones | 1120×300 | 56:15 | No (paper/sky ground) | The language's place as in `scenes.tsx`; keep the top-left 40% and bottom-right corner calm (language picker and mascot sit there); key subject between 15% and 75% of the width |
+| `mascot/{idle,happy,sad,thinking,wave,waiting,celebrate,win,streak}.webp` | Ordis reactions | 240×240 | 1:1 | Yes | The speech-bubble creature from `art.tsx`, same silhouette; body in a neutral cream so the language accent can stay in props; one clear gesture each |
+| `empty/no-groups.webp` | No groups yet | 480×360 | 4:3 | Yes | Two figures at an empty table with a "reserved" card, inviting |
+| `empty/no-public-groups.webp` | Discovery finds nothing | 480×360 | 4:3 | Yes | A notice board with one blank card and a pencil (create your own) |
+| `empty/group-full.webp` | No free places | 480×360 | 4:3 | Yes | A full bench, one person waving from the next bench |
+| `empty/request-pending.webp` | Membership request sent | 480×360 | 4:3 | Yes | An envelope on a doormat, door ajar |
+| `empty/no-messages.webp` | Empty group chat | 480×360 | 4:3 | Yes | Two cups, one speech bubble still empty |
+| `empty/no-opponent.webp` | No duel partner today | 480×360 | 4:3 | Yes | A chess-like word board with one side empty |
+| `empty/no-matches.webp`, `empty/no-rankings.webp` | No completed duels / rankings | 480×360 | 4:3 | Yes | An unpainted podium; a blank scoreboard |
+| `empty/no-words.webp`, `empty/nothing-due.webp` | Empty dictionary / nothing to repeat | 480×360 | 4:3 | Yes | An open notebook waiting; a tidy desk with a cup ("all done") |
+| `empty/offline.webp` | Offline | 480×360 | 4:3 | Yes | A person reading on a ferry, no signal needed |
+| `exercises/{flashcards,listening,sentences,grammar,mistakes,challenge}.webp` | Practice cards | 320×240 | 4:3 | Yes | One object-in-use per exercise: card stack, ear and radio, sentence strip, conjugation table on a blackboard, eraser, stopwatch |
+| `achievements/{words-10,words-50,words-100,streak-7,streak-30,first-duel,week-win}.webp` | Milestone badges | 160×160 | 1:1 | Yes | Round enamel-pin badges, one ink plus accent, no text inside (labels stay in the UI) |
+| `vocab/<lang>-<word>.svg` | Word art (section 7 list) | 320×240 | 4:3 | No | Sections 3–4 |
+
+Missing today: all files above. The SVG fallbacks stay acceptable until replacements exist. No paid generation and no
+unlicensed art (section 6).

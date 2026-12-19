@@ -3,22 +3,6 @@
   "zh:对:preposition": {
     "senses": [
       {
-        "pos": "adjective",
-        "en": [
-          "right",
-          "correct"
-        ],
-        "sv": [
-          "rätt",
-          "riktig",
-          "korrekt"
-        ],
-        "examples": [
-          0,
-          2
-        ]
-      },
-      {
         "pos": "preposition",
         "en": [
           "towards",
@@ -34,7 +18,31 @@
         ],
         "examples": [
           1
-        ]
+        ],
+        "note": {
+          "en": "对 + person/thing + …: towards, about, to. 她对我很好 – she is kind to me.",
+          "sv": "对 + person/sak + …: mot, om, till. 她对我很好 – hon är snäll mot mig."
+        }
+      },
+      {
+        "pos": "adjective",
+        "en": [
+          "right",
+          "correct"
+        ],
+        "sv": [
+          "rätt",
+          "riktig",
+          "korrekt"
+        ],
+        "examples": [
+          0,
+          2
+        ],
+        "note": {
+          "en": "Used as a predicate: 你说得对 – you are right. 不对 – wrong.",
+          "sv": "Används som predikat: 你说得对 – du har rätt. 不对 – fel."
+        }
       },
       {
         "pos": "verb",
@@ -57,7 +65,23 @@
           "par"
         ]
       }
-    ]
+    ],
+    "translations": {
+      "en": [
+        "towards",
+        "for",
+        "regarding",
+        "right",
+        "correct"
+      ],
+      "sv": [
+        "mot",
+        "för",
+        "när det gäller",
+        "rätt",
+        "riktig"
+      ]
+    }
   },
   "zh:会:verb": {
     "senses": [
@@ -75,7 +99,11 @@
           0,
           1,
           2
-        ]
+        ],
+        "note": {
+          "en": "Subject + 会 + verb: a learned skill. 我会游泳 – I can swim.",
+          "sv": "Subjekt + 会 + verb: en inlärd färdighet. 我会游泳 – jag kan simma."
+        }
       },
       {
         "pos": "verb",
@@ -85,7 +113,11 @@
         ],
         "sv": [
           "kommer att (troligen)"
-        ]
+        ],
+        "note": {
+          "en": "会 + verb: a likely future event. 明天会下雨 – it will probably rain tomorrow.",
+          "sv": "会 + verb: något som troligen händer. 明天会下雨 – det kommer nog att regna i morgon."
+        }
       },
       {
         "pos": "verb",
@@ -125,7 +157,11 @@
           0,
           1,
           2
-        ]
+        ],
+        "note": {
+          "en": "要 + noun: want. 我要一杯茶 – I want a cup of tea.",
+          "sv": "要 + substantiv: vilja ha. 我要一杯茶 – jag vill ha en kopp te."
+        }
       },
       {
         "pos": "verb",
@@ -147,7 +183,11 @@
         ],
         "sv": [
           "ska"
-        ]
+        ],
+        "note": {
+          "en": "要 + verb + 了: about to. 我要走了 – I am leaving now.",
+          "sv": "要 + verb + 了: på väg att. 我要走了 – jag går nu."
+        }
       },
       {
         "pos": "conjunction",
@@ -177,7 +217,11 @@
         "examples": [
           0,
           1
-        ]
+        ],
+        "note": {
+          "en": "在 + place: 我在家 – I am at home.",
+          "sv": "在 + plats: 我在家 – jag är hemma."
+        }
       },
       {
         "pos": "adverb",
@@ -189,7 +233,11 @@
         ],
         "examples": [
           2
-        ]
+        ],
+        "note": {
+          "en": "在 + verb: action in progress. 我在看书 – I am reading.",
+          "sv": "在 + verb: pågående handling. 我在看书 – jag läser."
+        }
       },
       {
         "pos": "verb",
@@ -213,7 +261,11 @@
         ],
         "sv": [
           "ge"
-        ]
+        ],
+        "note": {
+          "en": "给 + person + thing: 给我一本书 – give me a book.",
+          "sv": "给 + person + sak: 给我一本书 – ge mig en bok."
+        }
       },
       {
         "pos": "preposition",
@@ -231,7 +283,11 @@
           0,
           1,
           2
-        ]
+        ],
+        "note": {
+          "en": "给 + person + verb: 给我打电话 – call me.",
+          "sv": "给 + person + verb: 给我打电话 – ring mig."
+        }
       },
       {
         "pos": "verb",
@@ -753,7 +809,39 @@
       "en": [
         "(aspect particle indicating action in progress or ongoing state)"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "(aspect particle: action in progress or ongoing state)"
+        ],
+        "sv": [
+          "(partikel: pågående handling eller bestående tillstånd)"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ],
+        "note": {
+          "en": "Verb + 着: 看着 – looking. Read zhe.",
+          "sv": "Verb + 着: 看着 – tittar. Uttalas zhe."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to come in contact with",
+          "to catch (fire)"
+        ],
+        "reading": "zháo",
+        "note": {
+          "en": "As a verb complement: 睡着 – fall asleep.",
+          "sv": "Som verbkomplement: 睡着 – somna."
+        }
+      }
+    ]
   },
   "zh:地:particle": {
     "reading": "de",
@@ -770,7 +858,57 @@
       "en": [
         "(structural particle: used after a verb or adjective, linking it to a following phrase indicating effect, degree, possibility etc)"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "(particle linking a verb to its degree or result)"
+        ],
+        "sv": [
+          "(partikel som kopplar verbet till grad eller resultat)"
+        ],
+        "examples": [
+          0
+        ],
+        "note": {
+          "en": "Verb + 得 + degree: 起得早 – gets up early. Read de.",
+          "sv": "Verb + 得 + grad: 起得早 – går upp tidigt. Uttalas de."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to have to",
+          "must"
+        ],
+        "sv": [
+          "måste",
+          "behöva"
+        ],
+        "examples": [
+          1,
+          2
+        ],
+        "reading": "děi",
+        "note": {
+          "en": "Read děi: 你得检查一下 – you need to get it checked.",
+          "sv": "Uttalas děi: 你得检查一下 – du behöver kolla det."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to obtain",
+          "to get"
+        ],
+        "sv": [
+          "få",
+          "erhålla"
+        ],
+        "reading": "dé"
+      }
+    ]
   },
   "zh:吗:particle": {
     "reading": "ma",
@@ -797,5 +935,197 @@
         "...I presume."
       ]
     }
+  },
+  "zh:跟:preposition": {
+    "senses": [
+      {
+        "pos": "preposition",
+        "en": [
+          "with"
+        ],
+        "sv": [
+          "med"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ],
+        "note": {
+          "en": "跟 + person + verb: 跟我们一起吃 – eat with us. 跟…一样 – the same as ….",
+          "sv": "跟 + person + verb: 跟我们一起吃 – ät med oss. 跟…一样 – likadan som …."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to follow closely",
+          "to go with"
+        ],
+        "sv": [
+          "följa efter",
+          "följa med"
+        ]
+      },
+      {
+        "pos": "noun",
+        "en": [
+          "heel"
+        ]
+      }
+    ]
+  },
+  "zh:让:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to let",
+          "to allow",
+          "to permit"
+        ],
+        "sv": [
+          "låta",
+          "tillåta"
+        ],
+        "examples": [
+          0,
+          2
+        ],
+        "note": {
+          "en": "让 + person + verb: 让我看看 – let me have a look.",
+          "sv": "让 + person + verb: 让我看看 – låt mig titta."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to make sb do or feel sth",
+          "to have sb do sth"
+        ],
+        "sv": [
+          "få någon att …"
+        ],
+        "examples": [
+          1
+        ],
+        "note": {
+          "en": "让 + person + verb or adjective: the cause makes the person do or feel something.",
+          "sv": "让 + person + verb eller adjektiv: orsaken får personen att göra eller känna något."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to yield",
+          "to give way"
+        ],
+        "sv": [
+          "ge vika"
+        ]
+      }
+    ]
+  },
+  "zh:才:adverb": {
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "only then",
+          "not until",
+          "only just"
+        ],
+        "sv": [
+          "först då",
+          "inte förrän"
+        ],
+        "examples": [
+          1,
+          2
+        ],
+        "note": {
+          "en": "Time + 才 + verb: 现在才来 – only arrive now (later than expected).",
+          "sv": "Tid + 才 + verb: 现在才来 – kommer först nu (senare än väntat)."
+        }
+      },
+      {
+        "pos": "noun",
+        "en": [
+          "ability",
+          "talent"
+        ],
+        "sv": [
+          "begåvning",
+          "talang"
+        ],
+        "examples": [
+          0
+        ]
+      }
+    ]
+  },
+  "zh:把:preposition": {
+    "senses": [
+      {
+        "pos": "preposition",
+        "en": [
+          "(marks the object that is acted on, placed before the verb)"
+        ],
+        "sv": [
+          "(markerar objektet före verbet)"
+        ],
+        "note": {
+          "en": "Subject + 把 + object + verb + result: 把书给我 – give me the book.",
+          "sv": "Subjekt + 把 + objekt + verb + resultat: 把书给我 – ge mig boken."
+        }
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to hold",
+          "to grasp"
+        ],
+        "sv": [
+          "hålla",
+          "gripa tag i"
+        ]
+      },
+      {
+        "pos": "classifier",
+        "en": [
+          "for things with a handle"
+        ],
+        "note": {
+          "en": "一把刀 – a knife. 一把椅子 – a chair.",
+          "sv": "一把刀 – en kniv. 一把椅子 – en stol."
+        }
+      }
+    ]
+  },
+  "zh:被:preposition": {
+    "senses": [
+      {
+        "pos": "preposition",
+        "en": [
+          "(marks the passive: by)"
+        ],
+        "sv": [
+          "(markerar passiv: av)"
+        ],
+        "note": {
+          "en": "Receiver + 被 + doer + verb: 我的钱包被偷了 – my wallet was stolen.",
+          "sv": "Mottagare + 被 + utförare + verb: 我的钱包被偷了 – min plånbok blev stulen."
+        }
+      },
+      {
+        "pos": "noun",
+        "en": [
+          "quilt"
+        ],
+        "sv": [
+          "täcke"
+        ]
+      }
+    ]
   }
 }

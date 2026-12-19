@@ -4,7 +4,8 @@ import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { Mascot } from '../components/art';
 import { PageTitle, Shell } from '../components/ui';
-import { Setup, type Preset } from '../components/practice/Setup';
+import { Home } from '../components/practice/Home';
+import type { Preset } from '../components/practice/Setup';
 import { Session } from '../components/practice/Session';
 import { Summary } from '../components/practice/Summary';
 import type { FinishData, Mode, Options, SessionData, Source } from '../components/practice/types';
@@ -36,7 +37,7 @@ export default function Practice() {
     setError(null);
     try {
       const session = await api<SessionData>('/practice/sessions', {
-        body: { lang: o.lang, mode: o.mode, source: o.source, size: o.size, direction: o.direction, filters: { level: o.level, pos: o.pos, collectionId: o.collectionId, vocabIds: o.vocabIds } },
+        body: { lang: o.lang, mode: o.mode, source: o.source, size: o.size, direction: o.direction, replay: o.replay === true, filters: { level: o.level, pos: o.pos, collectionId: o.collectionId, vocabIds: o.vocabIds } },
       });
       setPhase({ name: 'run', session, options: o });
       window.scrollTo({ top: 0 });
@@ -49,17 +50,21 @@ export default function Practice() {
 
   const toSetup = useCallback(() => { setPhase({ name: 'setup' }); setSetupKey((k) => k + 1); }, []);
 
+  const running = phase.name === 'run';
+  const repeatMistakes = (data: FinishData, o: Options) => void start({ ...o, lang: data.lang, source: 'words', vocabIds: data.mistakeIds, mode: o.mode === 'review' ? 'flashcards' : o.mode, size: Math.min(30, Math.max(5, data.mistakeIds.length)), replay: true });
+
   return (
-    <Shell>
-      <PageTitle art={<Mascot mood="happy" size={72} />} sub={phase.name === 'setup' ? t('prSub') : undefined}>{t('prTitle')}</PageTitle>
+    <Shell immersive={running}>
+      {!running && <PageTitle art={<Mascot mood="happy" size={72} />}>{t('prTitle')}</PageTitle>}
       {phase.name === 'setup' && (
-        <Setup key={setupKey} preset={preset} starting={starting} error={error} onStart={start} onClearPreset={() => setParams({}, { replace: true })} />
+        <Home key={setupKey} preset={preset} starting={starting} error={error} onStart={start} onClearPreset={() => setParams({}, { replace: true })} />
       )}
       {phase.name === 'run' && <Session session={phase.session} onQuit={toSetup} onFinished={(data) => { setPhase({ name: 'done', data, options: phase.options }); window.scrollTo({ top: 0 }); }} />}
       {phase.name === 'done' && (
         <Summary
-          data={phase.data} onNew={toSetup}
-          onAgain={() => void start({ ...phase.options, source: 'words', vocabIds: phase.data.mistakeIds, mode: phase.options.mode === 'review' ? 'flashcards' : phase.options.mode, size: Math.min(30, Math.max(5, phase.data.mistakeIds.length)) })}
+          data={phase.data} onEnd={toSetup}
+          onRepeatMistakes={() => repeatMistakes(phase.data, phase.options)}
+          onMore={() => void start({ lang: phase.data.lang, mode: 'flashcards', source: 'level', size: 10, direction: 'target_meaning' })}
         />
       )}
     </Shell>

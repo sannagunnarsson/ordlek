@@ -5,12 +5,17 @@ import { seededRng, shuffle } from './rng.ts';
 import { findWordInSentence } from './text.ts';
 import { splitPinyin, syllableTone, tonelessPinyin } from './answer-check.ts';
 import type { Direction } from './srs.ts';
+import type { GrammarInfo } from './grammar.ts';
 
-export type Kind = 'flashcard' | 'match' | 'translate' | 'gap' | 'build' | 'tones' | 'characters' | 'listen' | 'dictation';
-export type Mode = 'flashcards' | 'review' | 'match' | 'translate' | 'gap' | 'build' | 'tones' | 'characters' | 'listening' | 'dictation' | 'timed' | 'mixed';
-export const MODES: readonly Mode[] = ['flashcards', 'review', 'match', 'translate', 'gap', 'build', 'tones', 'characters', 'listening', 'dictation', 'timed', 'mixed'];
-export type Source = 'today' | 'studied' | 'difficult' | 'favorites' | 'known' | 'level' | 'pos' | 'collection' | 'due' | 'words';
-export const SOURCES: readonly Source[] = ['today', 'studied', 'difficult', 'favorites', 'known', 'level', 'pos', 'collection', 'due', 'words'];
+export type Kind = 'flashcard' | 'match' | 'translate' | 'gap' | 'build' | 'tones' | 'characters' | 'listen' | 'dictation' | 'grammar';
+/** The five generic grammar exercises (one implementation for every language; data comes from getGrammar()). */
+export type GrammarTask = 'article' | 'gender' | 'conjugation' | 'plural' | 'agreement';
+export const GRAMMAR_TASKS: readonly GrammarTask[] = ['article', 'gender', 'conjugation', 'plural', 'agreement'];
+export type Mode = 'flashcards' | 'review' | 'match' | 'translate' | 'gap' | 'build' | 'tones' | 'characters' | 'listening' | 'dictation' | 'timed' | 'mixed' | GrammarTask;
+export const MODES: readonly Mode[] = ['flashcards', 'review', 'match', 'translate', 'gap', 'build', 'tones', 'characters', 'listening', 'dictation', 'timed', 'mixed', ...GRAMMAR_TASKS];
+export type Source = 'today' | 'studied' | 'difficult' | 'favorites' | 'known' | 'level' | 'pos' | 'collection' | 'due' | 'words' | 'recent' | 'mistakes';
+export const SOURCES: readonly Source[] = ['today', 'studied', 'difficult', 'favorites', 'known', 'level', 'pos', 'collection', 'due', 'words', 'recent', 'mistakes'];
+export const isGrammarMode = (m: Mode): m is GrammarTask => (GRAMMAR_TASKS as readonly string[]).includes(m);
 export const SIZES = [5, 10, 20, 30] as const;
 
 export interface PExample { text: string; translations?: Record<string, string>; translation?: string | null; pinyin?: string; ruby?: [string, string | null][] }
@@ -18,6 +23,8 @@ export interface PExample { text: string; translations?: Record<string, string>;
 export interface PWord {
   id: string; lang: LangCode; lemma: string; reading: string | null; traditional: string | null; pos: string; level: string;
   forms: string[]; glosses: Partial<Record<TranslationLang, string[]>>; examples: PExample[];
+  /** raw `vocabulary.grammar` JSON; only read through ctx.grammarOf */
+  grammar?: unknown;
 }
 export type PoolWord = Pick<PWord, 'id' | 'lemma' | 'reading' | 'pos' | 'level' | 'glosses'>;
 export interface Cand { word: PWord; direction: Direction }
@@ -31,7 +38,14 @@ export interface ServerItem {
 }
 export const clientItem = (it: ServerItem) => ({ n: it.n, kind: it.kind, direction: it.direction, ...it.view });
 
-export interface GenCtx { tl: TranslationLang; seed: string; pool: PoolWord[] }
+/** Values seen across the whole language, so multiple-choice options are real ones (never hardcoded per language). */
+export interface GrammarFacts { genders: string[]; articles: string[] }
+export interface GenCtx {
+  tl: TranslationLang; seed: string; pool: PoolWord[];
+  /** normalised grammar of a word (shared/grammar.ts getGrammar); injected so this file stays pure */
+  grammarOf?: (w: PWord) => GrammarInfo;
+  facts?: GrammarFacts;
+}
 
 // --- helpers -----------------------------------------------------------------------------------------------------------
 const spaced = (lang: string) => lang !== 'zh' && lang !== 'ja';
@@ -254,10 +268,110 @@ function matchGroups(cands: Cand[], ctx: GenCtx): { items: ServerItem[]; skipped
   return { items, skipped };
 }
 
+
+// --- generic grammar exercises ----------------------------------------------------------------------------------------------
+type Person = { label: { en: string; sv: string } };
+const PERSON_LABELS: Person[] = [
+  { label: { en: '1st person singular', sv: '1:a person singular' } }, { label: { en: '2nd person singular', sv: '2:a person singular' } },
+  { label: { en: '3rd person singular', sv: '3:e person singular' } }, { label: { en: '1st person plural', sv: '1:a person plural' } },
+  { label: { en: '2nd person plural', sv: '2:a person plural' } }, { label: { en: '3rd person plural', sv: '3:e person plural' } },
+];
+const AGREEMENT_FORMS = ['ms', 'fs', 'mp', 'fp'] as const;
+const elided = (a: string) => /['’]$/.test(a);
+
+/** The article to ask for: indefinite when known (un/una/en/ett), else the definite one unless it is elided (l'). */
+export function articleOf(g: GrammarInfo): string | null {
+  const a = g.article?.indef || g.sv?.article || (g.article?.def && !elided(g.article.def) ? g.article.def : '');
+  return a ? a : null;
+}
+const goodGender = (g: GrammarInfo) => (g.gender && g.gender !== 'mf' ? g.gender : null);
+function pluralOf(g: GrammarInfo, lemma: string): string | null {
+  const p = (g.plural ?? g.sv?.plural ?? '').trim();
+  return p && p.toLowerCase() !== lemma.toLowerCase() ? p : null;
+}
+function conjugationOf(g: GrammarInfo): [string, string[]][] {
+  return Object.entries(g.verb?.tenses ?? {}).filter(([, f]) => Array.isArray(f) && f.length === 6 && f.every((x) => typeof x === 'string' && x.trim() !== ''));
+}
+function agreementOf(g: GrammarInfo): Record<(typeof AGREEMENT_FORMS)[number], string> | null {
+  const a = g.adj;
+  if (!a || AGREEMENT_FORMS.some((k) => !a[k]?.trim())) return null;
+  return new Set(AGREEMENT_FORMS.map((k) => a[k])).size >= 2 ? a : null;
+}
+
+/** Can this word make a question of this kind? Used for exposure (counts) and for candidate selection. */
+export function grammarEligible(task: GrammarTask, w: Pick<PWord, 'pos' | 'lemma'>, g: GrammarInfo): boolean {
+  switch (task) {
+    case 'article': return w.pos === 'noun' && articleOf(g) !== null;
+    case 'gender': return w.pos === 'noun' && goodGender(g) !== null;
+    case 'plural': return w.pos === 'noun' && pluralOf(g, w.lemma) !== null;
+    case 'conjugation': return w.pos === 'verb' && conjugationOf(g).length > 0;
+    case 'agreement': return w.pos === 'adjective' && agreementOf(g) !== null;
+  }
+}
+/** Minimum number of eligible words before the category is shown at all. */
+export const GRAMMAR_MIN_WORDS = 8;
+
+export function grammarFacts(words: { pos: string; lemma: string; grammar: GrammarInfo }[]): GrammarFacts {
+  const genders = new Set<string>();
+  const articles = new Set<string>();
+  for (const w of words) {
+    if (w.pos !== 'noun') continue;
+    const gd = goodGender(w.grammar);
+    if (gd) genders.add(gd);
+    const a = articleOf(w.grammar);
+    if (a) articles.add(a);
+  }
+  return { genders: [...genders].sort(), articles: [...articles].sort() };
+}
+
+function grammarItem(c: Cand, ctx: GenCtx, task: GrammarTask): ServerItem | null {
+  const w = c.word;
+  if (!ctx.grammarOf) return null;
+  const g = ctx.grammarOf(w);
+  if (!grammarEligible(task, w, g)) return null;
+  const rng = seededRng(`${ctx.seed}:grammar:${task}:${w.id}`);
+  const gloss = glossText(w, ctx.tl, 2);
+  const base = { n: 0, kind: 'grammar' as const, direction: null, vocabId: w.id, srs: null };
+  const view = { task, lang: w.lang, lemma: w.lemma, pos: w.pos, gloss };
+  switch (task) {
+    case 'article': {
+      const answer = articleOf(g)!;
+      const options = ctx.facts?.articles ?? [];
+      if (options.length < 2 || !options.includes(answer)) return null;
+      return { ...base, view: { ...view, options: shuffle(options, rng) }, key: { answer, choice: true } };
+    }
+    case 'gender': {
+      const answer = goodGender(g)!;
+      const options = ctx.facts?.genders ?? [];
+      if (options.length < 2 || !options.includes(answer)) return null;
+      return { ...base, view: { ...view, options: options.slice() }, key: { answer, choice: true } };
+    }
+    case 'plural': {
+      const plural = pluralOf(g, w.lemma)!;
+      const toPlural = rng() < 0.5;
+      return { ...base, view: { ...view, from: toPlural ? 'sg' : 'pl', shown: toPlural ? w.lemma : plural, options: null }, key: { answer: toPlural ? plural : w.lemma, alts: [] } };
+    }
+    case 'conjugation': {
+      const tenses = conjugationOf(g);
+      const [tense, forms] = tenses[Math.floor(rng() * tenses.length)];
+      const person = Math.floor(rng() * 6);
+      const label = g.verb?.tenseLabels?.[tense] ?? { en: tense, sv: tense };
+      const pronoun = g.verb?.pronouns?.[person] ?? null;
+      return { ...base, view: { ...view, tense: label, person, personLabel: PERSON_LABELS[person].label, pronoun, options: null }, key: { answer: forms[person], alts: [] } };
+    }
+    case 'agreement': {
+      const a = agreementOf(g)!;
+      const target = AGREEMENT_FORMS.filter((k) => a[k] !== a.ms)[Math.floor(rng() * AGREEMENT_FORMS.filter((k) => a[k] !== a.ms).length)] ?? 'fs';
+      return { ...base, view: { ...view, target, shown: a.ms, options: null }, key: { answer: a[target], alts: [] } };
+    }
+  }
+}
+
 // --- orchestration ---------------------------------------------------------------------------------------------------------
 const MIXED: Kind[] = ['translate', 'gap', 'build', 'characters', 'tones'];
 const SINGLE: Partial<Record<Mode, Kind>> = {
   flashcards: 'flashcard', review: 'flashcard', translate: 'translate', gap: 'gap', build: 'build', tones: 'tones', characters: 'characters', listening: 'listen', dictation: 'dictation',
+  article: 'grammar', gender: 'grammar', conjugation: 'grammar', plural: 'grammar', agreement: 'grammar',
 };
 
 /** Words the mode can work with at all (so the UI can disable e.g. "Tonträning" for French). */
@@ -281,7 +395,7 @@ export function buildItems(mode: Mode, cands: Cand[], size: number, ctx: GenCtx)
       const order: Kind[] = single ? [single] : MIXED.slice(items.length % MIXED.length).concat(MIXED.slice(0, items.length % MIXED.length));
       let it: ServerItem | null = null;
       for (const k of order) {
-        it = k === 'flashcard' ? flashcard(c, ctx) : k === 'translate' ? translate(c, ctx) : k === 'gap' ? gap(c, ctx) : k === 'build' ? build(c, ctx, lexicon)
+        it = k === 'grammar' ? grammarItem(c, ctx, mode as GrammarTask) : k === 'flashcard' ? flashcard(c, ctx) : k === 'translate' ? translate(c, ctx) : k === 'gap' ? gap(c, ctx) : k === 'build' ? build(c, ctx, lexicon)
           : k === 'tones' ? tones(c) : k === 'characters' ? characters(c, ctx) : k === 'listen' ? listen(c, ctx) : dictation(c);
         if (it) break;
       }
@@ -292,4 +406,38 @@ export function buildItems(mode: Mode, cands: Cand[], size: number, ctx: GenCtx)
   }
   out.items.forEach((it, i) => (it.n = i));
   return out;
+}
+
+// --- recommendation (practice home) ---------------------------------------------------------------------------------------
+export interface RecInput {
+  /** cards whose review is due now */ due: number;
+  /** words answered wrong in the last week and not answered right since */ mistakes: number;
+  /** words with lapses or repeated wrong answers */ difficult: number;
+  /** words first met in the last few days */ recent: number;
+  /** words the user has met in total */ studied: number;
+  goal: { dailyCards: number; doneToday: number };
+}
+export type RecKind = 'due' | 'mistakes' | 'difficult' | 'recent' | 'goal' | 'start' | 'keep';
+export interface Recommendation {
+  kind: RecKind; mode: Mode; source: Source; size: number;
+  /** how many words/cards the session is built from */ count: number;
+  /** rough duration in minutes (about 20 seconds a card) */ minutes: number;
+  /** mistake review: grades nothing in the spaced-repetition schedule and gives no XP */ replay: boolean;
+}
+const rec = (kind: RecKind, mode: Mode, source: Source, count: number, size: number, replay = false): Recommendation =>
+  ({ kind, mode, source, size, count, minutes: Math.max(1, Math.round((size * 20) / 60)), replay });
+
+/**
+ * One concrete session from real data, in priority order: scheduled reviews, recent mistakes, difficult words, recently met
+ * words, what is left of today's goal. Pure and deterministic: no clock, no randomness.
+ */
+export function recommend(i: RecInput): Recommendation {
+  const left = Math.max(0, i.goal.dailyCards - i.goal.doneToday);
+  if (i.due > 0) return rec('due', 'review', 'due', i.due, Math.min(20, i.due));
+  if (i.mistakes > 0) return rec('mistakes', 'flashcards', 'mistakes', i.mistakes, Math.min(10, i.mistakes), true);
+  if (i.difficult >= 3) return rec('difficult', 'flashcards', 'difficult', i.difficult, Math.min(10, i.difficult));
+  if (i.recent >= 3) return rec('recent', 'flashcards', 'recent', i.recent, Math.min(10, i.recent));
+  if (i.studied > 0 && left > 0) return rec('goal', 'flashcards', 'studied', i.studied, Math.min(10, Math.max(5, left), Math.max(1, i.studied)));
+  if (i.studied > 0) return rec('keep', 'mixed', 'studied', i.studied, Math.min(10, i.studied));
+  return rec('start', 'flashcards', 'level', 0, 5);
 }

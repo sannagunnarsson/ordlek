@@ -127,3 +127,49 @@ See `docs/ITERATION3_CONTRACTS.md` for the plan, file ownership and API contract
 - The server only blocks pinyin syllables, not other Latin text, in zh sentences (e.g. "我有 a friend" is accepted).
 - No abbreviated or fuzzy pinyin, and no Japanese phrase conversion. No grammar exercises yet.
 - Words met only in practice don't appear in the dictionary, and practising an unseen word doesn't mark it as seen.
+
+## Fourth iteration (2026-12-19): UX refinement, learning quality, Spanish/Italian, community groups
+
+Spec: `docs/ITERATION4_SPEC.md`. Work split and shared contracts: `docs/ITERATION4_CONTRACTS.md`.
+
+### What changed
+- **Bug fixes:** duplicate memory aids on flashcards (来), mobile flashcard overlap (dedicated immersive practice layout, grade bar no longer covers content), 对 senses ordered by the entry's word class, Swedish terminology (Svit, Flashkort, Öva, Ordförråd, Ordbok, "Dags att repetera", "mätord").
+- **Öva:** recommended session with one-click Start near the top, quick shortcuts, categories, collapsible "Anpassa träningspass" that remembers choices.
+- **Flashcards:** minimal front, "Mer om ordet" for details, real FSRS intervals on Igen/Svårt/Bra/Lätt, results screen, "Repetera mina misstag" that gives no XP and writes nothing to the FSRS schedule.
+- **Grammar exercises:** article, gender, conjugation, plural, adjective agreement (`shared/grammar.ts`).
+- **Spanish and Italian:** 5,000 lemmas each (FrequencyWords CC BY-SA 4.0, Wiktionary via kaikki CC BY-SA/GFDL, Tatoeba CC BY 2.0 FR), forms table `vocab_forms`, sign-up/onboarding/placement, accent bar, accent-aware answer checking (a missing accent is a minor note unless it changes the word, e.g. sí/si), regional alternatives. CEFR levels are *estimated* from frequency and labelled as such.
+- **Dictionary:** tabs (Översikt, Exempel, Grammatik, Minnesregler, Min aktivitet), related-word groups (synonyms, easily confused, "Andra ord med X"), clickable example sentences, `/words?open=<id>`.
+- **Input:** pinyin phrase-first candidates (wo lai → 我来), simpler beginner view, AccentBar for es/it/fr.
+- **Visuals:** es (patio) and it (coast) themes and scenes, illustration manifest `src/illustrations/assets.ts`, empty asset folders under `public/illustrations/`, brief of missing assets in `docs/ILLUSTRATION_BRIEF.md`.
+- **Community groups (section 17):** public/private groups, Mina grupper / Upptäck / Skapa grupp, discovery filters, random join, owner/moderator/member roles, join requests, bans, blocks, reports (site review needs `ORDLEK_ADMINS`), rate limits, capacity enforced atomically, chat replies/reactions/unread, per-group weekly leaderboards. Existing groups stay private (migration 006 sets visibility = private).
+
+### Migrations
+- `005_languages.sql`: rebuilds `user_languages` so its CHECK allows es/it (rows copied unchanged); adds `vocab_forms`.
+- `006_groups.sql`: group visibility/capacity/level range/join policy, join requests, bans, user blocks, message replies, unread tracking, report targets.
+- Both applied to a copy of the real database: every row count unchanged, `integrity_check` ok, `foreign_key_check` clean, both groups still private.
+
+### Verification (2026-12-19)
+- `tsc --noEmit` clean, 21 test files / 246 tests pass, `vite build` ok.
+- Browser review on an isolated copy of the real database (separate ports, test accounts only), at 375 and 320 px: Öva recommendation and flashcard session (zh), dictionary entry 会 with related words, Spanish daily words and answer checking, groups list/discover/duel/leaderboard/chat. No horizontal overflow at 320 px on Idag, Öva, Ordbok, Grupper, a group page, Framsteg or Jag.
+- API checks: group discovery never returns private groups or emails; a non-member gets 403/404 for a private group's page, messages, day view and direct join; language rule (409 `language_mismatch`), capacity (409 `group_full`), random join with nothing suitable (404, no group is created).
+- Fixed during review: derived synonyms now require the same word class (会 "can" no longer lists 罐 "a can"); a word no longer appears in both Synonyms and Easily confused; duel card labels who writes for you and who translates your sentence (the same person was shown twice without explanation); group tabs fit on phones; long attribution URLs wrap on Jag.
+
+### Coverage
+- Spanish, Swedish meaning by level: A1 93%, A2 90%, B1 86%, B2 80%, C1 76%, C2 72%. Examples with Swedish translation: A1 88%, A2 74%, B1 56%, B2 40%, C1 28%, C2 23%.
+- Italian, Swedish meaning: A1 88%, A2 83%, B1 79%, B2 73%, C1 67%, C2 65%. Examples with Swedish translation: A1 89%, A2 74%, B1 57%, B2 41%, C1 32%, C2 26%.
+- Swedish example translations for existing languages: fr A1 68→88%, A2 41→80%, B1 21→64%; zh HSK1 34→70%, HSK2 15→56%, HSK3 10→37%; ja N5 25→76%, N4 12→53%.
+- Missing Swedish meanings fall back to English and are marked as such.
+
+### Manual configuration
+- Restart the dev server once to apply migrations 005/006 (back up `ordlek.db` first).
+- `npm run db:seed` fills `vocab_forms` for es/it (inflected-form lookup).
+- `ORDLEK_ADMINS=user1,user2` in `.env` enables the site report review tab.
+
+### Known limitations
+- Not verified: native IME and real devices, screen readers, reduced-motion preference, Italian practice in the browser.
+- Function words (yo, de, el, io, ci, ne, muy) are not flashcards; Italian reflexive flag is sparse; some machine-derived glosses are wrong (e.g. "beluga" for hus).
+- An author cannot write a different sentence per group (one sentence per word and day).
+- Blocking a user does not change matches already made for today.
+- Chat polls every 5 seconds.
+- Group page tabs scroll horizontally on narrow phones.
+- The meaning language (`translationLang`) defaults to English even when the interface is Swedish; users change it under Jag.

@@ -27,6 +27,18 @@ export const TILE_SETS: Record<string, Partial<Record<Exclude<TileGroupKey, 'tod
     verbs: ['är', 'har', 'kan', 'vill', 'ska', 'gör', 'går', 'gillar'],
     connectors: ['och', 'men', 'eller', 'för att', 'mycket', 'också', 'i dag', 'i morgon'],
   },
+  es: {
+    pronouns: ['yo', 'tú', 'él', 'ella', 'usted', 'nosotros', 'vosotros', 'ellos', 'ustedes', 'esto', 'eso'],
+    particles: ['el', 'la', 'los', 'las', 'un', 'una', 'de', 'a', 'en', 'no', '¿', '¡', '.', ',', '?', '!'],
+    verbs: ['es', 'soy', 'está', 'estoy', 'hay', 'tengo', 'tiene', 'quiero', 'puedo', 'voy', 'me gusta'],
+    connectors: ['y', 'pero', 'o', 'porque', 'muy', 'también', 'hoy', 'mañana'],
+  },
+  it: {
+    pronouns: ['io', 'tu', 'lui', 'lei', 'Lei', 'noi', 'voi', 'loro', 'questo', 'quello'],
+    particles: ['il', 'lo', 'la', 'i', 'le', 'un', 'una', 'di', 'a', 'in', 'non', '.', ',', '?', '!'],
+    verbs: ['è', 'sono', 'ho', 'ha', "c'è", 'voglio', 'posso', 'vado', 'mi piace'],
+    connectors: ['e', 'ma', 'o', 'perché', 'molto', 'anche', 'oggi', 'domani'],
+  },
 };
 
 /** Languages written without spaces between words: tiles join directly. */
@@ -35,5 +47,6 @@ export const joinsWithoutSpaces = (lang: string) => lang === 'zh' || lang === 'j
 /** Joins tile texts into a sentence with the right spacing for the language. */
 export function joinTiles(lang: string, parts: string[]): string {
   if (joinsWithoutSpaces(lang)) return parts.join('');
-  return parts.reduce((acc, p) => (!acc ? p : /^[.,?!;:]$/.test(p) ? acc + p : `${acc} ${p}`), '');
+  // closing punctuation attaches to the word before it; Spanish ¿ ¡ attach to the word after them
+  return parts.reduce((acc, p) => (!acc ? p : /^[.,?!;:]$/.test(p) || /[¿¡]$/.test(acc) ? acc + p : `${acc} ${p}`), '');
 }

@@ -114,8 +114,10 @@ export async function todayWords(user: AuthUser, lang: LangCode) {
     q, `SELECT dw.slot, dw.status, dw.last_answer, dw.replaced_vocab_id, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id
          WHERE dw.assignment_id = ? ORDER BY dw.slot`, [assignmentId],
   );
+  // Words dictated by a group are labelled as the group's, distinct from the user's personal daily words.
+  const groupName = assignment?.group_id ? (await get<{ name: string }>(q, 'SELECT name FROM groups WHERE id = ?', [assignment.group_id]))?.name ?? null : null;
   return {
-    day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, level: assignment?.level,
+    day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, groupName, level: assignment?.level,
     words: rows.map((r) => ({ slot: r.slot, status: r.status, lastAnswer: r.last_answer, replaced: Boolean(r.replaced_vocab_id), word: vocabOut(r, r.status !== 'new') })),
   };
 }

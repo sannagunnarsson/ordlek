@@ -120,7 +120,7 @@ describe('lexicon seed data', () => {
     const first = await seedLexicon(ctx.client);
     const n1 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(first.aids).toBeGreaterThan(3);
-    expect(first.senses).toBe(1);
+    expect(first.senses).toBe(2); // 对 and 着 exist in this fixture
     await seedLexicon(ctx.client);
     const n2 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(n2).toEqual(n1);

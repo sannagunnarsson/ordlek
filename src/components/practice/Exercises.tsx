@@ -262,3 +262,48 @@ export function Listen({ item, lang, submit, onNext, last }: ExerciseProps) {
     </div>
   );
 }
+
+// --- generic grammar exercises ----------------------------------------------------------------------------------------------
+// One component for article, gender, verb form, singular/plural and adjective agreement in every language: the server decides
+// what to ask from shared/grammar.ts, this only draws it.
+export function Grammar({ item, lang, submit, onNext, last }: ExerciseProps) {
+  const { t, lang: ui } = useT();
+  const { result, busy, send } = useAnswer(submit);
+  const [text, setText] = useState('');
+  const task = item.task as 'article' | 'gender' | 'conjugation' | 'plural' | 'agreement';
+  const options = item.options as string[] | null;
+  const genderKey = (g: string) => t(`prGender_${g}` as 'prGender_m');
+  const title = task === 'article' ? t('prGrArticle') : task === 'gender' ? t('prGrGender') : task === 'plural' ? (item.from === 'sg' ? t('prGrPluralTo') : t('prGrPluralFrom')) : task === 'conjugation' ? t('prGrConj') : t('prGrAgree');
+  const shown = task === 'plural' || task === 'agreement' ? (item.shown as string) : (item.lemma as string);
+  const tense = item.tense as { en: string; sv: string } | undefined;
+  const person = item.personLabel as { en: string; sv: string } | undefined;
+  const ask = task === 'conjugation'
+    ? `${tense?.[ui] ?? ''} · ${item.pronoun ?? person?.[ui] ?? ''}`
+    : task === 'agreement' ? t(`prAgree_${item.target}` as 'prAgree_ms') : null;
+  return (
+    <div>
+      <Title>{title}</Title>
+      <Prompt>
+        {item.pos && <p className="mb-1 text-xs uppercase tracking-wide text-white/60"><PosLabel pos={item.pos} /></p>}
+        <p lang={lang} className="break-words text-5xl font-extrabold leading-tight">{shown}</p>
+        {item.gloss && <p className="mt-1 text-white/80">{item.gloss}</p>}
+        {ask && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-lg font-semibold">{ask}</p>}
+      </Prompt>
+      {options ? (
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {options.map((o) => (
+            <button key={o} type="button" lang={task === 'article' ? lang : undefined} disabled={Boolean(result) || busy}
+              onClick={() => { setText(o); void send({ item: item.n, answer: o }); }}
+              className={`btn-ghost min-h-16 text-2xl ${result && o === result.expected ? 'bg-good/20' : result && o === text ? 'bg-bad/20' : ''}`}>{task === 'gender' ? genderKey(o) : o}</button>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4">
+          <AnswerField value={text} onChange={setText} onSubmit={() => text.trim() && send({ item: item.n, answer: text })} lang={lang} label={t('prGrTypeAnswer')} disabled={Boolean(result)} />
+          {!result && <Submit onClick={() => send({ item: item.n, answer: text })} disabled={!text.trim()} busy={busy} />}
+        </div>
+      )}
+      {result && <Feedback result={{ ...result, expected: task === 'gender' ? genderKey(result.expected) : result.expected }} onNext={onNext} last={last} lang={lang} />}
+    </div>
+  );
+}

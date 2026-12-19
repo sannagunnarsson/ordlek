@@ -66,11 +66,14 @@ const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'migrations
 export async function migrate(c: Client = db()) {
   await c.execute('CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
   const done = new Set((await all<{ name: string }>(c, 'SELECT name FROM _migrations')).map((r) => r.name));
-  const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
+  // ORDLEK_MIGRATIONS_DRAFT=1 also applies *.sql.draft (development only; recorded under the final .sql name).
+  const drafts = process.env.ORDLEK_MIGRATIONS_DRAFT === '1';
+  const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql') || (drafts && f.endsWith('.sql.draft'))).sort();
   for (const f of files) {
-    if (done.has(f)) continue;
+    const name = f.replace(/\.draft$/, '');
+    if (done.has(name)) continue;
     await c.executeMultiple(readFileSync(join(MIGRATIONS_DIR, f), 'utf8'));
-    await c.execute({ sql: 'INSERT INTO _migrations VALUES (?, ?)', args: [f, now()] });
+    await c.execute({ sql: 'INSERT INTO _migrations VALUES (?, ?)', args: [name, now()] });
   }
   await c.execute('PRAGMA foreign_keys = ON');
 }

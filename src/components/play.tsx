@@ -37,7 +37,7 @@ export function meanings(w: Word, translationLang: string) {
 }
 
 /** Full word card body: meaning, grammar, measure words, conjugations, example, level source. Only rendered after an attempt. */
-export function WordDetails({ word, compact = false }: { word: Word; compact?: boolean }) {
+export function WordDetails({ word, compact = false, memoryAids = true }: { word: Word; compact?: boolean; memoryAids?: boolean }) {
   const { t, lang } = useT();
   const { me } = useSession();
   const tl = me?.translationLang ?? 'en';
@@ -125,7 +125,7 @@ export function WordDetails({ word, compact = false }: { word: Word; compact?: b
           <p className="mt-2 text-xs text-ink-soft">Tatoeba · CC BY 2.0 FR</p>
         </div>
       )}
-      <MemoryAids vocabId={word.id} lang={word.lang} />
+      {memoryAids && <MemoryAids vocabId={word.id} lang={word.lang} />}
     </div>
   );
 }
@@ -147,7 +147,7 @@ const METHOD_KEY: Record<string, { en: string; sv: string }> = {
   ai: { en: 'Judged by AI', sv: 'Bedömt av AI' },
   exact_match: { en: 'Matched the author’s meaning exactly', sv: 'Stämde exakt med författarens betydelse' },
   author: { en: 'Decided by the author', sv: 'Avgjort av författaren' },
-  admin: { en: 'Decided by a group admin', sv: 'Avgjort av en gruppadmin' },
+  admin: { en: 'Decided by a moderator', sv: 'Avgjort av en moderator' },
   concession: { en: 'Conceded by the other player', sv: 'Medgivet av den andra spelaren' },
 };
 export const REACTIONS = ['😂', '🤯', '👏', '❤️', '🔥', '🤔'];

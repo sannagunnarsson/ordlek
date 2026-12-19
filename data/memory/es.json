@@ -1,0 +1,103 @@
+[
+  {
+    "id": "es-ser-compare",
+    "vocabId": "es:ser:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Ser och estar betyder båda 'vara'. Ser används för vad något är: identitet, yrke, ursprung, tid (soy sueca, es médico, son las tres). Estar används för var något är och hur det mår just nu (estoy cansada, Madrid está en España).",
+    "en": "Ser and estar both mean 'to be'. Ser is for what something is: identity, profession, origin, time (soy sueca, es médico, son las tres). Estar is for where something is and how it is right now (estoy cansada, Madrid está en España).",
+    "example": { "text": "Es aburrido. / Está aburrido.", "sv": "Han är tråkig. / Han har tråkigt.", "en": "He is boring. / He is bored." },
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-estar-grammar",
+    "vocabId": "es:estar:verb",
+    "kind": "grammar",
+    "verified": false,
+    "sv": "Estar + gerundium motsvarar 'hålla på att': estoy comiendo = jag håller på att äta. Platser tar alltid estar, även permanenta: el museo está en el centro.",
+    "en": "Estar + gerund is the progressive: estoy comiendo = I am eating. Locations always take estar, even permanent ones: el museo está en el centro.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-por-compare",
+    "vocabId": "es:por:preposition",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Por och para kan båda bli 'för'. Por pekar bakåt mot orsaken eller vägen: gracias por todo, paseo por el parque, por la mañana. Para pekar framåt mot målet eller mottagaren: es para ti, estudio para aprender, salgo para Roma.",
+    "en": "Por and para can both be 'for'. Por points back to the cause or the route: gracias por todo, paseo por el parque, por la mañana. Para points ahead to the goal or the recipient: es para ti, estudio para aprender, salgo para Roma.",
+    "example": { "text": "Lo hice por ti. / Lo hice para ti.", "sv": "Jag gjorde det på grund av dig. / Jag gjorde det åt dig.", "en": "I did it because of you. / I did it for you." },
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-para-compare",
+    "vocabId": "es:para:preposition",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Para = mål, mottagare, syfte eller deadline (para el lunes = till måndag). Jämför por = orsak, väg, utbyte (lo compré por diez euros).",
+    "en": "Para = goal, recipient, purpose or deadline (para el lunes = by Monday). Compare por = cause, route, exchange (lo compré por diez euros).",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-saber-compare",
+    "vocabId": "es:saber:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Saber är att veta fakta eller kunna göra något (sé nadar = jag kan simma). Conocer är att känna en person, en plats eller vara bekant med något (conozco a Ana, conozco Madrid). Precis som svenskans veta och känna.",
+    "en": "Saber is knowing facts or how to do something (sé nadar = I can swim). Conocer is knowing a person or a place, being familiar with something (conozco a Ana, conozco Madrid). Just like Swedish veta and känna.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-conocer-compare",
+    "vocabId": "es:conocer:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Conocer = känna (personer, platser). Efter conocer kommer 'a' framför personer: conozco a tu hermano. Saber = veta: sé dónde vive.",
+    "en": "Conocer = to know (people, places). Put 'a' before a person: conozco a tu hermano. Saber = to know (facts): sé dónde vive.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-tener-compare",
+    "vocabId": "es:tener:verb",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Tener betyder 'ha' i betydelsen äga (tengo un perro) och används i många uttryck där svenskan har 'vara': tengo hambre (jag är hungrig), tengo veinte años (jag är tjugo). Haber är hjälpverbet i perfekt: he comido.",
+    "en": "Tener means 'to have' as in own (tengo un perro) and appears in many expressions where English uses 'be': tengo hambre (I am hungry), tengo veinte años (I am twenty). Haber is the perfect auxiliary: he comido.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-haber-grammar",
+    "vocabId": "es:haber:verb",
+    "kind": "grammar",
+    "verified": false,
+    "sv": "Haber bildar perfekt (he hablado = jag har talat) och formen hay betyder 'det finns': hay un problema. Tener + que = måste: tengo que irme.",
+    "en": "Haber forms the perfect (he hablado = I have spoken) and the form hay means 'there is/are': hay un problema. Tener + que = must: tengo que irme.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-mucho-compare",
+    "vocabId": "es:mucho:determiner",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Mucho = mycket/många och böjs efter substantivet (mucha agua, muchos libros), eller står ensam efter ett verb (trabajo mucho). Muy = väldigt och står framför adjektiv och adverb: muy bueno, muy bien. Aldrig 'muy mucho'.",
+    "en": "Mucho = much/many and agrees with the noun (mucha agua, muchos libros), or stands alone after a verb (trabajo mucho). Muy = very and goes before adjectives and adverbs: muy bueno, muy bien. Never 'muy mucho'.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-hablar-grammar",
+    "vocabId": "es:hablar:verb",
+    "kind": "grammar",
+    "verified": false,
+    "sv": "Pretérito eller imperfecto? Pretérito för avslutade händelser (ayer hablé con Ana). Imperfecto för bakgrund, vanor och pågående läge i det förflutna (de niño hablaba mucho). Akut accent ändrar betydelsen: hablo = jag talar, habló = han/hon talade.",
+    "en": "Pretérito or imperfecto? Pretérito for completed events (ayer hablé con Ana). Imperfecto for background, habits and ongoing states in the past (de niño hablaba mucho). The accent changes the meaning: hablo = I speak, habló = he/she spoke.",
+    "source": "Ordlek (hand-written)"
+  },
+  {
+    "id": "es-usted-compare",
+    "vocabId": "es:usted:pronoun",
+    "kind": "compare",
+    "verified": false,
+    "sv": "Tú är vardagligt 'du'. Usted är artigt 'du/ni' och tar verbet i tredje person: ¿cómo está usted? I Latinamerika används ustedes för 'ni' även bland vänner, medan Spanien säger vosotros.",
+    "en": "Tú is informal 'you'. Usted is polite 'you' and takes the verb in the third person: ¿cómo está usted? In Latin America ustedes is used for plural 'you' even among friends, while Spain says vosotros.",
+    "source": "Ordlek (hand-written)"
+  }
+]
