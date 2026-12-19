@@ -1,0 +1,42 @@
+[
+ {
+  "id": "fr-être-grammar",
+  "vocabId": "fr:être:verb",
+  "kind": "grammar",
+  "sv": "Rörelseverb som aller, venir, partir och arriver bildar passé composé med être: je suis allé(e).",
+  "en": "Movement verbs like aller, venir, partir and arriver form the passé composé with être: je suis allé(e).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "fr-avoir-grammar",
+  "vocabId": "fr:avoir:verb",
+  "kind": "grammar",
+  "sv": "Ålder uttrycks med avoir: j’ai vingt ans (jag är tjugo år).",
+  "en": "Age uses avoir: j’ai vingt ans (I am twenty).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "fr-savoir-compare",
+  "vocabId": "fr:savoir:verb",
+  "kind": "compare",
+  "sv": "savoir = veta eller kunna (fakta, färdigheter): je sais nager. connaître = känna (personer, platser): je connais Paris.",
+  "en": "savoir = know facts or how to: je sais nager. connaître = be acquainted with people and places: je connais Paris.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "fr-connaître-compare",
+  "vocabId": "fr:connaître:verb",
+  "kind": "compare",
+  "sv": "connaître tar ett substantiv (je connais Marie). savoir kan följas av en sats eller infinitiv (je sais qu’elle vient).",
+  "en": "connaître takes a noun (je connais Marie). savoir can take a clause or infinitive (je sais qu’elle vient).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "fr-bon-compare",
+  "vocabId": "fr:bon:adjective",
+  "kind": "compare",
+  "sv": "bon är adjektiv (un bon livre), bien är adverb (il chante bien). Jämför svenska ”bra” som kan vara båda.",
+  "en": "bon is an adjective (un bon livre), bien an adverb (il chante bien).",
+  "source": "Ordlek (hand-written)"
+ }
+]

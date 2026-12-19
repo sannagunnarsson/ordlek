@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <title>他 · 她 · 它: three ways to write tā</title>
+  <defs>
+    <filter id="ink" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="riso" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="1" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.05" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="s"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="s" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <style>
+      .k{fill:none;stroke:#24201c;stroke-linecap:round;stroke-linejoin:round}
+      .t{font-family:'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',sans-serif;font-weight:600}
+      .p{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
+    </style>
+  </defs>
+  <g filter="url(#riso)" transform="translate(1.4 -1)" style="mix-blend-mode:multiply">
+    <path d="M30 128 q10 -6 20 0 l4 26 h-28z" fill="#6d7f8c"/>
+    <path d="M110 128 q10 -6 20 0 l6 26 h-32z" fill="#6d7f8c"/>
+    <path d="M186 154 q-8 -24 6 -36 q-2 -10 4 -12 l4 6 h8 l4 -6 q6 2 4 12 q12 12 4 36z" fill="#4f8f7a"/>
+    <path d="M10 156 h220 v4 h-220z" fill="#6d7f8c" opacity=".35"/>
+  </g>
+  <g class="k" filter="url(#ink)">
+    <path d="M80 22 v128 M160 22 v128" stroke-width=".9" stroke-dasharray="2 4" opacity=".6"/>
+    <!-- 他: a person -->
+    <circle cx="40" cy="116" r="8" stroke-width="1.8"/>
+    <path d="M33 112 q7 -6 14 0" stroke-width="1.6"/>
+    <path d="M30 128 q10 -6 20 0 l4 26 h-28z" stroke-width="1.8"/>
+    <!-- 她: a woman, hair in a bun -->
+    <circle cx="120" cy="116" r="8" stroke-width="1.8"/>
+    <circle cx="126" cy="107" r="4" stroke-width="1.6"/>
+    <path d="M112 116 q2 -10 12 -8" stroke-width="1.4"/>
+    <path d="M110 128 q10 -6 20 0 l6 26 h-32z" stroke-width="1.8"/>
+    <!-- 它: a cat (things and animals) -->
+    <path d="M186 154 q-8 -24 6 -36 q-2 -10 4 -12 l4 6 h8 l4 -6 q6 2 4 12 q12 12 4 36z" stroke-width="1.8"/>
+    <path d="M196 124 h2 M206 124 h2 M200 129 q2 2 4 0" stroke-width="1.4"/>
+    <path d="M214 152 q16 -2 14 -16" stroke-width="1.8"/>
+    <path d="M10 156 h220" stroke-width="2"/>
+  </g>
+  <g class="t" font-size="38" fill="#24201c" text-anchor="middle">
+    <text x="40" y="58">他</text><text x="120" y="58">她</text><text x="200" y="58">它</text>
+  </g>
+  <g class="t" font-size="15" text-anchor="middle">
+    <text x="40" y="82"><tspan fill="#cf4a2c">亻</tspan><tspan fill="#24201c">+也</tspan></text>
+    <text x="120" y="82"><tspan fill="#cf4a2c">女</tspan><tspan fill="#24201c">+也</tspan></text>
+    <text x="200" y="82"><tspan fill="#cf4a2c">宀</tspan><tspan fill="#24201c">+匕</tspan></text>
+  </g>
+  <g class="p" font-size="12" fill="#6d7f8c" text-anchor="middle">
+    <text x="40" y="98">tā</text><text x="120" y="98">tā</text><text x="200" y="98">tā</text>
+  </g>
+</svg>

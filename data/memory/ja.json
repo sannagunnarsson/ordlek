@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ja-林-components",
+  "vocabId": "ja:林:noun",
+  "kind": "components",
+  "sv": "林 = 木 + 木: två träd blir en dunge. 森 (tre träd) är en skog.",
+  "en": "林 = 木 + 木: two trees make a grove. 森 (three trees) is a forest.",
+  "parts": [
+   {
+    "part": "木",
+    "sv": "träd",
+    "en": "tree"
+   },
+   {
+    "part": "木",
+    "sv": "träd",
+    "en": "tree"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "ja-森-compare",
+  "vocabId": "ja:森:noun",
+  "kind": "compare",
+  "sv": "木 (ki, träd) → 林 (hayashi, dunge) → 森 (mori, skog): fler träd, större skog.",
+  "en": "木 (ki, tree) → 林 (hayashi, grove) → 森 (mori, forest): more trees, bigger woods.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "ja-明るい-components",
+  "vocabId": "ja:明るい:adjective",
+  "kind": "components",
+  "sv": "明 = 日 (sol) + 月 (måne): ljust. Samma tecken som i kinesiska 明天.",
+  "en": "明 = 日 (sun) + 月 (moon): bright. The same character as in Chinese 明天.",
+  "parts": [
+   {
+    "part": "日",
+    "sv": "sol",
+    "en": "sun"
+   },
+   {
+    "part": "月",
+    "sv": "måne",
+    "en": "moon"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "ja-男-components",
+  "vocabId": "ja:男:noun",
+  "kind": "components",
+  "sv": "男 = 田 (risfält) + 力 (kraft).",
+  "en": "男 = 田 (rice field) + 力 (strength).",
+  "parts": [
+   {
+    "part": "田",
+    "sv": "fält",
+    "en": "field"
+   },
+   {
+    "part": "力",
+    "sv": "kraft",
+    "en": "strength"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "ja-見る-compare",
+  "vocabId": "ja:見る:verb",
+  "kind": "compare",
+  "sv": "見る (miru) = se/titta. 聞く (kiku) = lyssna/höra, och också fråga.",
+  "en": "見る (miru) = see/look. 聞く (kiku) = listen/hear, and also ask.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "ja-好き-grammar",
+  "vocabId": "ja:好き:adjective",
+  "kind": "grammar",
+  "sv": "Det man tycker om markeras med が: 猫が好きです (jag tycker om katter). 好き är ett na-adjektiv: 好きな食べ物.",
+  "en": "What you like takes が: 猫が好きです (I like cats). 好き is a na-adjective: 好きな食べ物.",
+  "source": "Ordlek (hand-written)"
+ }
+]

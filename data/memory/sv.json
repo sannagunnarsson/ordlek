@@ -1,0 +1,34 @@
+[
+ {
+  "id": "sv-veta-compare",
+  "vocabId": "sv:veta:verb",
+  "kind": "compare",
+  "sv": "veta = ha fakta (jag vet var hon bor). känna = vara bekant med (jag känner henne). kunna = behärska (jag kan franska).",
+  "en": "veta = know a fact. känna = be acquainted with. kunna = know how / master (jag kan franska).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "sv-kunna-grammar",
+  "vocabId": "sv:kunna:verb",
+  "kind": "grammar",
+  "sv": "Böjning: kan – kunde – kunnat. Följs av infinitiv utan ”att”: jag kan simma.",
+  "en": "Forms: kan – kunde – kunnat. Takes an infinitive without “att”: jag kan simma.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "sv-få-grammar",
+  "vocabId": "sv:få:verb",
+  "kind": "grammar",
+  "sv": "få betyder både ”ta emot” (jag fick ett brev) och ”ha lov att” (får jag komma in?).",
+  "en": "få means both “receive” (jag fick ett brev) and “be allowed to” (får jag komma in?).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "sv-bra-grammar",
+  "vocabId": "sv:bra:adjective",
+  "kind": "grammar",
+  "sv": "bra böjs inte: en bra bok, ett bra hus, bra böcker. Komparation: bättre – bäst.",
+  "en": "bra does not inflect: en bra bok, ett bra hus, bra böcker. Comparison: bättre – bäst.",
+  "source": "Ordlek (hand-written)"
+ }
+]

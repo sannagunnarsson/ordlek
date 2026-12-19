@@ -1,0 +1,130 @@
+// Deterministic text matching. This is NOT AI evaluation and is labelled as "dictionary match" in the UI.
+import type { LangCode, TranslationLang } from './languages.ts';
+
+const LEADING_WORDS: Record<TranslationLang, string[]> = {
+  en: ['to', 'a', 'an', 'the'],
+  sv: ['att', 'en', 'ett', 'den', 'det'],
+};
+
+export function stripDiacritics(s: string): string {
+  return s.normalize('NFKD').replace(/\p{M}+/gu, '');
+}
+
+export function normalizeAnswer(raw: string, lang: TranslationLang): string {
+  let s = stripDiacritics(raw.toLowerCase())
+    .replace(/\([^)]*\)/g, ' ') // parenthetical notes
+    .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
+    .replace(/[-']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // strip one leading article / infinitive marker, e.g. "to eat" ≈ "eat"
+  for (const w of LEADING_WORDS[lang]) {
+    if (s.startsWith(w + ' ')) {
+      s = s.slice(w.length + 1);
+      break;
+    }
+  }
+  return s;
+}
+
+/** Expand gloss strings like "house; home, dwelling" into individual normalized candidates. */
+export function glossCandidates(glosses: string[], lang: TranslationLang): string[] {
+  const out = new Set<string>();
+  for (const g of glosses) {
+    for (const part of g.split(/[;,/]/)) {
+      const n = normalizeAnswer(part, lang);
+      if (n) out.add(n);
+    }
+  }
+  return [...out];
+}
+
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+export type GlossVerdict =
+  | { verdict: 'correct'; matched: string; typo: boolean }
+  | { verdict: 'no_match' };
+
+export function matchGloss(answer: string, glosses: string[], lang: TranslationLang): GlossVerdict {
+  const a = normalizeAnswer(answer, lang);
+  if (!a) return { verdict: 'no_match' };
+  const cands = glossCandidates(glosses, lang);
+  for (const c of cands) if (c === a) return { verdict: 'correct', matched: c, typo: false };
+  for (const c of cands) {
+    const tol = c.length >= 8 ? 2 : c.length >= 4 ? 1 : 0;
+    if (tol > 0 && levenshtein(a, c) <= tol) return { verdict: 'correct', matched: c, typo: true };
+  }
+  return { verdict: 'no_match' };
+}
+
+/** Sentence-level comparison against the author's intended translation (used only for exact-match auto-accept). */
+export function normalizeSentence(s: string): string {
+  return stripDiacritics(s.toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+// ---------------------------------------------------------------------------
+// Detecting the chosen word (including inflected forms) in a sentence.
+
+export function tokenize(sentence: string): string[] {
+  return sentence
+    .toLowerCase()
+    .normalize('NFC')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+export interface WordForms {
+  lemma: string;
+  forms: string[];
+  traditional?: string;
+  reading?: string;
+  pos?: string;
+}
+
+/** Japanese conjugation stems: 食べる → 食べ, 行く → 行, 高い → 高. Only used when the stem keeps a kanji. */
+function japaneseStems(w: WordForms): string[] {
+  const out: string[] = [];
+  const lemma = w.lemma;
+  if ((w.pos === 'verb' || w.pos === 'adjective') && lemma.length >= 2) {
+    const stem = lemma.slice(0, -1);
+    if (/\p{Script=Han}/u.test(stem) || stem.length >= 2) out.push(stem);
+  }
+  if (lemma.endsWith('する') && lemma.length > 2) out.push(lemma.slice(0, -2));
+  return out;
+}
+
+export function findWordInSentence(lang: LangCode, sentence: string, w: WordForms): { found: boolean; form?: string } {
+  const candidates = new Set<string>([w.lemma, ...w.forms].map((f) => f.toLowerCase().normalize('NFC')).filter(Boolean));
+  if (w.traditional) candidates.add(w.traditional);
+  if (lang === 'zh' || lang === 'ja') {
+    if (lang === 'ja') {
+      for (const s of japaneseStems(w)) candidates.add(s);
+      if (w.reading) candidates.add(w.reading);
+    }
+    const text = sentence.normalize('NFC');
+    // longest first so we report the most specific form
+    for (const c of [...candidates].sort((a, b) => b.length - a.length)) if (text.includes(c)) return { found: true, form: c };
+    return { found: false };
+  }
+  const tokens = tokenize(sentence);
+  const joined = ` ${tokens.join(' ')} `;
+  for (const c of candidates) {
+    const ct = tokenize(c);
+    if (ct.length === 0) continue;
+    if (ct.length === 1 ? tokens.includes(ct[0]) : joined.includes(` ${ct.join(' ')} `)) return { found: true, form: c };
+  }
+  return { found: false };
+}

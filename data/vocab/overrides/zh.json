@@ -1,0 +1,801 @@
+{
+  "_about": "Curated sense splits for frequent multi-function Mandarin words. Every sense and English gloss is taken from the word's CC-CEDICT entry (data/raw/cedict, CC BY-SA 4.0); nothing is invented. Swedish glosses are given only where an exact everyday equivalent exists; otherwise the sense shows English only. `examples` are indexes into the entry's existing Tatoeba examples, assigned by hand where the example clearly uses that sense. Applied at seed time into vocabulary.senses (server/scripts/seed-lib.ts). Entries may also correct `reading` and replace `translations` where the generated entry picked the wrong CC-CEDICT reading for the part of speech (e.g. particle 着 zhe, not zhāo); these replace the generated values at seed time.",
+  "zh:对:preposition": {
+    "senses": [
+      {
+        "pos": "adjective",
+        "en": [
+          "right",
+          "correct"
+        ],
+        "sv": [
+          "rätt",
+          "riktig",
+          "korrekt"
+        ],
+        "examples": [
+          0,
+          2
+        ]
+      },
+      {
+        "pos": "preposition",
+        "en": [
+          "towards",
+          "at",
+          "for",
+          "concerning",
+          "regarding"
+        ],
+        "sv": [
+          "mot",
+          "för",
+          "när det gäller"
+        ],
+        "examples": [
+          1
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to treat (sb a certain way)",
+          "to face"
+        ],
+        "sv": [
+          "behandla",
+          "vara vänd mot"
+        ]
+      },
+      {
+        "pos": "classifier",
+        "en": [
+          "couple",
+          "pair"
+        ],
+        "sv": [
+          "par"
+        ]
+      }
+    ]
+  },
+  "zh:会:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "can",
+          "to have the skill",
+          "to know how to"
+        ],
+        "sv": [
+          "kunna (inlärd färdighet)"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to be likely to",
+          "to be sure to"
+        ],
+        "sv": [
+          "kommer att (troligen)"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to meet",
+          "to get together"
+        ],
+        "sv": [
+          "träffas"
+        ]
+      },
+      {
+        "pos": "noun",
+        "en": [
+          "meeting",
+          "gathering"
+        ],
+        "sv": [
+          "möte"
+        ]
+      }
+    ]
+  },
+  "zh:要:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to want",
+          "to ask for"
+        ],
+        "sv": [
+          "vilja ha",
+          "vilja"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "need to",
+          "should"
+        ],
+        "sv": [
+          "behöva",
+          "måste"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "will",
+          "shall",
+          "about to"
+        ],
+        "sv": [
+          "ska"
+        ]
+      },
+      {
+        "pos": "conjunction",
+        "en": [
+          "if (same as 要是)"
+        ],
+        "sv": [
+          "om"
+        ]
+      }
+    ]
+  },
+  "zh:在:preposition": {
+    "senses": [
+      {
+        "pos": "preposition",
+        "en": [
+          "(of sb or sth) to be (located) at",
+          "at",
+          "in"
+        ],
+        "sv": [
+          "vara i/på",
+          "i",
+          "på"
+        ],
+        "examples": [
+          0,
+          1
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "(used before a verb to indicate an action in progress)"
+        ],
+        "sv": [
+          "håller på att"
+        ],
+        "examples": [
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to exist",
+          "to be alive"
+        ],
+        "sv": [
+          "finnas",
+          "leva"
+        ]
+      }
+    ]
+  },
+  "zh:给:preposition": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to give"
+        ],
+        "sv": [
+          "ge"
+        ]
+      },
+      {
+        "pos": "preposition",
+        "en": [
+          "to",
+          "for",
+          "for the benefit of"
+        ],
+        "sv": [
+          "till",
+          "åt",
+          "för"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to allow"
+        ],
+        "sv": [
+          "låta"
+        ]
+      }
+    ]
+  },
+  "zh:说:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to speak",
+          "to talk",
+          "to say"
+        ],
+        "sv": [
+          "säga",
+          "prata",
+          "tala"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to explain",
+          "to comment"
+        ],
+        "sv": [
+          "förklara"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to scold",
+          "to tell off"
+        ],
+        "sv": [
+          "skälla på",
+          "läxa upp"
+        ]
+      }
+    ]
+  },
+  "zh:想:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to think (about)",
+          "to think of"
+        ],
+        "sv": [
+          "tänka",
+          "tänka på"
+        ],
+        "examples": [
+          1
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to think (that)",
+          "to believe (that)"
+        ],
+        "sv": [
+          "tro",
+          "tycka"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to desire",
+          "to want (to)"
+        ],
+        "sv": [
+          "vilja",
+          "skulle vilja"
+        ],
+        "examples": [
+          0,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to miss (feel wistful about the absence of)"
+        ],
+        "sv": [
+          "sakna"
+        ]
+      }
+    ]
+  },
+  "zh:到:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to reach",
+          "to arrive"
+        ],
+        "sv": [
+          "komma fram",
+          "anlända"
+        ],
+        "examples": [
+          0,
+          2
+        ]
+      },
+      {
+        "pos": "preposition",
+        "en": [
+          "to (a place)",
+          "until (a time)",
+          "up to (a point)"
+        ],
+        "sv": [
+          "till",
+          "tills"
+        ],
+        "examples": [
+          1
+        ]
+      },
+      {
+        "pos": "particle",
+        "en": [
+          "(verb complement indicating arriving at a place or reaching a point)"
+        ]
+      }
+    ]
+  },
+  "zh:下:verb": {
+    "senses": [
+      {
+        "pos": "noun",
+        "en": [
+          "down",
+          "below",
+          "lower"
+        ],
+        "sv": [
+          "ner",
+          "under"
+        ]
+      },
+      {
+        "pos": "adjective",
+        "en": [
+          "later",
+          "next (week etc)"
+        ],
+        "sv": [
+          "nästa"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to go down",
+          "to decline"
+        ],
+        "sv": [
+          "gå ner"
+        ]
+      },
+      {
+        "pos": "classifier",
+        "en": [
+          "measure word to show the frequency of an action"
+        ]
+      }
+    ]
+  },
+  "zh:好:adjective": {
+    "senses": [
+      {
+        "pos": "adjective",
+        "en": [
+          "good",
+          "appropriate",
+          "proper"
+        ],
+        "sv": [
+          "bra",
+          "god"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "interjection",
+        "en": [
+          "all right!"
+        ],
+        "sv": [
+          "okej!",
+          "bra!"
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "(before a verb) easy to",
+          "(before a verb) good to"
+        ],
+        "sv": [
+          "lätt att"
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "(before an adjective for exclamatory effect) so"
+        ],
+        "sv": [
+          "så"
+        ]
+      },
+      {
+        "pos": "particle",
+        "en": [
+          "(verb complement indicating completion)"
+        ]
+      }
+    ]
+  },
+  "zh:就:adverb": {
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "(after a suppositional clause) in that case",
+          "then"
+        ],
+        "sv": [
+          "då",
+          "i så fall"
+        ],
+        "examples": [
+          2
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "(after a clause of action) as soon as",
+          "immediately after"
+        ],
+        "sv": [
+          "så fort",
+          "genast"
+        ],
+        "examples": [
+          0,
+          1
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "merely",
+          "simply",
+          "just",
+          "precisely",
+          "exactly"
+        ],
+        "sv": [
+          "bara",
+          "precis"
+        ]
+      },
+      {
+        "pos": "adverb",
+        "en": [
+          "only",
+          "as little as"
+        ],
+        "sv": [
+          "bara",
+          "endast"
+        ]
+      }
+    ]
+  },
+  "zh:是:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to be (followed by substantives only)"
+        ],
+        "sv": [
+          "vara"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "adjective",
+        "en": [
+          "correct",
+          "right",
+          "true"
+        ],
+        "sv": [
+          "rätt",
+          "sant"
+        ]
+      },
+      {
+        "pos": "interjection",
+        "en": [
+          "(respectful acknowledgement of a command) very well"
+        ]
+      }
+    ]
+  },
+  "zh:看:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to look at",
+          "to see"
+        ],
+        "sv": [
+          "titta på",
+          "se"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to watch (a movie, game etc)",
+          "to read (a book, newspaper etc)"
+        ],
+        "sv": [
+          "titta på",
+          "se på",
+          "läsa"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to visit",
+          "to call on (sb)"
+        ],
+        "sv": [
+          "hälsa på"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to think",
+          "to feel (that)"
+        ],
+        "sv": [
+          "tycka",
+          "anse"
+        ]
+      },
+      {
+        "pos": "particle",
+        "en": [
+          "(after a verb) to try doing sth to see what happens"
+        ],
+        "sv": [
+          "pröva att"
+        ]
+      }
+    ]
+  },
+  "zh:来:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to come"
+        ],
+        "sv": [
+          "komma"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "adjective",
+        "en": [
+          "the coming",
+          "the next"
+        ],
+        "sv": [
+          "kommande",
+          "nästa"
+        ]
+      },
+      {
+        "pos": "particle",
+        "en": [
+          "ever since",
+          "for the past"
+        ],
+        "sv": [
+          "sedan",
+          "under de senaste"
+        ]
+      }
+    ]
+  },
+  "zh:去:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to go",
+          "to go to"
+        ],
+        "sv": [
+          "gå",
+          "åka",
+          "åka till"
+        ],
+        "examples": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "pos": "adjective",
+        "en": [
+          "last",
+          "just passed"
+        ],
+        "sv": [
+          "förra"
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "to remove"
+        ],
+        "sv": [
+          "ta bort"
+        ]
+      }
+    ]
+  },
+  "zh:有:verb": {
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to have"
+        ],
+        "sv": [
+          "ha"
+        ],
+        "examples": [
+          0,
+          2
+        ]
+      },
+      {
+        "pos": "verb",
+        "en": [
+          "there is",
+          "there are"
+        ],
+        "sv": [
+          "det finns"
+        ],
+        "examples": []
+      }
+    ]
+  },
+  "zh:着:particle": {
+    "reading": "zhe",
+    "translations": {
+      "en": [
+        "(aspect particle indicating action in progress or ongoing state)"
+      ]
+    }
+  },
+  "zh:地:particle": {
+    "reading": "de",
+    "translations": {
+      "en": [
+        "-ly",
+        "(structural particle: used before a verb or adjective, linking it to a preceding adverbial)"
+      ]
+    }
+  },
+  "zh:得:particle": {
+    "reading": "de",
+    "translations": {
+      "en": [
+        "(structural particle: used after a verb or adjective, linking it to a following phrase indicating effect, degree, possibility etc)"
+      ]
+    }
+  },
+  "zh:吗:particle": {
+    "reading": "ma",
+    "translations": {
+      "en": [
+        "(question particle for \"yes-no\" questions)"
+      ]
+    }
+  },
+  "zh:呢:particle": {
+    "translations": {
+      "en": [
+        "(sentence-final particle) used in questions to link back to prior context (\"what about...?\", \"and...?\")",
+        "(sentence-final particle) indicating that a state or situation still holds"
+      ]
+    }
+  },
+  "zh:吧:particle": {
+    "translations": {
+      "en": [
+        "(modal particle indicating suggestion or surmise)",
+        "...right?",
+        "...OK?",
+        "...I presume."
+      ]
+    }
+  }
+}

@@ -1,0 +1,419 @@
+// Practice centre: session generation, server-side grading, collections, goals and stats.
+// Rules: practice never writes daily_words / daily_assignments / day_completions / score_events / matches / translations,
+// and never exposes the meaning of today's still-unanswered daily words.
+import { all, get, run, id, now as isoNow, json, db } from '../db.ts';
+import { dayInTz, addDays } from '../../shared/dates.ts';
+import { isLang, levelsUpTo, LANGUAGES, type LangCode } from '../../shared/languages.ts';
+import { seededRng, shuffle } from '../../shared/rng.ts';
+import { bad, conflict, notFound } from '../http.ts';
+import type { AuthUser } from '../auth.ts';
+import { vocabOut, type VocabRow } from './words.ts';
+import { awardXp } from './progress.ts';
+import { cardsForWord, dueCounts, isDirection, reviewDirect } from './srs.ts';
+import { PRACTICE_XP_MIN_ANSWERS, PRACTICE_XP_SESSIONS_PER_DAY } from '../../shared/progression.ts';
+import { buildItems, clientItem, glossList, type Cand, type Mode, type PWord, type PoolWord, type ServerItem, type Source } from '../../shared/practice.ts';
+import { directionsFor, type Direction, type Grade } from '../../shared/srs.ts';
+import { checkCharacters, checkMeaning, checkReading, checkRecall, checkSequence, checkTones } from '../../shared/answer-check.ts';
+
+const q = () => db();
+
+/** Today's not-yet-attempted daily words (all languages): excluded from every practice source so their meanings can't leak. */
+export async function openToday(user: AuthUser): Promise<Set<string>> {
+  return new Set((await all<{ vocab_id: string }>(q(), `SELECT dw.vocab_id FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id
+                                                          WHERE da.user_id = ? AND da.day = ? AND dw.status = 'new'`, [user.id, dayInTz(user.timezone)])).map((r) => r.vocab_id));
+}
+
+async function requireLang(user: AuthUser, lang: unknown): Promise<LangCode> {
+  if (!isLang(lang)) throw bad('invalid_field', { field: 'lang' });
+  const row = await get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]);
+  if (!row) throw bad('language_not_set');
+  return lang;
+}
+
+function toPWord(row: VocabRow): PWord {
+  const out = vocabOut(row, true);
+  return {
+    id: row.id, lang: row.lang as LangCode, lemma: row.lemma, reading: row.reading, traditional: row.traditional, pos: row.pos, level: row.level,
+    forms: json<string[]>(row.forms, []), glosses: out.translations ?? {}, examples: out.examples,
+  };
+}
+
+// --- candidates ---------------------------------------------------------------------------------------------------------------
+export interface Filters { level?: string; pos?: string; collectionId?: string; vocabIds?: string[] }
+const placeholders = (n: number) => Array.from({ length: n }, () => '?').join(',');
+
+async function candidateRows(user: AuthUser, lang: LangCode, source: Source, f: Filters, size: number, seed: string, at: Date): Promise<{ row: VocabRow; direction?: Direction }[]> {
+  const extra: string[] = [];
+  const xa: (string | number)[] = [];
+  if (f.pos && source !== 'level') (extra.push('v.pos = ?'), xa.push(f.pos));
+  if (f.level && source !== 'level') (extra.push('v.level = ?'), xa.push(f.level));
+  const more = extra.length ? ` AND ${extra.join(' AND ')}` : '';
+  const rng = seededRng(seed);
+  const cap = Math.min(size * 3, 90);
+  let rows: { row: VocabRow; direction?: Direction }[] = [];
+  const wrap = (rs: VocabRow[]) => rs.map((row) => ({ row }));
+  switch (source) {
+    case 'today': {
+      const day = dayInTz(user.timezone);
+      rows = wrap(await all<VocabRow>(q(), `SELECT v.* FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id JOIN vocabulary v ON v.id = dw.vocab_id
+                                              WHERE da.user_id = ? AND da.lang = ? AND da.day = ? AND dw.status <> 'new'${more} ORDER BY dw.slot`, [user.id, lang, day, ...xa]));
+      break;
+    }
+    case 'studied':
+    case 'pos':
+    case 'known': {
+      const known = source === 'known' ? ' AND uv.known = 1' : '';
+      const pos = source === 'pos' ? (f.pos ? '' : ' AND 1 = 0') : '';
+      rows = wrap(shuffle(await all<VocabRow>(q(), `SELECT v.* FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ?${known}${pos}${more} LIMIT 3000`, [user.id, lang, ...xa]), rng));
+      break;
+    }
+    case 'favorites':
+      rows = wrap(shuffle(await all<VocabRow>(q(), `SELECT v.* FROM word_favorites wf JOIN vocabulary v ON v.id = wf.vocab_id WHERE wf.user_id = ? AND v.lang = ?${more}`, [user.id, lang, ...xa]), rng));
+      break;
+    case 'difficult':
+      rows = wrap(await all<VocabRow>(q(), `SELECT v.* FROM vocabulary v JOIN (
+          SELECT vocab_id, SUM(w) AS s FROM (
+            SELECT vocab_id, lapses * 2 AS w FROM srs_cards WHERE user_id = ?1 AND lapses > 0
+            UNION ALL SELECT vocab_id, 1 FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id IS NOT NULL
+            UNION ALL SELECT vocab_id, 1 FROM word_attempts WHERE user_id = ?1 AND verdict IN ('incorrect', 'revealed')
+          ) GROUP BY vocab_id) d ON d.vocab_id = v.id WHERE v.lang = ?2${more} ORDER BY d.s DESC, v.id LIMIT 300`, [user.id, lang, ...xa]));
+      break;
+    case 'collection': {
+      if (!f.collectionId) throw bad('invalid_field', { field: 'collectionId' });
+      const c = await get(q(), 'SELECT 1 FROM practice_collections WHERE id = ? AND user_id = ?', [f.collectionId, user.id]);
+      if (!c) throw notFound();
+      rows = wrap(shuffle(await all<VocabRow>(q(), `SELECT v.* FROM practice_collection_items ci JOIN vocabulary v ON v.id = ci.vocab_id WHERE ci.collection_id = ? AND v.lang = ?${more}`, [f.collectionId, lang, ...xa]), rng));
+      break;
+    }
+    case 'level': {
+      const lv = f.level && LANGUAGES[lang].levels.includes(f.level) ? [f.level] : levelsUpTo(lang, (await get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]))!.level);
+      const posSql = f.pos ? ' AND pos = ?' : '';
+      const ids = (await all<{ id: string }>(q(), `SELECT id FROM vocabulary WHERE lang = ? AND level IN (${placeholders(lv.length)})${posSql} ORDER BY id`, [lang, ...lv, ...(f.pos ? [f.pos] : [])])).map((r) => r.id);
+      const pick = shuffle(ids, rng).slice(0, cap + 20);
+      if (pick.length) rows = wrap(await all<VocabRow>(q(), `SELECT * FROM vocabulary WHERE id IN (${placeholders(pick.length)})`, pick));
+      const order = new Map(pick.map((x, i) => [x, i]));
+      rows.sort((a, b) => order.get(a.row.id)! - order.get(b.row.id)!);
+      break;
+    }
+    case 'words': {
+      const ids = (f.vocabIds ?? []).filter((x) => typeof x === 'string').slice(0, 100);
+      if (!ids.length) throw bad('invalid_field', { field: 'vocabIds' });
+      rows = wrap(await all<VocabRow>(q(), `SELECT * FROM vocabulary WHERE id IN (${placeholders(ids.length)}) AND lang = ?`, [...ids, lang]));
+      break;
+    }
+    case 'due': {
+      const dueRows = await all<VocabRow & { dir: Direction }>(q(), `SELECT v.*, sc.direction AS dir FROM srs_cards sc JOIN vocabulary v ON v.id = sc.vocab_id
+                                                                    WHERE sc.user_id = ? AND sc.lang = ? AND sc.suspended = 0 AND sc.due <= ?${more} ORDER BY sc.due, v.id LIMIT 300`, [user.id, lang, at.toISOString(), ...xa]);
+      rows = dueRows.map((r) => ({ row: r, direction: r.dir }));
+      break;
+    }
+  }
+  return rows;
+}
+
+async function poolFor(lang: LangCode, open: Set<string>): Promise<PoolWord[]> {
+  const rows = await all<{ id: string; lemma: string; reading: string | null; pos: string; level: string; translations: string }>(q(), 'SELECT id, lemma, reading, pos, level, translations FROM vocabulary WHERE lang = ? LIMIT 6000', [lang]);
+  return rows.filter((r) => !open.has(r.id)).map((r) => ({ id: r.id, lemma: r.lemma, reading: r.reading, pos: r.pos, level: r.level, glosses: json<Record<string, string[]>>(r.translations, {}) }));
+}
+
+export interface CreateInput { lang: unknown; mode: Mode; source: Source; size: number; direction?: string; filters?: Filters }
+
+export async function createSession(user: AuthUser, input: CreateInput) {
+  const lang = await requireLang(user, input.lang);
+  const mode = input.mode;
+  const source: Source = mode === 'review' ? 'due' : input.source;
+  const size = Math.max(1, Math.min(50, Math.round(input.size)));
+  const f = input.filters ?? {};
+  const sid = id();
+  const at = new Date();
+  const open = await openToday(user);
+  const rows = (await candidateRows(user, lang, source, f, size, `${user.id}:${sid}`, at))
+    .filter((r) => !open.has(r.row.id))
+    .filter((r, i, a) => a.findIndex((x) => x.row.id === r.row.id && x.direction === r.direction) === i)
+    .filter((r) => glossList({ glosses: json<Record<string, string[]>>(r.row.translations, {}) }, user.translation_lang).length > 0);
+  if (!rows.length) throw conflict('no_words', { source, available: 0 });
+
+  const rng = seededRng(`${sid}:dir`);
+  const choice = input.direction && (input.direction === 'mixed' || isDirection(input.direction)) ? input.direction : 'target_meaning';
+  const cands: Cand[] = rows.slice(0, Math.min(size * 3, 90)).map(({ row, direction }) => {
+    const w = toPWord(row);
+    const ok = directionsFor(w.lang, w);
+    let d: Direction = direction ?? 'target_meaning';
+    if (!direction) d = choice === 'mixed' ? ok[Math.floor(rng() * ok.length)] : ok.includes(choice as Direction) ? (choice as Direction) : 'target_meaning';
+    return { word: w, direction: d };
+  });
+  const needPool = !['flashcards', 'review', 'translate', 'match', 'dictation'].includes(mode);
+  const pool = needPool ? await poolFor(lang, open) : [];
+  const { items, skipped } = buildItems(mode, cands, size, { tl: user.translation_lang, seed: sid, pool });
+  if (!items.length) throw conflict('no_items', { source, available: rows.length, skipped });
+  const wordCount = items.reduce((n, it) => n + (it.kind === 'match' ? Object.keys(it.key.pairs as object).length : 1), 0);
+  const shrunk = wordCount < size;
+  await run(q(), `INSERT INTO practice_sessions (id, user_id, lang, mode, source, filters, items, size, day, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [sid, user.id, lang, mode, source, JSON.stringify({ ...f, direction: choice }), JSON.stringify(items), wordCount, dayInTz(user.timezone), isoNow()]);
+  return { id: sid, lang, mode, source, requested: size, size: wordCount, shrunk, skipped, available: rows.length, items: items.map(clientItem) };
+}
+
+// --- answering ------------------------------------------------------------------------------------------------------------------
+interface SessionRow { id: string; user_id: string; lang: LangCode; mode: string; source: string; items: string; size: number; correct: number; answered: number; xp: number; day: string; finished_at: string | null }
+async function loadSession(user: AuthUser, sid: string): Promise<{ s: SessionRow; items: ServerItem[] }> {
+  const s = await get<SessionRow>(q(), 'SELECT * FROM practice_sessions WHERE id = ? AND user_id = ?', [sid, user.id]);
+  if (!s) throw notFound();
+  return { s, items: json<ServerItem[]>(s.items, []) };
+}
+const rowFor = async (vid: string) => (await get<VocabRow>(q(), 'SELECT * FROM vocabulary WHERE id = ?', [vid]))!;
+
+export interface AnswerInput { item: number; answer?: string; grade?: number; pairs?: [string, string][]; order?: string[]; tones?: number[]; durationMs?: number }
+
+function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput): { correct: boolean; expected: string; note?: string; weight: number; right: number; wrongIds?: string[]; grade?: Grade } {
+  const w = toPWord(row);
+  const k = it.key;
+  const str = (a.answer ?? '').toString().slice(0, 300);
+  switch (it.kind) {
+    case 'flashcard': {
+      const g = Number(a.grade);
+      if (![1, 2, 3, 4].includes(g)) throw bad('invalid_field', { field: 'grade' });
+      return { correct: g >= 2, expected: w.lemma, weight: 1, right: g >= 2 ? 1 : 0, grade: g as Grade };
+    }
+    case 'translate': {
+      const d = it.direction!;
+      let r;
+      let expected: string;
+      if (d === 'target_meaning') { r = checkMeaning(str, w.glosses, user.translation_lang); expected = glossList(w, user.translation_lang).slice(0, 3).join(', '); }
+      else if (d === 'hanzi_pinyin' || d === 'kanji_reading') { r = checkReading(str, w); expected = w.reading ?? ''; }
+      else { r = checkRecall(str, { lang: w.lang, lemma: w.lemma, traditional: w.traditional, forms: w.forms }); expected = w.lemma; }
+      return { correct: r.correct, expected, note: r.note, weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'gap': {
+      const ans = String(k.answer);
+      const r = w.lang === 'zh' || w.lang === 'ja' ? { correct: str === ans } : checkRecall(str, { lang: w.lang, lemma: ans });
+      return { correct: r.correct, expected: ans, weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'build': {
+      const order = Array.isArray(a.order) ? a.order.map(String) : [];
+      const tileText = k.tileText as Record<string, string>;
+      if (order.some((x) => !(x in tileText))) throw bad('invalid_field', { field: 'order' });
+      const r = checkSequence(order.map((x) => tileText[x]), k.tokens as string[], !(w.lang === 'zh' || w.lang === 'ja'));
+      const expected = (k.tokens as string[]).join(w.lang === 'zh' || w.lang === 'ja' ? '' : ' ');
+      return { correct: r.correct, expected, weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'tones': {
+      const given = Array.isArray(a.tones) ? a.tones.map(Number) : [];
+      const r = checkTones(given, k.tones as number[]);
+      return { correct: r.correct, expected: (k.tones as number[]).join(' '), weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'characters': {
+      const r = checkCharacters(str, String(k.answer), k.alt as string | null);
+      return { correct: r.correct, expected: String(k.answer), weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'listen': {
+      const ok = str === String(k.answer);
+      return { correct: ok, expected: String(k.answer), weight: 1, right: ok ? 1 : 0 };
+    }
+    case 'dictation': {
+      const r = checkRecall(str, { lang: w.lang, lemma: w.lemma, traditional: w.traditional, forms: w.forms });
+      return { correct: r.correct, expected: w.lemma, note: r.note, weight: 1, right: r.correct ? 1 : 0 };
+    }
+    case 'match': {
+      const pairs = new Map((Array.isArray(a.pairs) ? a.pairs : []).map(([l, r]) => [String(l), String(r)]));
+      const truth = k.pairs as Record<string, string>;
+      const vocab = k.vocab as Record<string, string>;
+      const wrong = Object.keys(truth).filter((l) => pairs.get(l) !== truth[l]).map((l) => vocab[l]);
+      const total = Object.keys(truth).length;
+      return { correct: wrong.length === 0, expected: Object.values(vocab).join(','), weight: total, right: total - wrong.length, wrongIds: wrong };
+    }
+  }
+}
+
+export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
+  const { s, items } = await loadSession(user, sid);
+  const it = items[a.item];
+  if (!it) throw notFound();
+  if (s.finished_at) throw conflict('session_finished');
+  const row = await rowFor(it.vocabId);
+  const done = await get<{ correct: number; expected: string }>(q(), 'SELECT correct, expected FROM practice_answers WHERE session_id = ? AND item = ?', [sid, a.item]);
+  const word = vocabOut(row, true);
+  if (done) return { alreadyAnswered: true, correct: Boolean(done.correct), expected: done.expected, word };
+  const g = gradeItem(it, row, user, a);
+  const stored = await run(q(), `INSERT OR IGNORE INTO practice_answers (id, session_id, user_id, item, vocab_id, exercise, answer, expected, correct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+    id(), sid, user.id, a.item, it.kind === 'match' ? null : it.vocabId, it.kind,
+    it.kind === 'match' ? JSON.stringify({ wrong: g.wrongIds }) : it.kind === 'build' ? JSON.stringify(a.order ?? []) : it.kind === 'tones' ? JSON.stringify(a.tones ?? []) : (a.answer ?? String(a.grade ?? '')).toString().slice(0, 300),
+    g.expected.slice(0, 300), g.correct ? 1 : 0, isoNow(),
+  ]);
+  if (!stored) return { alreadyAnswered: true, correct: g.correct, expected: g.expected, word };
+  await run(q(), 'UPDATE practice_sessions SET answered = answered + ?, correct = correct + ? WHERE id = ?', [g.weight, g.right, sid]);
+
+  // Spaced repetition: flashcards grade (and create) their card; auto-graded exercises only update cards that already exist.
+  const at = new Date();
+  let card: { due: string; state: number } | null = null;
+  if (it.kind === 'flashcard' && it.direction) {
+    const r = await reviewDirect(q(), user.id, it.vocabId, it.direction, g.grade!, { sessionId: sid, durationMs: a.durationMs ?? null, at, create: true });
+    if (r) card = { due: r.card.due, state: r.card.state };
+  } else if (it.kind === 'match') {
+    const vocab = it.key.vocab as Record<string, string>;
+    const wrong = new Set(g.wrongIds);
+    for (const vid of Object.values(vocab)) await reviewDirect(q(), user.id, vid, 'target_meaning', wrong.has(vid) ? 1 : 3, { sessionId: sid, at });
+  } else if (it.srs) {
+    const r = await reviewDirect(q(), user.id, it.vocabId, it.srs, g.correct ? 3 : 1, { sessionId: sid, durationMs: a.durationMs ?? null, at });
+    if (r) card = { due: r.card.due, state: r.card.state };
+  }
+  let words: unknown;
+  if (it.kind === 'match') words = await Promise.all(g.wrongIds!.map(async (vid) => vocabOut(await rowFor(vid), true)));
+  return { correct: g.correct, expected: g.expected, note: g.note, right: g.right, total: g.weight, wrong: it.kind === 'match' ? words : undefined, word, card };
+}
+
+/** Flashcard back: fetched on flip so answers are never in the session payload. */
+export async function revealItem(user: AuthUser, sid: string, n: number) {
+  const { items } = await loadSession(user, sid);
+  const it = items[n];
+  if (!it || it.kind !== 'flashcard') throw notFound();
+  const word = vocabOut(await rowFor(it.vocabId), true);
+  const note = await get<{ note: string; mnemonic: string }>(q(), 'SELECT note, mnemonic FROM word_notes WHERE user_id = ? AND vocab_id = ?', [user.id, it.vocabId]);
+  return { vocabId: it.vocabId, word, note: note ?? null, cards: await cardsForWord(q(), user.id, it.vocabId) };
+}
+
+export async function finishSession(user: AuthUser, sid: string) {
+  const { s } = await loadSession(user, sid);
+  const answers = await all<{ item: number; vocab_id: string | null; exercise: string; answer: string; correct: number }>(q(), 'SELECT item, vocab_id, exercise, answer, correct FROM practice_answers WHERE session_id = ? ORDER BY item', [sid]);
+  let xp = Number(s.xp);
+  if (!s.finished_at) {
+    const day = dayInTz(user.timezone);
+    if (Number(s.answered) >= PRACTICE_XP_MIN_ANSWERS) {
+      const used = Number((await get<{ n: number }>(q(), "SELECT COUNT(*) AS n FROM xp_events WHERE user_id = ? AND kind = 'practice_session' AND day = ?", [user.id, day]))?.n ?? 0);
+      if (used < PRACTICE_XP_SESSIONS_PER_DAY) xp = await awardXp(q(), user.id, 'practice_session', `${day}:${used + 1}`, day);
+    }
+    await run(q(), 'UPDATE practice_sessions SET finished_at = ?, xp = ? WHERE id = ? AND finished_at IS NULL', [isoNow(), xp, sid]);
+  }
+  const wrongIds = new Set<string>();
+  for (const a of answers) {
+    if (a.correct) continue;
+    if (a.exercise === 'match') for (const v of json<{ wrong?: string[] }>(a.answer, {}).wrong ?? []) wrongIds.add(v);
+    else if (a.vocab_id) wrongIds.add(a.vocab_id);
+  }
+  const mistakes = [];
+  for (const vid of wrongIds) mistakes.push(vocabOut(await rowFor(vid), true));
+  const goal = await goalStatus(user);
+  return { id: sid, lang: s.lang, mode: s.mode, answered: Number(s.answered), correct: Number(s.correct), size: Number(s.size), xp, mistakes, mistakeIds: [...wrongIds], goal };
+}
+
+// --- collections, goal --------------------------------------------------------------------------------------------------------
+export async function listCollections(user: AuthUser) {
+  return (await all<{ id: string; name: string; lang: string; n: number }>(q(), `SELECT c.id, c.name, c.lang, COUNT(ci.vocab_id) AS n FROM practice_collections c
+      LEFT JOIN practice_collection_items ci ON ci.collection_id = c.id WHERE c.user_id = ? GROUP BY c.id ORDER BY c.created_at`, [user.id])).map((c) => ({ ...c, n: Number(c.n) }));
+}
+export async function createCollection(user: AuthUser, name: string, lang: unknown, vocabIds: string[] = []) {
+  const l = await requireLang(user, lang);
+  const count = Number((await get<{ n: number }>(q(), 'SELECT COUNT(*) AS n FROM practice_collections WHERE user_id = ?', [user.id]))?.n ?? 0);
+  if (count >= 50) throw conflict('too_many_collections');
+  const cid = id();
+  await run(q(), 'INSERT INTO practice_collections (id, user_id, name, lang, created_at) VALUES (?, ?, ?, ?, ?)', [cid, user.id, name, l, isoNow()]);
+  if (vocabIds.length) await addToCollection(user, cid, vocabIds);
+  return { id: cid, name, lang: l };
+}
+async function ownCollection(user: AuthUser, cid: string) {
+  const c = await get<{ id: string; name: string; lang: string }>(q(), 'SELECT id, name, lang FROM practice_collections WHERE id = ? AND user_id = ?', [cid, user.id]);
+  if (!c) throw notFound();
+  return c;
+}
+export async function renameCollection(user: AuthUser, cid: string, name: string) {
+  await ownCollection(user, cid);
+  await run(q(), 'UPDATE practice_collections SET name = ? WHERE id = ? AND user_id = ?', [name, cid, user.id]);
+}
+export async function deleteCollection(user: AuthUser, cid: string) {
+  await ownCollection(user, cid);
+  await run(q(), 'DELETE FROM practice_collection_items WHERE collection_id = ?', [cid]);
+  await run(q(), 'DELETE FROM practice_collections WHERE id = ? AND user_id = ?', [cid, user.id]);
+}
+export async function addToCollection(user: AuthUser, cid: string, vocabIds: string[]) {
+  const c = await ownCollection(user, cid);
+  let added = 0;
+  for (const vid of vocabIds.slice(0, 200)) {
+    const v = await get<{ lang: string }>(q(), 'SELECT lang FROM vocabulary WHERE id = ?', [vid]);
+    if (!v || v.lang !== c.lang) throw bad('invalid_field', { field: 'vocabIds' });
+    added += await run(q(), 'INSERT OR IGNORE INTO practice_collection_items (collection_id, vocab_id, added_at) VALUES (?, ?, ?)', [cid, vid, isoNow()]);
+  }
+  return { added };
+}
+export async function removeFromCollection(user: AuthUser, cid: string, vid: string) {
+  await ownCollection(user, cid);
+  await run(q(), 'DELETE FROM practice_collection_items WHERE collection_id = ? AND vocab_id = ?', [cid, vid]);
+}
+export async function collectionWords(user: AuthUser, cid: string) {
+  await ownCollection(user, cid);
+  const open = await openToday(user);
+  return (await all<VocabRow>(q(), `SELECT v.* FROM practice_collection_items ci JOIN vocabulary v ON v.id = ci.vocab_id WHERE ci.collection_id = ? ORDER BY v.lemma`, [cid]))
+    .map((r) => vocabOut(r, !open.has(r.id)));
+}
+
+export async function getGoal(user: AuthUser) {
+  return Number((await get<{ daily_cards: number }>(q(), 'SELECT daily_cards FROM practice_goals WHERE user_id = ?', [user.id]))?.daily_cards ?? 20);
+}
+export async function setGoal(user: AuthUser, dailyCards: number) {
+  if (!Number.isInteger(dailyCards) || dailyCards < 5 || dailyCards > 200) throw bad('invalid_field', { field: 'dailyCards' });
+  await run(q(), `INSERT INTO practice_goals (user_id, daily_cards, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET daily_cards = excluded.daily_cards, updated_at = excluded.updated_at`, [user.id, dailyCards, isoNow()]);
+}
+/** Cards reviewed today in the user's own time zone. */
+async function reviewedOn(user: AuthUser, day: string): Promise<number> {
+  const rows = await all<{ reviewed_at: string }>(q(), 'SELECT reviewed_at FROM srs_reviews WHERE user_id = ? AND reviewed_at >= ?', [user.id, `${addDays(day, -1)}T00:00:00Z`]);
+  return rows.filter((r) => dayInTz(user.timezone, new Date(r.reviewed_at)) === day).length;
+}
+async function goalStatus(user: AuthUser) {
+  return { dailyCards: await getGoal(user), doneToday: await reviewedOn(user, dayInTz(user.timezone)) };
+}
+
+// --- overview + stats ---------------------------------------------------------------------------------------------------------
+export async function overview(user: AuthUser, langIn?: string) {
+  const lang = await requireLang(user, langIn ?? user.active_lang);
+  const at = new Date();
+  const day = dayInTz(user.timezone);
+  const open = await openToday(user);
+  const count = async (sql: string, args: (string | number)[]) => Number((await get<{ n: number }>(q(), sql, args))?.n ?? 0);
+  const answeredToday = await count(`SELECT COUNT(*) AS n FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id WHERE da.user_id = ? AND da.lang = ? AND da.day = ? AND dw.status <> 'new'`, [user.id, lang, day]);
+  const studied = await count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ?', [user.id, lang]);
+  const known = await count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? AND uv.known = 1', [user.id, lang]);
+  const favorites = await count('SELECT COUNT(*) AS n FROM word_favorites wf JOIN vocabulary v ON v.id = wf.vocab_id WHERE wf.user_id = ? AND v.lang = ?', [user.id, lang]);
+  const difficult = await count(`SELECT COUNT(DISTINCT vocab_id) AS n FROM (
+      SELECT vocab_id FROM srs_cards WHERE user_id = ?1 AND lapses > 0 AND lang = ?2
+      UNION ALL SELECT vocab_id FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id LIKE ?2 || ':%'
+      UNION ALL SELECT vocab_id FROM word_attempts WHERE user_id = ?1 AND verdict IN ('incorrect','revealed') AND vocab_id LIKE ?2 || ':%')`, [user.id, lang]);
+  const cards = await count('SELECT COUNT(*) AS n FROM srs_cards WHERE user_id = ? AND lang = ?', [user.id, lang]);
+  const dueByLang = await dueCounts(q(), user.id, at);
+  const level = (await get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]))!.level;
+  const levelWords = await count(`SELECT COUNT(*) AS n FROM vocabulary WHERE lang = ? AND level IN (${placeholders(levelsUpTo(lang, level).length)})`, [lang, ...levelsUpTo(lang, level)]);
+  const posList = await all<{ pos: string; n: number }>(q(), 'SELECT v.pos, COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? GROUP BY v.pos ORDER BY n DESC', [user.id, lang]);
+  return {
+    lang, level, levels: LANGUAGES[lang].levels, due: dueByLang[lang] ?? 0, dueByLang, cards, goal: await goalStatus(user), collections: (await listCollections(user)).filter((c) => c.lang === lang),
+    counts: { today: answeredToday, studied, known, favorites, difficult, level: levelWords, due: dueByLang[lang] ?? 0 },
+    pending: open.size, posList: posList.map((p) => ({ pos: p.pos, n: Number(p.n) })),
+  };
+}
+
+export async function stats(user: AuthUser) {
+  const at = new Date();
+  const day = dayInTz(user.timezone);
+  const since30 = new Date(at.getTime() - 30 * 86_400_000).toISOString();
+  const lang = `substr(vocab_id, 1, instr(vocab_id, ':') - 1)`;
+  const total = Number((await get<{ n: number }>(q(), 'SELECT COUNT(*) AS n FROM srs_reviews WHERE user_id = ?', [user.id]))?.n ?? 0);
+  const acc = await get<{ ok: number; n: number }>(q(), 'SELECT SUM(grade >= 2) AS ok, COUNT(*) AS n FROM srs_reviews WHERE user_id = ? AND reviewed_at >= ?', [user.id, since30]);
+  const ret = await all<{ lang: string; ok: number; n: number }>(q(), `SELECT ${lang} AS lang, SUM(grade >= 2) AS ok, COUNT(*) AS n FROM srs_reviews WHERE user_id = ? AND state_before = 2 AND reviewed_at >= ? GROUP BY lang`, [user.id, since30]);
+  const cards = await all<{ lang: string; n: number; learned: number; mature: number; due: number }>(q(),
+    'SELECT lang, COUNT(*) AS n, SUM(state = 2) AS learned, SUM(state = 2 AND stability >= 21) AS mature, SUM(due <= ?2 AND suspended = 0) AS due FROM srs_cards WHERE user_id = ?1 GROUP BY lang', [user.id, at.toISOString()]);
+  const hard = await all<{ vocab_id: string; lemma: string; lang: string; lapses: number; wrong: number }>(q(), `
+      SELECT v.id AS vocab_id, v.lemma, v.lang, COALESCE(c.lapses, 0) AS lapses, COALESCE(w.wrong, 0) AS wrong FROM vocabulary v
+        LEFT JOIN (SELECT vocab_id, SUM(lapses) AS lapses FROM srs_cards WHERE user_id = ?1 GROUP BY vocab_id) c ON c.vocab_id = v.id
+        LEFT JOIN (SELECT vocab_id, COUNT(*) AS wrong FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id IS NOT NULL GROUP BY vocab_id) w ON w.vocab_id = v.id
+       WHERE COALESCE(c.lapses, 0) * 2 + COALESCE(w.wrong, 0) > 0 ORDER BY COALESCE(c.lapses, 0) * 2 + COALESCE(w.wrong, 0) DESC LIMIT 8`, [user.id]);
+  const recent = await all<{ id: string; lang: string; mode: string; answered: number; correct: number; xp: number; started_at: string }>(q(),
+    'SELECT id, lang, mode, answered, correct, xp, started_at FROM practice_sessions WHERE user_id = ? AND finished_at IS NOT NULL AND answered > 0 ORDER BY started_at DESC LIMIT 8', [user.id]);
+  const pct = (ok: unknown, n: unknown) => (Number(n) ? Number(ok) / Number(n) : null);
+  return {
+    reviewedTotal: total, reviewedToday: await reviewedOn(user, day), goal: await getGoal(user),
+    accuracy: pct(acc?.ok, acc?.n), reviews30: Number(acc?.n ?? 0),
+    perLang: Object.fromEntries(cards.map((c) => [c.lang, {
+      cards: Number(c.n), learned: Number(c.learned), mature: Number(c.mature), due: Number(c.due),
+      retention: pct(ret.find((r) => r.lang === c.lang)?.ok, ret.find((r) => r.lang === c.lang)?.n), retentionSample: Number(ret.find((r) => r.lang === c.lang)?.n ?? 0),
+    }])),
+    difficult: hard.map((h) => ({ vocabId: h.vocab_id, lemma: h.lemma, lang: h.lang, lapses: Number(h.lapses), wrong: Number(h.wrong) })),
+    recent: recent.map((r) => ({ ...r, answered: Number(r.answered), correct: Number(r.correct), xp: Number(r.xp), startedAt: r.started_at })),
+  };
+}
+

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <title>看: a hand shading the eyes to look into the distance</title>
+  <defs>
+    <filter id="ink" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="riso" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="1" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.05" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="s"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="s" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <style>
+      .k{fill:none;stroke:#24201c;stroke-linecap:round;stroke-linejoin:round}
+      .t{font-family:'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',sans-serif;font-weight:600}
+      .p{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
+    </style>
+  </defs>
+  <g filter="url(#riso)" transform="translate(1.4 -1)" style="mix-blend-mode:multiply">
+    <path d="M66 82 q14 -6 26 0 l6 52 h-38z" fill="#6d7f8c"/>
+    <path d="M122 128 q20 -16 40 -6 q22 -18 50 -2 q10 -4 20 4 v8 h-110z" fill="#4f8f7a" opacity=".8"/>
+    <path d="M196 116 v-18 l12 16z" fill="#cf4a2c"/>
+    <path d="M118 132 h116 v24 h-116z" fill="#6d7f8c" opacity=".3"/>
+  </g>
+  <g class="k" filter="url(#ink)">
+    <!-- figure in a coat, hand flat above the eyes -->
+    <circle cx="80" cy="66" r="11" stroke-width="2"/>
+    <circle cx="87.5" cy="65" r="1.3" fill="#24201c" stroke="none"/>
+    <path d="M66 82 q14 -6 26 0 l6 52 h-38z" stroke-width="2"/>
+    <path d="M90 84 q14 -10 8 -26" stroke-width="2"/>
+    <path d="M74 57 q12 -6 26 -3 q5 1 4 4 q-14 3 -30 3z" fill="#f3e6cf" stroke-width="1.8"/>
+    <path d="M84 55 l12 -1 M86 58 l13 -1" stroke-width=".9"/>
+    <path d="M70 134 v18 M88 134 v18 M66 152 h8 M84 152 h10" stroke-width="2"/>
+    <!-- what they are looking at: hills and a boat far out -->
+    <path d="M122 128 q20 -16 40 -6 q22 -18 50 -2 q10 -4 20 4" stroke-width="1.4"/>
+    <path d="M118 132 h116" stroke-width="1.8"/>
+    <path d="M190 118 h22 l-4 4 h-14z M196 116 v-18 l12 16" stroke-width="1.3"/>
+    <path d="M132 140 h14 M160 146 h18 M196 140 h12" stroke-width="1" opacity=".7"/>
+    <path d="M100 64 L188 106" stroke-width=".9" stroke-dasharray="1 5"/>
+    <path d="M14 152 h104" stroke-width="2.2"/>
+    <path d="M104 52 l10 -8 M94 68 l14 12" stroke-width=".9" stroke-dasharray="2 3"/>
+  </g>
+  <text class="t" x="176" y="46" font-size="40" fill="#24201c">看</text>
+  <text class="t" x="174" y="70" font-size="15" fill="#cf4a2c">手+目</text>
+  <text class="t" x="116" y="42" font-size="17" fill="#cf4a2c">手</text>
+  <text class="t" x="110" y="90" font-size="17" fill="#cf4a2c">目</text>
+</svg>

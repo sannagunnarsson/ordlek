@@ -1,0 +1,250 @@
+import { all, get, run, id, now, json, tx, db, type Q } from '../db.ts';
+import { dayInTz } from '../../shared/dates.ts';
+import { pickDailyWords, type Candidate } from '../../shared/daily.ts';
+import { levelsUpTo, type LangCode, type TranslationLang } from '../../shared/languages.ts';
+import { matchGloss, normalizeAnswer } from '../../shared/text.ts';
+import { bad, conflict, notFound } from '../http.ts';
+import type { AuthUser } from '../auth.ts';
+import { awardXp, maybeCompleteDay, takeAiQuota } from './progress.ts';
+import { getProvider, judgeWord } from '../ai/index.ts';
+
+export interface VocabRow {
+  id: string; lang: string; lemma: string; reading: string | null; traditional: string | null; pos: string; level: string;
+  level_source: string; freq_rank: number | null; translations: string; grammar: string; forms: string; example: string | null;
+  illustration: string | null; sources: string;
+}
+
+/** Public shape. `reveal=false` hides everything that gives away the meaning (translations, illustration, example translation). */
+export function vocabOut(v: VocabRow, reveal: boolean) {
+  type Ex = { text: string; translation?: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string };
+  const stored = json<(Ex & { examples?: Ex[] }) | null>(v.example, null);
+  // Reading aids (pinyin, furigana) don't reveal the meaning; translations do.
+  const hide = (e: Ex): Ex => ({ text: e.text, pinyin: e.pinyin, ruby: e.ruby, source: e.source });
+  const full = (e: Ex): Ex & { translation: string | null } => ({ ...e, translation: e.translation ?? e.translations?.en ?? null });
+  const { examples: more = [], ...first } = stored ?? ({} as Ex & { examples?: Ex[] });
+  const example = stored ? full(first as Ex) : null;
+  const examples = (more.length ? more : stored ? [first as Ex] : []).map(full);
+  return {
+    id: v.id, lang: v.lang, lemma: v.lemma, reading: v.reading, traditional: v.traditional, pos: v.pos, level: v.level,
+    levelSource: v.level_source, freqRank: v.freq_rank, grammar: json<Record<string, unknown>>(v.grammar, {}),
+    sources: json<string[]>(v.sources, []),
+    ...(reveal
+      ? { translations: json<Record<string, string[]>>(v.translations, {}), illustration: v.illustration, example, examples }
+      : { translations: null, illustration: null, example: example ? { ...hide(example), translation: null } : null, examples: [] }),
+  };
+}
+
+export async function userLevel(q: Q, userId: string, lang: string): Promise<string> {
+  const row = await get<{ level: string }>(q, 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [userId, lang]);
+  if (!row) throw bad('language_not_set');
+  return row.level;
+}
+
+async function candidates(q: Q, lang: LangCode, level: string): Promise<Candidate[]> {
+  const levels = levelsUpTo(lang, level);
+  const rows = await all<{ id: string; level: string; freq_rank: number | null; pos: string }>(
+    q, `SELECT id, level, freq_rank, pos FROM vocabulary WHERE lang = ? AND level IN (${levels.map(() => '?').join(',')})`, [lang, ...levels],
+  );
+  return rows.map((r) => ({ id: r.id, level: r.level, freqRank: r.freq_rank, pos: r.pos }));
+}
+
+/** Shared-words group that dictates this user's words for `lang`, if any (primary group preferred). */
+async function sharedGroupFor(q: Q, user: AuthUser, lang: string) {
+  return get<{ id: string; level: string }>(
+    q,
+    `SELECT g.id, g.level FROM groups g JOIN group_members m ON m.group_id = g.id
+      WHERE m.user_id = ? AND g.word_mode = 'shared' AND g.lang = ? AND g.level IS NOT NULL
+      ORDER BY (g.id = ?) DESC, m.joined_at ASC LIMIT 1`,
+    [user.id, lang, user.primary_group_id ?? ''],
+  );
+}
+
+async function groupWords(q: Q, groupId: string, lang: LangCode, level: string, day: string): Promise<string[]> {
+  const existing = await get<{ vocab_ids: string }>(q, 'SELECT vocab_ids FROM group_daily_words WHERE group_id = ? AND lang = ? AND level = ? AND day = ?', [groupId, lang, level, day]);
+  if (existing) return json<string[]>(existing.vocab_ids, []);
+  const used = new Set<string>();
+  for (const r of await all<{ vocab_ids: string }>(q, 'SELECT vocab_ids FROM group_daily_words WHERE group_id = ? AND lang = ?', [groupId, lang])) for (const v of json<string[]>(r.vocab_ids, [])) used.add(v);
+  const ids = pickDailyWords(await candidates(q, lang, level), { level, lowerLevels: levelsUpTo(lang, level), exclude: used, seed: `group:${groupId}:${lang}:${day}` });
+  await run(q, 'INSERT OR IGNORE INTO group_daily_words (group_id, lang, level, day, vocab_ids) VALUES (?, ?, ?, ?, ?)', [groupId, lang, level, day, JSON.stringify(ids)]);
+  return json<string[]>((await get<{ vocab_ids: string }>(q, 'SELECT vocab_ids FROM group_daily_words WHERE group_id = ? AND lang = ? AND level = ? AND day = ?', [groupId, lang, level, day]))!.vocab_ids, []);
+}
+
+/** Get or create today's persistent assignment. Deterministic, so a refresh never reshuffles. */
+export async function ensureAssignment(user: AuthUser, lang: LangCode) {
+  const day = dayInTz(user.timezone);
+  const q = db();
+  let a = await get<{ id: string }>(q, 'SELECT id FROM daily_assignments WHERE user_id = ? AND lang = ? AND day = ?', [user.id, lang, day]);
+  if (!a) {
+    const level = await userLevel(q, user.id, lang);
+    const shared = await sharedGroupFor(q, user, lang);
+    let ids: string[];
+    if (shared) ids = await groupWords(q, shared.id, lang, shared.level, day);
+    else {
+      const seen = new Set((await all<{ vocab_id: string }>(q, "SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?", [user.id, `${lang}:%`])).map((r) => r.vocab_id));
+      ids = pickDailyWords(await candidates(q, lang, level), { level, lowerLevels: levelsUpTo(lang, level), exclude: seen, seed: `user:${user.id}:${lang}:${day}` });
+    }
+    if (ids.length < 3) throw conflict('vocabulary_exhausted');
+    await tx(q, async (t) => {
+      const aid = id();
+      const n = await run(t, 'INSERT OR IGNORE INTO daily_assignments (id, user_id, lang, day, level, source, group_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [
+        aid, user.id, lang, day, shared?.level ?? level, shared ? 'group' : 'individual', shared?.id ?? null, now(),
+      ]);
+      if (!n) return; // created concurrently
+      for (let slot = 0; slot < 3; slot++) {
+        await run(t, 'INSERT INTO daily_words (assignment_id, slot, vocab_id) VALUES (?, ?, ?)', [aid, slot, ids[slot]]);
+        await markSeen(t, user.id, ids[slot], day);
+      }
+    });
+    a = (await get<{ id: string }>(q, 'SELECT id FROM daily_assignments WHERE user_id = ? AND lang = ? AND day = ?', [user.id, lang, day]))!;
+  }
+  return { assignmentId: a.id, day };
+}
+
+async function markSeen(q: Q, userId: string, vocabId: string, day: string) {
+  await run(q, `INSERT INTO user_vocab (user_id, vocab_id, first_seen_day, last_seen_day) VALUES (?, ?, ?, ?)
+                ON CONFLICT(user_id, vocab_id) DO UPDATE SET last_seen_day = excluded.last_seen_day,
+                  times_seen = times_seen + (last_seen_day <> excluded.last_seen_day)`, [userId, vocabId, day, day]);
+}
+
+export async function todayWords(user: AuthUser, lang: LangCode) {
+  const { assignmentId, day } = await ensureAssignment(user, lang);
+  const q = db();
+  const assignment = await get<{ source: string; group_id: string | null; level: string }>(q, 'SELECT source, group_id, level FROM daily_assignments WHERE id = ?', [assignmentId]);
+  const rows = await all<VocabRow & { slot: number; status: string; last_answer: string | null; replaced_vocab_id: string | null }>(
+    q, `SELECT dw.slot, dw.status, dw.last_answer, dw.replaced_vocab_id, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id
+         WHERE dw.assignment_id = ? ORDER BY dw.slot`, [assignmentId],
+  );
+  return {
+    day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, level: assignment?.level,
+    words: rows.map((r) => ({ slot: r.slot, status: r.status, lastAnswer: r.last_answer, replaced: Boolean(r.replaced_vocab_id), word: vocabOut(r, r.status !== 'new') })),
+  };
+}
+
+async function slotRow(user: AuthUser, lang: LangCode, slot: number) {
+  if (!Number.isInteger(slot) || slot < 0 || slot > 2) throw bad('invalid_slot');
+  const { assignmentId, day } = await ensureAssignment(user, lang);
+  const row = await get<VocabRow & { status: string; vocab_id: string; last_answer: string | null }>(
+    db(), 'SELECT dw.status, dw.vocab_id, dw.last_answer, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id WHERE dw.assignment_id = ? AND dw.slot = ?', [assignmentId, slot],
+  );
+  if (!row) throw notFound();
+  return { assignmentId, day, row };
+}
+
+export async function answerWord(user: AuthUser, lang: LangCode, slot: number, answer: string, clientKey?: string) {
+  const { assignmentId, day, row } = await slotRow(user, lang, slot);
+  const q = db();
+  if (row.status !== 'new') return { verdict: row.status, method: 'already_answered', explanation: null, word: vocabOut(row, true) };
+  // already answered and waiting for self-assessment: a second answer (after seeing the meaning) doesn't count
+  if (row.last_answer) return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer: row.last_answer, word: vocabOut(row, true) };
+
+  const tl: TranslationLang = user.translation_lang;
+  const glosses = json<Record<string, string[]>>(row.translations, {});
+  const lists = [glosses[tl], tl !== 'en' ? glosses.en : undefined].filter((x): x is string[] => Array.isArray(x) && x.length > 0);
+  let verdict: 'correct' | 'incorrect' = 'incorrect';
+  let method: 'dictionary' | 'dictionary_typo' | 'ai' = 'dictionary';
+  let explanation: string | null = null;
+  for (const [i, list] of lists.entries()) {
+    const m = matchGloss(answer, list, i === 0 ? tl : 'en');
+    if (m.verdict === 'correct') {
+      verdict = 'correct';
+      method = m.typo ? 'dictionary_typo' : 'dictionary';
+      break;
+    }
+  }
+  if (verdict === 'incorrect' && getProvider() && normalizeAnswer(answer, tl).length > 0) {
+    const key = `word:${row.id}:${tl}:${normalizeAnswer(answer, tl)}`;
+    const cached = await get<{ result: string }>(q, 'SELECT result FROM ai_cache WHERE key = ?', [key]);
+    let res = cached ? json<{ verdict: 'correct' | 'incorrect'; explanation: string } | null>(cached.result, null) : null;
+    if (!res && (await takeAiQuota(q, user.id, 'word', day))) {
+      try {
+        res = await judgeWord({ word: row.lemma, lang, reading: row.reading ?? undefined, dictionaryGlosses: lists.flat(), answer, answerLang: tl, explainIn: user.ui_lang });
+        await run(q, 'INSERT OR REPLACE INTO ai_cache (key, result, created_at) VALUES (?, ?, ?)', [key, JSON.stringify(res), now()]);
+      } catch {
+        res = null; // AI failure → dictionary result stands
+      }
+    }
+    if (res) {
+      verdict = res.verdict;
+      method = 'ai';
+      explanation = res.explanation;
+    }
+  }
+
+  // No glosses in the learner's translation language and nothing (dictionary or AI) could confirm it: don't
+  // mark it wrong. Show the meaning and let the learner self-assess via selfAssessWord().
+  if (verdict === 'incorrect' && method !== 'ai' && tl !== 'en' && !glosses[tl]?.length) {
+    // Lock in the answer before the meaning is shown, so self-assessment judges what was typed *before* seeing it.
+    await run(db(), "UPDATE daily_words SET last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new' AND last_answer IS NULL", [answer, assignmentId, slot]);
+    return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer, word: vocabOut(row, true) };
+  }
+  await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, answer, verdict, method, clientKey);
+  return { verdict, method, explanation, word: vocabOut(row, true) };
+}
+
+/** Learner's own judgement, only allowed when automatic grading wasn't possible (see answerWord). */
+export async function selfAssessWord(user: AuthUser, lang: LangCode, slot: number, correct: boolean) {
+  const { assignmentId, day, row } = await slotRow(user, lang, slot);
+  if (row.status !== 'new') return { verdict: row.status, word: vocabOut(row, true) };
+  const glosses = json<Record<string, string[]>>(row.translations, {});
+  if (user.translation_lang === 'en' || glosses[user.translation_lang]?.length) throw bad('self_assessment_not_allowed');
+  // only the answer locked in by answerWord (typed before the meaning was shown) can be self-assessed
+  if (!row.last_answer) throw bad('answer_first');
+  const verdict = correct ? 'correct' : 'incorrect';
+  await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, row.last_answer, verdict, 'self');
+  return { verdict, word: vocabOut(row, true) };
+}
+
+async function recordWordAnswer(user: AuthUser, lang: LangCode, assignmentId: string, day: string, vocabId: string, slot: number, answer: string,
+  verdict: 'correct' | 'incorrect', method: string, clientKey?: string) {
+  const q = db();
+  await tx(q, async (t) => {
+    const updated = await run(t, "UPDATE daily_words SET status = ?, attempts = attempts + 1, last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new'", [verdict, answer, assignmentId, slot]);
+    if (!updated) return;
+    await run(t, 'INSERT OR IGNORE INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, client_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+      id(), user.id, vocabId, assignmentId, answer, verdict, method, clientKey ?? null, now(),
+    ]);
+    if (verdict === 'correct') await run(t, 'UPDATE user_vocab SET times_correct = times_correct + 1 WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]);
+    await awardXp(t, user.id, verdict === 'correct' ? 'word_correct' : 'word_attempt', `${assignmentId}:${slot}`, day);
+    await maybeCompleteDay(t, user.id, lang, day);
+  });
+}
+
+export async function revealWord(user: AuthUser, lang: LangCode, slot: number) {
+  const { assignmentId, day, row } = await slotRow(user, lang, slot);
+  await tx(db(), async (t) => {
+    const n = await run(t, "UPDATE daily_words SET status = 'revealed' WHERE assignment_id = ? AND slot = ? AND status = 'new'", [assignmentId, slot]);
+    if (n) {
+      await run(t, 'INSERT INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [id(), user.id, row.id, assignmentId, '', 'revealed', 'reveal', now()]);
+      await awardXp(t, user.id, 'word_attempt', `${assignmentId}:${slot}`, day);
+      await maybeCompleteDay(t, user.id, lang, day);
+    }
+  });
+  return { word: vocabOut(row, true) };
+}
+
+/** Mark today's word as already known; an untouched slot gets a fresh replacement word. */
+export async function markKnownAndReplace(user: AuthUser, lang: LangCode, slot: number) {
+  const { assignmentId, day, row } = await slotRow(user, lang, slot);
+  const q = db();
+  await setKnown(q, user.id, row.id, true);
+  if (row.status !== 'new') return { replaced: false };
+  const level = await userLevel(q, user.id, lang);
+  const exclude = new Set((await all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?', [user.id, `${lang}:%`])).map((r) => r.vocab_id));
+  for (const r of await all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM daily_words WHERE assignment_id = ?', [assignmentId])) exclude.add(r.vocab_id);
+  const [next] = pickDailyWords(await candidates(q, lang, level), { level, lowerLevels: levelsUpTo(lang, level), exclude, seed: `replace:${user.id}:${row.id}:${day}`, count: 1 });
+  if (!next) throw conflict('vocabulary_exhausted');
+  await tx(q, async (t) => {
+    await run(t, "UPDATE daily_words SET vocab_id = ?, replaced_vocab_id = ?, last_answer = NULL WHERE assignment_id = ? AND slot = ? AND status = 'new'", [next, row.id, assignmentId, slot]);
+    await markSeen(t, user.id, next, day);
+  });
+  return { replaced: true };
+}
+
+export async function setKnown(q: Q, userId: string, vocabId: string, known: boolean) {
+  const exists = await get(q, 'SELECT 1 FROM vocabulary WHERE id = ?', [vocabId]);
+  if (!exists) throw notFound();
+  const today = new Date().toISOString().slice(0, 10);
+  await run(q, `INSERT INTO user_vocab (user_id, vocab_id, first_seen_day, last_seen_day, known, known_at) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(user_id, vocab_id) DO UPDATE SET known = excluded.known, known_at = excluded.known_at`,
+    [userId, vocabId, today, today, known ? 1 : 0, known ? now() : null]);
+}

@@ -1,0 +1,1207 @@
+[
+ {
+  "id": "zh-她-components",
+  "vocabId": "zh:她:pronoun",
+  "kind": "components",
+  "sv": "她 = 女 (kvinna) + 也. Kvinnotecknet till vänster visar att det handlar om en hon.",
+  "en": "她 = 女 (woman) + 也. The woman component on the left tells you it is “she”.",
+  "parts": [
+   {
+    "part": "女",
+    "sv": "kvinna",
+    "en": "woman"
+   },
+   {
+    "part": "也",
+    "sv": "ljuddel (tā/yě)",
+    "en": "sound part (tā/yě)"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-她-compare",
+  "vocabId": "zh:她:pronoun",
+  "kind": "compare",
+  "sv": "他, 她 och 它 uttalas alla tā. Bara skriften skiljer dem: 亻 person (han), 女 kvinna (hon), 它 för saker och djur (den/det). I tal hör man ingen skillnad.",
+  "en": "他, 她 and 它 are all pronounced tā. Only the writing differs: 亻 person (he), 女 woman (she), 它 for things and animals (it). In speech there is no difference.",
+  "example": {
+   "text": "她是我们的女儿。",
+   "reading": "Tā shì wǒmen de nǚ'ér.",
+   "sv": "Hon är vår dotter.",
+   "en": "She is our daughter."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-他-components",
+  "vocabId": "zh:他:pronoun",
+  "kind": "components",
+  "sv": "他 = 亻 (person) + 也. Personradikalen 亻 är en stående människa sedd från sidan.",
+  "en": "他 = 亻 (person) + 也. The person radical 亻 is a standing figure seen from the side.",
+  "parts": [
+   {
+    "part": "亻",
+    "sv": "person",
+    "en": "person"
+   },
+   {
+    "part": "也",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-他-compare",
+  "vocabId": "zh:他:pronoun",
+  "kind": "compare",
+  "sv": "他 (han), 她 (hon) och 它 (den/det) låter likadant: tā. 他 används också när könet är okänt, och i 他们 om en blandad grupp.",
+  "en": "他 (he), 她 (she) and 它 (it) sound the same: tā. 他 is also used when gender is unknown, and in 他们 for a mixed group.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-它-compare",
+  "vocabId": "zh:它:pronoun",
+  "kind": "compare",
+  "sv": "它 är ”den/det” för djur och saker. Jämför 他 (han) och 她 (hon) – alla tre heter tā.",
+  "en": "它 is “it” for animals and things. Compare 他 (he) and 她 (she) – all three are tā.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-他们-grammar",
+  "vocabId": "zh:他们:pronoun",
+  "kind": "grammar",
+  "sv": "们 gör pronomen till plural: 我 → 我们 (vi), 你 → 你们 (ni), 他 → 他们 (de). 们 används inte efter siffror: 三个人, inte 三个人们.",
+  "en": "们 makes pronouns plural: 我 → 我们 (we), 你 → 你们 (you all), 他 → 他们 (they). It is not used after numbers: 三个人, not 三个人们.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-她们-compare",
+  "vocabId": "zh:她们:pronoun",
+  "kind": "compare",
+  "sv": "她们 är ”de” om en grupp med bara kvinnor. Är det minst en man i gruppen skriver man 他们. Båda uttalas tāmen.",
+  "en": "她们 is “they” for an all-female group. With at least one man in the group you write 他们. Both are pronounced tāmen.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-我们-components",
+  "vocabId": "zh:我们:pronoun",
+  "kind": "components",
+  "sv": "们 = 亻 (person) + 门 (mén, dörr) som ljuddel. Tänk: flera personer i dörröppningen – ”vi”.",
+  "en": "们 = 亻 (person) + 门 (mén, door) as the sound part. Think: several people in the doorway – “we”.",
+  "parts": [
+   {
+    "part": "亻",
+    "sv": "person",
+    "en": "person"
+   },
+   {
+    "part": "门",
+    "sv": "dörr (ljuddel men)",
+    "en": "door (sound part men)"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-你-components",
+  "vocabId": "zh:你:pronoun",
+  "kind": "components",
+  "sv": "你 = 亻 (person) + 尔. Personradikalen visar att det är ett pronomen för en människa: du.",
+  "en": "你 = 亻 (person) + 尔. The person radical marks a pronoun for a person: you.",
+  "parts": [
+   {
+    "part": "亻",
+    "sv": "person",
+    "en": "person"
+   },
+   {
+    "part": "尔",
+    "sv": "du (äldre skrift)",
+    "en": "you (older form)"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-您-components",
+  "vocabId": "zh:您:pronoun",
+  "kind": "components",
+  "sv": "您 = 你 + 心 (hjärta). Det artiga ”du/ni” har ett hjärta under – man tilltalar någon med respekt.",
+  "en": "您 = 你 + 心 (heart). The polite “you” has a heart underneath – you address someone with respect.",
+  "parts": [
+   {
+    "part": "你",
+    "sv": "du",
+    "en": "you"
+   },
+   {
+    "part": "心",
+    "sv": "hjärta",
+    "en": "heart"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-您-grammar",
+  "vocabId": "zh:您:pronoun",
+  "kind": "grammar",
+  "sv": "Använd 您 till äldre, kunder och personer du inte känner. Till vänner och jämnåriga räcker 你.",
+  "en": "Use 您 with older people, customers and people you do not know. With friends and peers 你 is enough.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-休息-components",
+  "vocabId": "zh:休息:verb",
+  "kind": "components",
+  "sv": "休 = 亻 (person) + 木 (träd). En person som lutar sig mot ett träd och vilar.",
+  "en": "休 = 亻 (person) + 木 (tree). A person leaning against a tree to rest.",
+  "parts": [
+   {
+    "part": "亻",
+    "sv": "person",
+    "en": "person"
+   },
+   {
+    "part": "木",
+    "sv": "träd",
+    "en": "tree"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-休息-etymology",
+  "vocabId": "zh:休息:verb",
+  "kind": "etymology",
+  "verified": true,
+  "sv": "Shuowen förklarar 休 som ”vila” och beskriver tecknet som en person som lutar sig mot ett träd (从人依木).",
+  "en": "The Shuowen glosses 休 as “to rest” and describes the character as a person leaning on a tree (从人依木).",
+  "source": "说文解字 (Shuowen Jiezi, Xu Shen, c. 100 CE; public domain): 「休，息止也。从人依木。」"
+ },
+ {
+  "id": "zh-休息-grammar",
+  "vocabId": "zh:休息:verb",
+  "kind": "grammar",
+  "sv": "休息 tar inget objekt. ”Vila en stund” blir 休息一下 eller 休息一会儿.",
+  "en": "休息 takes no object. “Rest for a while” is 休息一下 or 休息一会儿.",
+  "example": {
+   "text": "我们休息一会儿吧。",
+   "reading": "Wǒmen xiūxi yīhuìr ba.",
+   "en": "Let's take a rest for a while."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-看-components",
+  "vocabId": "zh:看:verb",
+  "kind": "components",
+  "sv": "看 = 手 (hand, ihoptryckt överst) + 目 (öga). En hand över ögonen när man spanar ut i fjärran.",
+  "en": "看 = 手 (hand, compressed on top) + 目 (eye). A hand shading the eyes while looking into the distance.",
+  "parts": [
+   {
+    "part": "手",
+    "sv": "hand",
+    "en": "hand"
+   },
+   {
+    "part": "目",
+    "sv": "öga",
+    "en": "eye"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-看-etymology",
+  "vocabId": "zh:看:verb",
+  "kind": "etymology",
+  "verified": true,
+  "sv": "Shuowen beskriver 看 som en hand ovanför ett öga (从手下目).",
+  "en": "The Shuowen describes 看 as a hand above an eye (从手下目).",
+  "source": "说文解字 (Shuowen Jiezi, Xu Shen, c. 100 CE; public domain): 「看，睎也。从手下目。」"
+ },
+ {
+  "id": "zh-看-compare",
+  "vocabId": "zh:看:verb",
+  "kind": "compare",
+  "sv": "看 är att titta (en handling). 看见 och 看到 betyder att man faktiskt ser något – resultatet. 我看了，可是没看见。= Jag tittade men såg inget.",
+  "en": "看 is to look (an action). 看见 and 看到 mean you actually see something – the result. 我看了，可是没看见。= I looked but did not see it.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-看见-grammar",
+  "vocabId": "zh:看见:verb",
+  "kind": "grammar",
+  "sv": "见 efter verbet visar resultat: 看见 (se), 听见 (höra). Nekas med 没: 我没看见他。",
+  "en": "见 after the verb shows the result: 看见 (see), 听见 (hear). Negate with 没: 我没看见他。",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-男-components",
+  "vocabId": "zh:男:adjective",
+  "kind": "components",
+  "sv": "男 = 田 (åker) + 力 (kraft). Den som arbetar med kraft på fältet.",
+  "en": "男 = 田 (field) + 力 (strength). The one who works with strength in the field.",
+  "parts": [
+   {
+    "part": "田",
+    "sv": "åker, fält",
+    "en": "field"
+   },
+   {
+    "part": "力",
+    "sv": "kraft",
+    "en": "strength"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-男-etymology",
+  "vocabId": "zh:男:adjective",
+  "kind": "etymology",
+  "verified": true,
+  "sv": "Shuowen: 男 är sammansatt av 田 och 力 och förklaras som att män använder sin kraft på fälten.",
+  "en": "The Shuowen: 男 is made of 田 and 力, explained as men using their strength in the fields.",
+  "source": "说文解字 (Shuowen Jiezi, Xu Shen, c. 100 CE; public domain): 「男，丈夫也。从田从力。言男用力於田也。」"
+ },
+ {
+  "id": "zh-女-visual",
+  "vocabId": "zh:女:adjective",
+  "kind": "visual",
+  "sv": "女 som en knäböjande gestalt med korsade armar. Du hittar den i 她, 妈, 好 och 姐.",
+  "en": "女 as a kneeling figure with crossed arms. You find it in 她, 妈, 好 and 姐.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-男人-compare",
+  "vocabId": "zh:男人:noun",
+  "kind": "compare",
+  "sv": "男人 (man) och 女人 (kvinna) byggs likadant: 男/女 + 人 (människa). Samma mönster: 男生/女生 (kille/tjej), 男朋友/女朋友.",
+  "en": "男人 (man) and 女人 (woman) are built the same way: 男/女 + 人 (person). Same pattern: 男生/女生, 男朋友/女朋友.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-好-components",
+  "vocabId": "zh:好:adjective",
+  "kind": "components",
+  "sv": "好 = 女 (kvinna) + 子 (barn). Minnesbild: en mamma med sitt barn – något gott.",
+  "en": "好 = 女 (woman) + 子 (child). Picture: a mother with her child – something good.",
+  "parts": [
+   {
+    "part": "女",
+    "sv": "kvinna",
+    "en": "woman"
+   },
+   {
+    "part": "子",
+    "sv": "barn",
+    "en": "child"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-好-grammar",
+  "vocabId": "zh:好:adjective",
+  "kind": "grammar",
+  "sv": "Ett adjektiv som ensamt predikat behöver oftast 很: 我很好 (jag mår bra). Utan 很 låter det som en jämförelse.",
+  "en": "An adjective as the whole predicate usually needs 很: 我很好 (I am fine). Without 很 it sounds like a comparison.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-好-grammar-2",
+  "vocabId": "zh:好:adjective",
+  "kind": "grammar",
+  "sv": "好 + verb = ”bra/lätt att …”: 好吃 (god att äta), 好看 (snygg), 好听 (skön att höra).",
+  "en": "好 + verb = “good/easy to …”: 好吃 (tasty), 好看 (good-looking), 好听 (pleasant to hear).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-好吃-components",
+  "vocabId": "zh:好吃:adjective",
+  "kind": "components",
+  "sv": "好吃 = 好 (bra) + 吃 (äta): bra att äta, alltså god. Jämför 好看 (snygg) och 好喝 (god att dricka).",
+  "en": "好吃 = 好 (good) + 吃 (eat): good to eat, i.e. tasty. Compare 好看 (good-looking) and 好喝 (nice to drink).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-好看-components",
+  "vocabId": "zh:好看:adjective",
+  "kind": "components",
+  "sv": "好看 = 好 (bra) + 看 (titta): bra att titta på, alltså snygg eller sevärd.",
+  "en": "好看 = 好 (good) + 看 (look): good to look at, i.e. good-looking or worth watching.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-爱-compare",
+  "vocabId": "zh:爱:verb",
+  "kind": "compare",
+  "sv": "Förenklade 爱 saknar 心 (hjärta), som finns mitt i det traditionella 愛. Minnesbild: kärleken har tappat sitt hjärta.",
+  "en": "Simplified 爱 lacks the 心 (heart) found in the middle of traditional 愛. Picture: love has lost its heart.",
+  "parts": [
+   {
+    "part": "爫",
+    "sv": "hand ovanifrån",
+    "en": "hand from above"
+   },
+   {
+    "part": "冖",
+    "sv": "tak",
+    "en": "cover"
+   },
+   {
+    "part": "友",
+    "sv": "vän",
+    "en": "friend"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-爱-compare-2",
+  "vocabId": "zh:爱:verb",
+  "kind": "compare",
+  "sv": "爱 är starkt: älska. För ”tycka om” och ”gilla” säger man oftast 喜欢.",
+  "en": "爱 is strong: love. For “like” you usually say 喜欢.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-想-components",
+  "vocabId": "zh:想:verb",
+  "kind": "components",
+  "sv": "想 = 相 + 心 (hjärta). 相 (木 träd + 目 öga) ger ljudet xiang; 心 visar att det sker i tanken.",
+  "en": "想 = 相 + 心 (heart). 相 (木 tree + 目 eye) gives the sound xiang; 心 shows it happens in the mind.",
+  "parts": [
+   {
+    "part": "相",
+    "sv": "ljuddel (xiāng)",
+    "en": "sound part (xiāng)"
+   },
+   {
+    "part": "心",
+    "sv": "hjärta, sinne",
+    "en": "heart, mind"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-想-compare",
+  "vocabId": "zh:想:verb",
+  "kind": "compare",
+  "sv": "想 + verb = ”skulle vilja”, mjukare än 要 + verb (”vill, ska”). 我想喝茶 är en önskan; 我要喝茶 låter bestämt.",
+  "en": "想 + verb = “would like to”, softer than 要 + verb (“want to, will”). 我想喝茶 is a wish; 我要喝茶 sounds decided.",
+  "example": {
+   "text": "你想吃什么？",
+   "reading": "Nǐ xiǎng chī shénme?",
+   "en": "What do you want to eat?"
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-要-grammar",
+  "vocabId": "zh:要:verb",
+  "kind": "grammar",
+  "sv": "要 + substantiv = vill ha: 我要一杯茶. 要 + verb = vill eller ska: 我要走了 (jag ska gå nu).",
+  "en": "要 + noun = want: 我要一杯茶. 要 + verb = want to or be going to: 我要走了 (I am leaving now).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-喜欢-grammar",
+  "vocabId": "zh:喜欢:verb",
+  "kind": "grammar",
+  "sv": "喜欢 kan följas av ett substantiv eller ett verb: 我喜欢茶 / 我喜欢看电影. ”Tycker inte om” = 不喜欢.",
+  "en": "喜欢 can take a noun or a verb: 我喜欢茶 / 我喜欢看电影. “Don’t like” = 不喜欢.",
+  "example": {
+   "text": "我喜欢看电影。",
+   "reading": "Wǒ xǐhuan kàn diànyǐng.",
+   "en": "I like watching movies."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-会-grammar",
+  "vocabId": "zh:会:verb",
+  "kind": "grammar",
+  "sv": "会 används för inlärda färdigheter: sådant man har lärt sig, som att simma, köra bil eller tala ett språk.",
+  "en": "会 is for acquired abilities: things you have learned, like swimming, driving or speaking a language.",
+  "example": {
+   "text": "我会游泳。",
+   "reading": "Wǒ huì yóuyǒng.",
+   "sv": "Jag kan simma.",
+   "en": "I can swim."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-会-compare",
+  "vocabId": "zh:会:verb",
+  "kind": "compare",
+  "sv": "会 = kan (har lärt sig). 能 = kan (förmåga eller omständigheter tillåter). 可以 = får (tillåtelse). 我会游泳，可是今天不能游。= Jag kan simma, men i dag kan jag inte.",
+  "en": "会 = can (learned skill). 能 = can (ability or circumstances allow). 可以 = may (permission). 我会游泳，可是今天不能游。= I can swim, but today I can’t.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-会-grammar-2",
+  "vocabId": "zh:会:verb",
+  "kind": "grammar",
+  "sv": "会 betyder också ”kommer (troligen) att”: 明天会下雨 = det kommer nog att regna i morgon.",
+  "en": "会 also means “will (probably)”: 明天会下雨 = it will probably rain tomorrow.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-对-grammar",
+  "vocabId": "zh:对:preposition",
+  "kind": "grammar",
+  "sv": "对 har två huvudbetydelser. Som adjektiv: rätt (你说得对 – du har rätt). Som preposition: mot, för, gentemot (对身体好 – bra för kroppen).",
+  "en": "对 has two main uses. As an adjective: right, correct (你说得对 – you are right). As a preposition: to, towards, for (对身体好 – good for your health).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-对不起-association",
+  "vocabId": "zh:对不起:verb",
+  "kind": "association",
+  "sv": "Minnesbild: 对不起 som ”jag kan inte möta din blick” – 对 (vända sig mot) + 不起 (orkar inte). Det används för en riktig ursäkt: förlåt.",
+  "en": "Picture: 对不起 as “I can’t face you” – 对 (face) + 不起 (cannot manage). It is used for a real apology: sorry.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-是-grammar",
+  "vocabId": "zh:是:verb",
+  "kind": "grammar",
+  "sv": "是 kopplar bara ihop två substantiv: 我是学生. Med adjektiv används inte 是: 我很忙, inte 我是忙.",
+  "en": "是 links nouns only: 我是学生. With adjectives you do not use 是: 我很忙, not 我是忙.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-不-compare",
+  "vocabId": "zh:不:adverb",
+  "kind": "compare",
+  "sv": "不 nekar nutid, framtid och vanor: 我不喝咖啡. 没 nekar det som hänt och 有: 我没喝, 我没有钱.",
+  "en": "不 negates present, future and habits: 我不喝咖啡. 没 negates what has happened, and 有: 我没喝, 我没有钱.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-不-grammar",
+  "vocabId": "zh:不:adverb",
+  "kind": "grammar",
+  "sv": "Tonregel: 不 (bù) blir bú framför en fjärde ton: 不是 búshì, 不对 búduì.",
+  "en": "Tone rule: 不 (bù) becomes bú before a fourth tone: 不是 búshì, 不对 búduì.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-没-compare",
+  "vocabId": "zh:没:adverb",
+  "kind": "compare",
+  "sv": "没 nekar det förflutna och 有: 他没来 (han kom inte), 我没有时间. 不 nekar vanor och viljan: 他不来 (han tänker inte komma).",
+  "en": "没 negates the past and 有: 他没来 (he didn’t come), 我没有时间. 不 negates habits and intent: 他不来 (he won’t come).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-没有-grammar",
+  "vocabId": "zh:没有:verb",
+  "kind": "grammar",
+  "sv": "有 nekas alltid med 没, aldrig med 不: 没有 = inte ha / det finns inte.",
+  "en": "有 is always negated with 没, never with 不: 没有 = not have / there isn’t.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-有-grammar",
+  "vocabId": "zh:有:verb",
+  "kind": "grammar",
+  "sv": "有 betyder både ”ha” (我有一个哥哥) och ”det finns” (这里有人).",
+  "en": "有 means both “have” (我有一个哥哥) and “there is” (这里有人).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-在-grammar",
+  "vocabId": "zh:在:preposition",
+  "kind": "grammar",
+  "sv": "在 + plats = vara i/på eller göra något på en plats: 我在家, 我在家吃饭. 在 + verb = håller på att: 我在看书.",
+  "en": "在 + place = be at, or do something at a place: 我在家, 我在家吃饭. 在 + verb = be doing: 我在看书.",
+  "example": {
+   "text": "我现在在机场。",
+   "reading": "Wǒ xiànzài zài jīchǎng.",
+   "sv": "Nu är jag på flygplatsen.",
+   "en": "I'm at the airport now."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-很-grammar",
+  "vocabId": "zh:很:adverb",
+  "kind": "grammar",
+  "sv": "很 står ofta före ett adjektiv bara för att meningen ska fungera, och betyder då knappt ”mycket”: 我很好 = jag mår bra.",
+  "en": "很 often stands before an adjective just to complete the sentence, and then barely means “very”: 我很好 = I am fine.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-吗-grammar",
+  "vocabId": "zh:吗:particle",
+  "kind": "grammar",
+  "sv": "Sätt 吗 sist i ett påstående så blir det en ja/nej-fråga: 你忙 → 你忙吗？ Använd inte 吗 i frågor som redan har 什么, 谁 eller 哪.",
+  "en": "Put 吗 at the end of a statement to make a yes/no question: 你忙 → 你忙吗？ Do not use 吗 in questions that already have 什么, 谁 or 哪.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-吗-components",
+  "vocabId": "zh:吗:particle",
+  "kind": "components",
+  "sv": "吗 = 口 (mun) + 马 (häst, ljuddel mǎ). Munnen visar att det är ett talat ord, en partikel.",
+  "en": "吗 = 口 (mouth) + 马 (horse, sound part mǎ). The mouth marks a spoken word, a particle.",
+  "parts": [
+   {
+    "part": "口",
+    "sv": "mun",
+    "en": "mouth"
+   },
+   {
+    "part": "马",
+    "sv": "häst (ljuddel)",
+    "en": "horse (sound part)"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-妈妈-components",
+  "vocabId": "zh:妈妈:noun",
+  "kind": "components",
+  "sv": "妈 = 女 (kvinna) + 马 (häst, ljuddel mǎ). Jämför 吗 och 马: samma ljuddel, olika betydelse.",
+  "en": "妈 = 女 (woman) + 马 (horse, sound part mǎ). Compare 吗 and 马: same sound part, different meaning.",
+  "parts": [
+   {
+    "part": "女",
+    "sv": "kvinna",
+    "en": "woman"
+   },
+   {
+    "part": "马",
+    "sv": "häst (ljuddel)",
+    "en": "horse (sound part)"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-呢-grammar",
+  "vocabId": "zh:呢:particle",
+  "kind": "grammar",
+  "sv": "呢 efter ett substantiv frågar ”och …?”: 我很好，你呢？ = Jag mår bra, och du?",
+  "en": "呢 after a noun asks “and …?”: 我很好，你呢？ = I’m fine, and you?",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-吧-grammar",
+  "vocabId": "zh:吧:particle",
+  "kind": "grammar",
+  "sv": "吧 sist gör ett förslag: 我们走吧 (vi går väl). Det kan också be om bekräftelse: 你是学生吧？",
+  "en": "吧 at the end makes a suggestion: 我们走吧 (let’s go). It can also ask for confirmation: 你是学生吧？",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-的-grammar",
+  "vocabId": "zh:的:particle",
+  "kind": "grammar",
+  "sv": "的 visar tillhörighet och kopplar beskrivning till substantiv: 我的书 (min bok), 好看的衣服 (snygga kläder).",
+  "en": "的 shows possession and links a description to a noun: 我的书 (my book), 好看的衣服 (nice clothes).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-哪-compare",
+  "vocabId": "zh:哪:pronoun",
+  "kind": "compare",
+  "sv": "哪 (nǎ, vilken) och 那 (nà, den där) skiljer sig bara med 口 och tonen. Munnen till vänster = frågeordet.",
+  "en": "哪 (nǎ, which) and 那 (nà, that) differ only by 口 and the tone. The mouth on the left = the question word.",
+  "parts": [
+   {
+    "part": "口",
+    "sv": "mun",
+    "en": "mouth"
+   },
+   {
+    "part": "那",
+    "sv": "den där",
+    "en": "that"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-几-compare",
+  "vocabId": "zh:几:numeral",
+  "kind": "compare",
+  "sv": "几 frågar efter ett litet antal (oftast under tio) och tar räkneord: 几个人？ 多少 passar alla mängder: 多少钱？",
+  "en": "几 asks for a small number (usually under ten) and takes a measure word: 几个人？ 多少 suits any amount: 多少钱？",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-两-compare",
+  "vocabId": "zh:两:numeral",
+  "kind": "compare",
+  "sv": "Före räkneord säger man 两, inte 二: 两个人 (två personer). 二 används när man räknar och i tal: 一、二、三, 十二.",
+  "en": "Before measure words you say 两, not 二: 两个人 (two people). 二 is for counting and in numbers: 一、二、三, 十二.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-二-visual",
+  "vocabId": "zh:二:numeral",
+  "kind": "visual",
+  "sv": "一 är ett streck, 二 två streck och 三 tre streck.",
+  "en": "一 is one stroke, 二 two strokes and 三 three strokes.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-一-grammar",
+  "vocabId": "zh:一:numeral",
+  "kind": "grammar",
+  "sv": "Tonregel: 一 (yī) blir yí före en fjärde ton (一个 yí ge) och yì före andra toner (一天 yì tiān). När man räknar sägs yī.",
+  "en": "Tone rule: 一 (yī) becomes yí before a fourth tone (一个 yí ge) and yì before other tones (一天 yì tiān). When counting it is yī.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-吃-components",
+  "vocabId": "zh:吃:verb",
+  "kind": "components",
+  "sv": "吃 = 口 (mun) + 乞. Munnen visar att det handlar om att äta.",
+  "en": "吃 = 口 (mouth) + 乞. The mouth shows it is about eating.",
+  "parts": [
+   {
+    "part": "口",
+    "sv": "mun",
+    "en": "mouth"
+   },
+   {
+    "part": "乞",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-吃-grammar",
+  "vocabId": "zh:吃:verb",
+  "kind": "grammar",
+  "sv": "吃 används för mer än mat: 吃药 (ta medicin). Måltider: 吃饭 (äta, ordagrant ”äta ris”).",
+  "en": "吃 covers more than food: 吃药 (take medicine). Meals: 吃饭 (eat, literally “eat rice”).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-喝-components",
+  "vocabId": "zh:喝:verb",
+  "kind": "components",
+  "sv": "喝 = 口 (mun) + 曷 (ljuddel hé). Munnen igen: dricka.",
+  "en": "喝 = 口 (mouth) + 曷 (sound part hé). The mouth again: drink.",
+  "parts": [
+   {
+    "part": "口",
+    "sv": "mun",
+    "en": "mouth"
+   },
+   {
+    "part": "曷",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-听-components",
+  "vocabId": "zh:听:verb",
+  "kind": "components",
+  "sv": "听 = 口 (mun) + 斤. Det traditionella 聽 har 耳 (öra) – det förenklade tecknet tog bort örat.",
+  "en": "听 = 口 (mouth) + 斤. Traditional 聽 contains 耳 (ear) – the simplified form dropped the ear.",
+  "parts": [
+   {
+    "part": "口",
+    "sv": "mun",
+    "en": "mouth"
+   },
+   {
+    "part": "斤",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-听-compare",
+  "vocabId": "zh:听:verb",
+  "kind": "compare",
+  "sv": "听 = lyssna (handling), 听见/听到 = höra (resultat). Samma mönster som 看 och 看见.",
+  "en": "听 = listen (action), 听见/听到 = hear (result). Same pattern as 看 and 看见.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-说-components",
+  "vocabId": "zh:说:verb",
+  "kind": "components",
+  "sv": "说 = 讠 (tal, ord) + 兑. Radikalen 讠 finns i många ord om språk: 说, 话, 语, 请, 谢.",
+  "en": "说 = 讠 (speech) + 兑. The 讠 radical appears in many language words: 说, 话, 语, 请, 谢.",
+  "parts": [
+   {
+    "part": "讠",
+    "sv": "tal, ord",
+    "en": "speech"
+   },
+   {
+    "part": "兑",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-说-grammar",
+  "vocabId": "zh:说:verb",
+  "kind": "grammar",
+  "sv": "Tala ett språk: 说 + språket: 我说汉语. ”Säga till någon” = 跟/对 + person + 说.",
+  "en": "Speak a language: 说 + language: 我说汉语. “Say to someone” = 跟/对 + person + 说.",
+  "example": {
+   "text": "我不会说汉语。",
+   "reading": "Wǒ bù huì shuō Hànyǔ.",
+   "en": "I do not speak Chinese."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-谢谢-components",
+  "vocabId": "zh:谢谢:verb",
+  "kind": "components",
+  "sv": "谢 = 讠 (tal) + 射. Ett tack är något man säger, därför talradikalen. Svaret är 不客气 (varsågod).",
+  "en": "谢 = 讠 (speech) + 射. Thanks are spoken, hence the speech radical. The reply is 不客气 (you’re welcome).",
+  "parts": [
+   {
+    "part": "讠",
+    "sv": "tal",
+    "en": "speech"
+   },
+   {
+    "part": "射",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-学-components",
+  "vocabId": "zh:学:verb",
+  "kind": "components",
+  "sv": "学 = ⺍ + 冖 (tak) + 子 (barn). Minnesbild: ett barn under ett tak, i skolan.",
+  "en": "学 = ⺍ + 冖 (cover) + 子 (child). Picture: a child under a roof, at school.",
+  "parts": [
+   {
+    "part": "⺍",
+    "sv": "överdel",
+    "en": "top"
+   },
+   {
+    "part": "冖",
+    "sv": "tak",
+    "en": "cover"
+   },
+   {
+    "part": "子",
+    "sv": "barn",
+    "en": "child"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-学习-compare",
+  "vocabId": "zh:学习:verb",
+  "kind": "compare",
+  "sv": "学 och 学习 betyder båda att lära sig. 学 tar gärna ett direkt objekt (学汉语), 学习 står ofta ensamt: 我在学习 (jag pluggar).",
+  "en": "学 and 学习 both mean study/learn. 学 readily takes an object (学汉语); 学习 often stands alone: 我在学习 (I’m studying).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-字-components",
+  "vocabId": "zh:字:noun",
+  "kind": "components",
+  "sv": "字 = 宀 (tak) + 子 (barn). Jämför 学: barn och tecken hör ihop i skolan.",
+  "en": "字 = 宀 (roof) + 子 (child). Compare 学: children and characters belong together at school.",
+  "parts": [
+   {
+    "part": "宀",
+    "sv": "tak",
+    "en": "roof"
+   },
+   {
+    "part": "子",
+    "sv": "barn",
+    "en": "child"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-汉字-components",
+  "vocabId": "zh:汉字:noun",
+  "kind": "components",
+  "sv": "汉字 = 汉 (han-kinesisk) + 字 (skrivtecken): kinesiska tecken. Samma 汉 som i 汉语 (kinesiska språket).",
+  "en": "汉字 = 汉 (Han Chinese) + 字 (written character): Chinese characters. The same 汉 as in 汉语 (the Chinese language).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-家里-components",
+  "vocabId": "zh:家里:noun",
+  "kind": "components",
+  "sv": "家 = 宀 (tak) + 豕 (gris). Ett tak med en gris under: hemmet.",
+  "en": "家 = 宀 (roof) + 豕 (pig). A roof with a pig underneath: the home.",
+  "parts": [
+   {
+    "part": "宀",
+    "sv": "tak",
+    "en": "roof"
+   },
+   {
+    "part": "豕",
+    "sv": "gris",
+    "en": "pig"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-国家-components",
+  "vocabId": "zh:国家:noun",
+  "kind": "components",
+  "sv": "国 = 囗 (inhägnad) + 玉 (jade). Minnesbild: en skatt innanför gränsen. 国家 = land + hem: en stat.",
+  "en": "国 = 囗 (enclosure) + 玉 (jade). Picture: a treasure inside the borders. 国家 = country + home: a state.",
+  "parts": [
+   {
+    "part": "囗",
+    "sv": "inhägnad, gräns",
+    "en": "enclosure"
+   },
+   {
+    "part": "玉",
+    "sv": "jade",
+    "en": "jade"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-树-components",
+  "vocabId": "zh:树:noun",
+  "kind": "components",
+  "sv": "树 = 木 (träd) + 对. Trädkomponenten 木 till vänster finns i många ord om trä och växter.",
+  "en": "树 = 木 (tree) + 对. The tree component 木 on the left appears in many words for wood and plants.",
+  "parts": [
+   {
+    "part": "木",
+    "sv": "träd",
+    "en": "tree"
+   },
+   {
+    "part": "对",
+    "sv": "ljuddel",
+    "en": "sound part"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-明天-components",
+  "vocabId": "zh:明天:noun",
+  "kind": "components",
+  "sv": "明 = 日 (sol) + 月 (måne): ljust. 明天 = ”den ljusa dagen”, i morgon.",
+  "en": "明 = 日 (sun) + 月 (moon): bright. 明天 = “the bright day”, tomorrow.",
+  "parts": [
+   {
+    "part": "日",
+    "sv": "sol",
+    "en": "sun"
+   },
+   {
+    "part": "月",
+    "sv": "måne",
+    "en": "moon"
+   }
+  ],
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-明天-compare",
+  "vocabId": "zh:明天:noun",
+  "kind": "compare",
+  "sv": "昨天 (i går) – 今天 (i dag) – 明天 (i morgon). Samma mönster för år: 去年 – 今年 – 明年.",
+  "en": "昨天 (yesterday) – 今天 (today) – 明天 (tomorrow). Same pattern for years: 去年 – 今年 – 明年.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-今天-compare",
+  "vocabId": "zh:今天:noun",
+  "kind": "compare",
+  "sv": "今 = nu. 今天 (i dag), 今年 (i år). Jämför 明天 (i morgon) och 昨天 (i går).",
+  "en": "今 = now. 今天 (today), 今年 (this year). Compare 明天 (tomorrow) and 昨天 (yesterday).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-明白-components",
+  "vocabId": "zh:明白:verb",
+  "kind": "components",
+  "sv": "明白 = 明 (ljus) + 白 (vit, klar). Något blir ljust och klart – man förstår.",
+  "en": "明白 = 明 (bright) + 白 (white, clear). Something becomes bright and clear – you understand.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-上午-compare",
+  "vocabId": "zh:上午:noun",
+  "kind": "compare",
+  "sv": "午 = middag (klockan tolv). 上午 = före tolv (förmiddag), 中午 = mitt på dagen, 下午 = efter tolv (eftermiddag).",
+  "en": "午 = noon. 上午 = before noon (morning), 中午 = midday, 下午 = after noon (afternoon).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-下午-compare",
+  "vocabId": "zh:下午:noun",
+  "kind": "compare",
+  "sv": "上 och 下 betyder också ”förra/första” och ”nästa/senare”: 上午/下午, 上次/下次 (förra/nästa gång).",
+  "en": "上 and 下 also mean “earlier” and “later”: 上午/下午, 上次/下次 (last/next time).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-早上-compare",
+  "vocabId": "zh:早上:noun",
+  "kind": "compare",
+  "sv": "早上 (morgon) – 上午 (förmiddag) – 中午 (middag) – 下午 (eftermiddag) – 晚上 (kväll).",
+  "en": "早上 (early morning) – 上午 (morning) – 中午 (noon) – 下午 (afternoon) – 晚上 (evening).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-人-visual",
+  "vocabId": "zh:人:noun",
+  "kind": "visual",
+  "sv": "人 är en människa som går – två ben i ett kliv.",
+  "en": "人 is a person walking – two legs mid-stride.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-大-visual",
+  "vocabId": "zh:大:adjective",
+  "kind": "visual",
+  "sv": "大 är 人 med armarna utsträckta – ”så här stor!”.",
+  "en": "大 is 人 with arms stretched out – “this big!”.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-口-visual",
+  "vocabId": "zh:口:classifier",
+  "kind": "visual",
+  "sv": "口 är en öppen mun. Som räkneord räknar det personer i ett hushåll: 我家有四口人.",
+  "en": "口 is an open mouth. As a measure word it counts people in a household: 我家有四口人.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-手-visual",
+  "vocabId": "zh:手:noun",
+  "kind": "visual",
+  "sv": "手 är en hand med fingrar som sticker ut. Som komponent blir den smal: 扌 (i 打, 找).",
+  "en": "手 is a hand with fingers sticking out. As a component it narrows to 扌 (in 打, 找).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-月-visual",
+  "vocabId": "zh:月:noun",
+  "kind": "visual",
+  "sv": "月 som en halvmåne på högkant. Samma tecken betyder månad: 一月 (januari).",
+  "en": "月 as a crescent moon standing upright. The same character means month: 一月 (January).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-雨-visual",
+  "vocabId": "zh:雨:noun",
+  "kind": "visual",
+  "sv": "雨 är ett moln eller tak med regndroppar under. Toppen 雨 finns i väderord som 雪 (snö).",
+  "en": "雨 is a cloud or roof with raindrops beneath. The 雨 top appears in weather words like 雪 (snow).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-中-visual",
+  "vocabId": "zh:中:noun",
+  "kind": "visual",
+  "sv": "中 är en pil rakt genom mitten av en ruta – mitt, i. 中国 = Mittens rike.",
+  "en": "中 is an arrow straight through the middle of a box – middle, in. 中国 = the Middle Kingdom.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-回-visual",
+  "vocabId": "zh:回:verb",
+  "kind": "visual",
+  "sv": "回 är en ruta i en ruta – man går runt och kommer tillbaka. 回家 = gå hem.",
+  "en": "回 is a box inside a box – you go round and come back. 回家 = go home.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-小-visual",
+  "vocabId": "zh:小:adjective",
+  "kind": "visual",
+  "sv": "小 som ett litet streck med två korn på sidorna – något smått som delas.",
+  "en": "小 as a small stroke with two grains at its sides – something tiny being divided.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-电脑-components",
+  "vocabId": "zh:电脑:noun",
+  "kind": "components",
+  "sv": "电脑 = 电 (el) + 脑 (hjärna): en elektrisk hjärna, dator.",
+  "en": "电脑 = 电 (electric) + 脑 (brain): an electric brain, a computer.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-电视-components",
+  "vocabId": "zh:电视:noun",
+  "kind": "components",
+  "sv": "电视 = 电 (el) + 视 (titta, syn): tv.",
+  "en": "电视 = 电 (electric) + 视 (view): television.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-电话-components",
+  "vocabId": "zh:电话:noun",
+  "kind": "components",
+  "sv": "电话 = 电 (el) + 话 (tal): telefon. 打电话 = ringa.",
+  "en": "电话 = 电 (electric) + 话 (speech): telephone. 打电话 = make a call.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-手机-components",
+  "vocabId": "zh:手机:noun",
+  "kind": "components",
+  "sv": "手机 = 手 (hand) + 机 (maskin): en maskin i handen, mobil.",
+  "en": "手机 = 手 (hand) + 机 (machine): a machine in your hand, a mobile phone.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-飞机-components",
+  "vocabId": "zh:飞机:noun",
+  "kind": "components",
+  "sv": "飞机 = 飞 (flyga) + 机 (maskin): flygplan.",
+  "en": "飞机 = 飞 (fly) + 机 (machine): aeroplane.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-火车-components",
+  "vocabId": "zh:火车:noun",
+  "kind": "components",
+  "sv": "火车 = 火 (eld) + 车 (fordon). Minnesbild: elden i ett gammalt ånglok.",
+  "en": "火车 = 火 (fire) + 车 (vehicle). Picture: the fire in an old steam engine.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-汽车-components",
+  "vocabId": "zh:汽车:noun",
+  "kind": "components",
+  "sv": "汽车 = 汽 (ånga, gas) + 车 (fordon): bil. Jämför 火车 (tåg).",
+  "en": "汽车 = 汽 (steam, gas) + 车 (vehicle): car. Compare 火车 (train).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-再见-components",
+  "vocabId": "zh:再见:verb",
+  "kind": "components",
+  "sv": "再见 = 再 (igen) + 见 (se): vi ses igen, hej då.",
+  "en": "再见 = 再 (again) + 见 (see): see you again, goodbye.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-朋友-grammar",
+  "vocabId": "zh:朋友:noun",
+  "kind": "grammar",
+  "sv": "朋友 (vän) blir 男朋友 (pojkvän) och 女朋友 (flickvän) med 男/女 framför.",
+  "en": "朋友 (friend) becomes 男朋友 (boyfriend) and 女朋友 (girlfriend) with 男/女 in front.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-知道-compare",
+  "vocabId": "zh:知道:verb",
+  "kind": "compare",
+  "sv": "知道 = veta (fakta): 我知道他在哪里. 认识 = känna (en person eller ett tecken): 我认识他.",
+  "en": "知道 = know (facts): 我知道他在哪里. 认识 = know (a person or a character): 我认识他.",
+  "example": {
+   "text": "我知道她在哪里。",
+   "reading": "Wǒ zhīdào tā zài nǎlǐ.",
+   "sv": "Jag vet var hon är.",
+   "en": "I know where she is."
+  },
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-睡觉-grammar",
+  "vocabId": "zh:睡觉:verb",
+  "kind": "grammar",
+  "sv": "睡觉 är ett verb + objekt-ord. Därför: 睡了八个小时的觉 eller enklare 睡了八个小时.",
+  "en": "睡觉 is a verb + object word. So: 睡了八个小时的觉, or simply 睡了八个小时.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-起床-components",
+  "vocabId": "zh:起床:verb",
+  "kind": "components",
+  "sv": "起床 = 起 (resa sig) + 床 (säng): gå upp ur sängen. Jämför 睡觉 (sova).",
+  "en": "起床 = 起 (rise) + 床 (bed): get out of bed. Compare 睡觉 (sleep).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-来-compare",
+  "vocabId": "zh:来:verb",
+  "kind": "compare",
+  "sv": "来 = komma (hit, mot den som talar). 去 = gå/åka (dit, bort från den som talar). 你来吗？ – 我去！",
+  "en": "来 = come (here, towards the speaker). 去 = go (there, away from the speaker). 你来吗？ – 我去！",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-去-grammar",
+  "vocabId": "zh:去:verb",
+  "kind": "grammar",
+  "sv": "去 + plats direkt, utan preposition: 我去学校 (jag går till skolan). 去 + verb = gå för att: 去吃饭.",
+  "en": "去 + place directly, no preposition: 我去学校 (I go to school). 去 + verb = go to do: 去吃饭.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-给-grammar",
+  "vocabId": "zh:给:preposition",
+  "kind": "grammar",
+  "sv": "给 är både verb (ge: 给我一本书) och preposition (till/åt: 给我打电话 – ring mig).",
+  "en": "给 is both a verb (give: 给我一本书) and a preposition (to/for: 给我打电话 – call me).",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-什么-grammar",
+  "vocabId": "zh:什么:pronoun",
+  "kind": "grammar",
+  "sv": "Frågeord står där svaret ska stå: 你吃什么？ – 我吃米饭. Inget 吗 behövs.",
+  "en": "Question words stand where the answer goes: 你吃什么？ – 我吃米饭. No 吗 needed.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-谁-grammar",
+  "vocabId": "zh:谁:pronoun",
+  "kind": "grammar",
+  "sv": "谁 står där svaret ska stå: 他是谁？ – 他是我朋友. 谁 = 讠 (tal) + 隹.",
+  "en": "谁 stands where the answer goes: 他是谁？ – 他是我朋友. 谁 = 讠 (speech) + 隹.",
+  "source": "Ordlek (hand-written)"
+ },
+ {
+  "id": "zh-这-compare",
+  "vocabId": "zh:这:pronoun",
+  "kind": "compare",
+  "sv": "这 (zhè) = den här, nära. 那 (nà) = den där, långt bort. 这个/那个 med räkneord.",
+  "en": "这 (zhè) = this, near. 那 (nà) = that, far. 这个/那个 with a measure word.",
+  "source": "Ordlek (hand-written)"
+ }
+]

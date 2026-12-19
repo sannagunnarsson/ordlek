@@ -1,0 +1,238 @@
+@import '@fontsource-variable/bricolage-grotesque';
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Ordlek design tokens. One system; each target language swaps the palette.
+   Ink + paper + one loud accent, chunky shapes, line-drawn characters.
+--------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-cjk: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans JP', 'Microsoft YaHei', sans-serif;
+
+  --color-ink: #1d1d1b;
+  --color-ink-soft: #4a4a45;
+  --color-good: #2f7d4a;
+  --color-bad: #b3362a;
+  --color-line: color-mix(in oklab, var(--color-ink) 14%, transparent);
+
+  --radius-pill: 999px;
+  --radius-chunk: 28px;
+  --radius-soft: 16px;
+}
+
+/* `inline` so utilities reference the per-language variables directly and nested [data-lang] scopes re-theme. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-second: var(--second);
+  --color-deep: var(--deep);
+}
+
+:root,
+[data-lang='sv'] {
+  --paper: #f3f7e6;
+  --paper-deep: #e4edc8;
+  --accent: #c6e35a;
+  --accent-ink: #1d1d1b;
+  --second: #8fb7d9;
+  --deep: #2e5b3b;
+  /* scene: forest green, falu red, warm yellow, lake */
+  --scene-a: #2e5b3b;
+  --scene-b: #a8322b;
+  --scene-c: #f2c14e;
+  --scene-d: #8fb7d9;
+  --scene-sky: #eef4dc;
+}
+[data-lang='fr'] {
+  --paper: #f5f2ff;
+  --paper-deep: #e6e0fb;
+  --accent: #9d8df1;
+  --accent-ink: #1d1d1b;
+  --second: #f6eda0;
+  --deep: #4b3aa8;
+  /* scene: navy, burgundy, butter, slate */
+  --scene-a: #26305c;
+  --scene-b: #7a1f35;
+  --scene-c: #f6e48f;
+  --scene-d: #b9c3d6;
+  --scene-sky: #ece8fb;
+}
+[data-lang='ja'] {
+  --paper: #fbf8ec;
+  --paper-deep: #eee8d2;
+  --accent: #cfe2f4;
+  --accent-ink: #1d1d1b;
+  --second: #47688f;
+  --deep: #2f4a6b;
+  /* scene: indigo, muted vermilion, sun, pale blue */
+  --scene-a: #263d6b;
+  --scene-b: #c8553d;
+  --scene-c: #e9a07a;
+  --scene-d: #cfe2f4;
+  --scene-sky: #f4efdf;
+}
+[data-lang='zh'] {
+  --paper: #fff5ea;
+  --paper-deep: #fbe4cc;
+  --accent: #f29a4a;
+  --accent-ink: #1d1d1b;
+  --second: #5dc7b3;
+  --deep: #a5461b;
+  /* scene: jade, terracotta, lantern orange, ink grey */
+  --scene-a: #3f8f7c;
+  --scene-b: #b9552d;
+  --scene-c: #f29a4a;
+  --scene-d: #8a8a80;
+  --scene-sky: #fbefe0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 400ms ease;
+}
+body {
+  min-height: 100dvh;
+  font-size: 16px;
+  line-height: 1.5;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* CJK text keeps its own glyphs and a touch more line height */
+.cjk,
+:lang(zh),
+:lang(ja) {
+  font-family: var(--font-cjk);
+}
+ruby rt {
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Focus that is always visible on paper and on ink */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--accent);
+  border-radius: 12px;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  user-select: none;
+  transition: transform 120ms ease, background-color 120ms ease;
+  &:disabled { cursor: not-allowed; opacity: 0.4; }
+  &:active:not(:disabled) { transform: scale(0.97); }
+}
+@utility btn-ink {
+  @apply btn bg-ink text-paper;
+}
+@utility btn-accent {
+  @apply btn bg-accent text-accent-ink ring-2 ring-ink;
+}
+@utility btn-ghost {
+  @apply btn ring-2 ring-ink/80 hover:bg-paper-deep;
+}
+@utility btn-quiet {
+  @apply btn px-3 py-2 underline decoration-2 underline-offset-4 hover:decoration-accent;
+}
+@utility field {
+  @apply w-full rounded-2xl border-2 border-ink bg-white/70 px-4 py-3 text-lg placeholder:text-ink-soft/60 focus:bg-white;
+}
+@utility label {
+  @apply mb-1.5 block font-semibold;
+}
+@utility panel {
+  @apply rounded-[var(--radius-chunk)] bg-white/60 ring-1 ring-line;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ring-1 ring-ink/25;
+}
+
+/* The "word ticket": ink card with a notch, the one loud element */
+.ticket {
+  position: relative;
+  background: var(--color-ink);
+  color: #fbfaf5;
+  border-radius: var(--radius-chunk);
+  --notch: 18px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.wave-divider {
+  height: 14px;
+  background: radial-gradient(circle at 10px -4px, transparent 12px, var(--color-ink) 13px, var(--color-ink) 14px, transparent 15px) 0 0 / 20px 14px repeat-x;
+  opacity: 0.25;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.92) rotate(-2deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-6deg); }
+  60% { transform: rotate(4deg); }
+}
+.anim-pop { animation: pop-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.anim-wobble { animation: wobble 500ms ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Programmatic focus targets (live result regions) shouldn't draw the keyboard focus ring. */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Mascot reactions: one small motion per reaction (disabled by the reduced-motion rule above) */
+@keyframes mascot-hop {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-8%) rotate(-3deg); }
+  60% { transform: translateY(0) rotate(2deg); }
+}
+@keyframes mascot-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes confetti-fall {
+  from { transform: translateY(-6px); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(6px); opacity: 1; }
+}
+.mascot-hop { animation: mascot-hop 700ms cubic-bezier(0.3, 1.4, 0.5, 1) 1; transform-origin: 50% 90%; }
+.mascot-sway { animation: mascot-sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.mascot-wave { animation: mascot-wave 1.2s ease-in-out 2; transform-origin: 50% 90%; }
+.mascot-confetti { animation: confetti-fall 900ms ease-out both; }

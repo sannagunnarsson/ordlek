@@ -1,0 +1,17 @@
+node_modules
+dist
+*.db
+*.db-*
+.env
+.env.local
+data/raw
+test-results
+playwright-report
+.DS_Store
+e2e.db
+*.tsbuildinfo
+
+# local only
+inspo/
+.claude/
+*.log

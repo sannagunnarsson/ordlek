@@ -1,0 +1,3 @@
+Illustrations: Microsoft Fluent Emoji (Flat style), https://github.com/microsoft/fluentui-emoji
+Copyright (c) Microsoft Corporation. Licensed under the MIT License.
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE

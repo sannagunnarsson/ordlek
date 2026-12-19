@@ -1,0 +1,70 @@
+import { Hono } from 'hono';
+import { secureHeaders } from 'hono/secure-headers';
+import { HttpError } from './http.ts';
+import { account } from './routes/account.ts';
+import { play } from './routes/play.ts';
+import { social } from './routes/social.ts';
+import { practice } from './routes/practice.ts';
+import { lexicon } from './routes/lexicon.ts';
+import { input } from './routes/input.ts';
+import { all, db } from './db.ts';
+import { getProvider } from './ai/index.ts';
+import { LANGUAGES } from '../shared/languages.ts';
+
+export function buildApp() {
+  const app = new Hono();
+  app.use('*', secureHeaders({
+    // Everything is self-hosted (fonts, illustrations, scripts). 'unsafe-inline' styles only for React style attributes.
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'],
+      fontSrc: ["'self'", 'data:'], connectSrc: ["'self'"], manifestSrc: ["'self'"], workerSrc: ["'self'"],
+      objectSrc: ["'none'"], baseUri: ["'self'"], frameAncestors: ["'none'"], formAction: ["'self'"],
+    },
+  }));
+
+  // CSRF guard: state-changing API calls must be same-origin JSON requests.
+  app.use('/api/*', async (c, next) => {
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+      const ct = c.req.header('content-type') ?? '';
+      const origin = c.req.header('origin');
+      // Behind a proxy (Vite in dev, a platform edge in prod) the original host arrives as X-Forwarded-Host.
+      // A cross-site page can't set that header on a JSON request without a CORS preflight, which we never allow.
+      const hosts = [c.req.header('x-forwarded-host'), c.req.header('host')].filter(Boolean).map((h) => h!.split(',')[0].trim());
+      if (!ct.includes('application/json')) return c.json({ error: 'json_required' }, 415);
+      let originHost: string | null = null;
+      try {
+        originHost = origin ? new URL(origin).host : null;
+      } catch {
+        originHost = 'invalid'; // e.g. "null" from sandboxed frames
+      }
+      if (originHost && hosts.length && !hosts.includes(originHost)) return c.json({ error: 'cross_origin' }, 403);
+    }
+    await next();
+  });
+
+  app.get('/api/meta', async (c) => {
+    const p = getProvider();
+    const counts = await all<{ lang: string; n: number }>(db(), 'SELECT lang, COUNT(*) AS n FROM vocabulary GROUP BY lang');
+    const sources = await all(db(), 'SELECT id, name, url, license, license_url AS licenseUrl, attribution, used_for AS usedFor FROM vocab_sources');
+    return c.json({
+      ai: p ? { provider: p.name, model: p.model } : null,
+      languages: Object.values(LANGUAGES).map((l) => ({ ...l, words: Number(counts.find((x) => x.lang === l.code)?.n ?? 0) })),
+      sources,
+    });
+  });
+
+  app.route('/api', account);
+  app.route('/api', play);
+  app.route('/api', social);
+  app.route('/api', practice);
+  app.route('/api', lexicon);
+  app.route('/api', input);
+
+  app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
+  app.onError((err, c) => {
+    if (err instanceof HttpError) return c.json({ error: err.code, detail: err.detail ?? null }, err.status as 400);
+    console.error('[api]', c.req.method, c.req.path, err instanceof Error ? err.message : err);
+    return c.json({ error: 'server_error' }, 500);
+  });
+  return app;
+}
