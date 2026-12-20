@@ -165,11 +165,13 @@ async function markSeen(q: Q, userId: string, vocabId: string, day: string) {
 export async function todayWords(user: AuthUser, lang: LangCode) {
   const { assignmentId, day } = await ensureAssignment(user, lang);
   const q = db();
-  const assignment = await get<{ source: string; group_id: string | null; level: string }>(q, 'SELECT source, group_id, level FROM daily_assignments WHERE id = ?', [assignmentId]);
-  const rows = await all<VocabRow & { slot: number; status: string; last_answer: string | null; replaced_vocab_id: string | null }>(
-    q, `SELECT dw.slot, dw.status, dw.last_answer, dw.replaced_vocab_id, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id
-         WHERE dw.assignment_id = ? ORDER BY dw.slot`, [assignmentId],
-  );
+  const [assignment, rows] = await Promise.all([
+    get<{ source: string; group_id: string | null; level: string }>(q, 'SELECT source, group_id, level FROM daily_assignments WHERE id = ?', [assignmentId]),
+    all<VocabRow & { slot: number; status: string; last_answer: string | null; replaced_vocab_id: string | null }>(
+      q, `SELECT dw.slot, dw.status, dw.last_answer, dw.replaced_vocab_id, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id
+           WHERE dw.assignment_id = ? ORDER BY dw.slot`, [assignmentId],
+    ),
+  ]);
   // Words dictated by a group are labelled as the group's, distinct from the user's personal daily words.
   const groupName = assignment?.group_id ? (await get<{ name: string }>(q, 'SELECT name FROM groups WHERE id = ?', [assignment.group_id]))?.name ?? null : null;
   return {

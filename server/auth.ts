@@ -83,14 +83,15 @@ export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
 export async function rateLimit(key: string, limit: number, windowSec: number) {
   const nowSec = Math.floor(Date.now() / 1000);
   const windowStart = nowSec - (nowSec % windowSec);
-  await run(
+  // One round trip (upsert + RETURNING) instead of write-then-read: halves remote requests on Turso.
+  const row = await get<{ count: number }>(
     db(),
     `INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)
      ON CONFLICT(key) DO UPDATE SET count = CASE WHEN window_start = excluded.window_start THEN count + 1 ELSE 1 END,
-                                    window_start = excluded.window_start`,
+                                    window_start = excluded.window_start
+     RETURNING count`,
     [key, windowStart],
   );
-  const row = await get<{ count: number }>(db(), 'SELECT count FROM rate_limits WHERE key = ?', [key]);
   if ((row?.count ?? 0) > limit) throw new HttpError(429, 'rate_limited');
 }
 

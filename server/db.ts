@@ -7,7 +7,59 @@ import { fileURLToPath } from 'node:url';
 export type Row = Record<string, unknown>;
 export type Q = Client | Transaction;
 
-export function makeClient(url = process.env.DATABASE_URL ?? 'file:ordlek.db', authToken = process.env.DATABASE_AUTH_TOKEN): Client {
+// --- configuration -------------------------------------------------------------------------------------------------
+// DATABASE_PROVIDER selects the database explicitly:
+//   local (default in development) -> DATABASE_URL, a file: URL (default file:ordlek.db)
+//   turso                          -> TURSO_DATABASE_URL + TURSO_AUTH_TOKEN (server-side only, never VITE_-prefixed)
+// Filling in the TURSO_* values alone does not switch the app: the provider must be set to turso, so a running dev
+// server can never start writing to the remote database by itself. In production a database must be configured
+// explicitly; there is no silent fallback to a local file, and a failing Turso connection stops the server.
+export type DbProvider = 'local' | 'turso' | 'url';
+export interface DbConfig { provider: DbProvider; url: string; authToken?: string }
+export class DbConfigError extends Error {}
+
+const val = (env: NodeJS.ProcessEnv, k: string) => { const v = env[k]?.trim(); return v ? v : undefined; };
+const localHost = (url: string) => /^(https?|libsql|wss?):\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(url);
+
+export function resolveDbConfig(env: NodeJS.ProcessEnv = process.env): DbConfig {
+  const provider = val(env, 'DATABASE_PROVIDER')?.toLowerCase();
+  const prod = env.NODE_ENV === 'production';
+  if (provider === 'turso') {
+    const url = val(env, 'TURSO_DATABASE_URL');
+    const authToken = val(env, 'TURSO_AUTH_TOKEN');
+    if (!url) throw new DbConfigError('DATABASE_PROVIDER=turso but TURSO_DATABASE_URL is empty');
+    if (url.startsWith('file:')) throw new DbConfigError('TURSO_DATABASE_URL must be a libsql:// or https:// URL, not a local file');
+    if (!authToken && !localHost(url)) throw new DbConfigError('DATABASE_PROVIDER=turso but TURSO_AUTH_TOKEN is empty');
+    return { provider: 'turso', url, authToken };
+  }
+  if (provider && provider !== 'local') throw new DbConfigError(`Unknown DATABASE_PROVIDER "${provider}" (use local or turso)`);
+  const url = val(env, 'DATABASE_URL');
+  if (provider === 'local') {
+    const u = url ?? 'file:ordlek.db';
+    if (!u.startsWith('file:')) throw new DbConfigError('DATABASE_PROVIDER=local needs a file: DATABASE_URL; use DATABASE_PROVIDER=turso for a remote database');
+    return { provider: 'local', url: u };
+  }
+  // No provider: an explicit DATABASE_URL keeps working as before (also libsql:// with DATABASE_AUTH_TOKEN).
+  if (url) return { provider: url.startsWith('file:') ? 'local' : 'url', url, authToken: val(env, 'DATABASE_AUTH_TOKEN') };
+  if (prod) throw new DbConfigError('No database configured for production: set DATABASE_PROVIDER=turso (with TURSO_DATABASE_URL and TURSO_AUTH_TOKEN) or DATABASE_PROVIDER=local');
+  return { provider: 'local', url: 'file:ordlek.db' };
+}
+
+/** Where the database is, without credentials: safe to log. */
+export function describeDb(c: DbConfig): string {
+  if (c.url.startsWith('file:')) return `${c.provider} (${c.url})`;
+  try { return `${c.provider} (${new URL(c.url).host})`; } catch { return c.provider; }
+}
+
+/** Remove credentials from any text that might be logged (error messages from the driver, URLs with tokens). */
+export function redactSecrets(text: string, env: NodeJS.ProcessEnv = process.env): string {
+  let out = text;
+  for (const k of ['TURSO_AUTH_TOKEN', 'DATABASE_AUTH_TOKEN']) { const v = val(env, k); if (v && v.length >= 8) out = out.split(v).join('[redacted]'); }
+  return out.replace(/(authToken|auth_token|token)=[^&\s"']+/gi, '$1=[redacted]').replace(/(Bearer\s+)[A-Za-z0-9._-]+/g, '$1[redacted]');
+}
+
+export function makeClient(url?: string, authToken?: string): Client {
+  if (url === undefined) ({ url, authToken } = resolveDbConfig());
   return createClient({ url, authToken });
 }
 
@@ -60,6 +112,54 @@ export const json = <T>(v: unknown, fallback: T): T => {
     return fallback;
   }
 };
+
+// --- foreign keys -----------------------------------------------------------------------------------------------
+// SQLite only enforces foreign keys (and ON DELETE CASCADE / SET NULL) on connections that turned them on. A local
+// file connection does (migrate() sets it); remote libSQL connections may not (Turso: off by default, per connection,
+// and each request can be a new stream). deleteRows() gives the same result either way: when the connection does not
+// enforce foreign keys it applies the schema's ON DELETE rules itself, children first, in the same transaction.
+type FkEdge = { table: string; from: string; to: string; onDelete: string };
+let fkGraph: Map<string, FkEdge[]> | null = null;
+async function childrenOf(q: Q, table: string): Promise<FkEdge[]> {
+  if (!fkGraph) {
+    const g = new Map<string, FkEdge[]>();
+    const tables = await all<{ name: string }>(q, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_litestream%'");
+    for (const { name } of tables) {
+      for (const fk of await all<{ table: string; from: string; to: string | null; on_delete: string }>(q, 'SELECT "table", "from", "to", on_delete FROM pragma_foreign_key_list(?)', [name])) {
+        const list = g.get(fk.table) ?? [];
+        list.push({ table: name, from: fk.from, to: fk.to ?? 'rowid', onDelete: String(fk.on_delete).toUpperCase() });
+        g.set(fk.table, list);
+      }
+    }
+    fkGraph = g;
+  }
+  return fkGraph.get(table) ?? [];
+}
+export const resetFkCache = () => { fkGraph = null; };
+const ident = (s: string) => { if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s)) throw new Error(`bad identifier ${s}`); return `"${s}"`; };
+
+export async function foreignKeysOn(q: Q): Promise<boolean> {
+  return Number((await get<{ foreign_keys: number }>(q, 'PRAGMA foreign_keys'))?.foreign_keys ?? 0) === 1;
+}
+
+/** DELETE FROM table WHERE where, with the schema's ON DELETE rules applied even if the connection does not enforce them. */
+export async function deleteRows(q: Q, table: string, where: string, args: InArgs = []): Promise<number> {
+  if (!(await foreignKeysOn(q))) await cascade(q, table, where, args, 0);
+  return run(q, `DELETE FROM ${ident(table)} WHERE ${where}`, args);
+}
+async function cascade(q: Q, table: string, where: string, args: InArgs, depth: number) {
+  if (depth > 8) throw new Error(`foreign key cascade too deep at ${table}`);
+  for (const e of await childrenOf(q, table)) {
+    const match = `${ident(e.from)} IN (SELECT ${ident(e.to)} FROM ${ident(table)} WHERE ${where})`;
+    if (e.onDelete === 'CASCADE') {
+      if (e.table === table) continue; // self-reference: rows are removed by the parent statement itself
+      await cascade(q, e.table, match, args, depth + 1);
+      await run(q, `DELETE FROM ${ident(e.table)} WHERE ${match}`, args);
+    } else if (e.onDelete === 'SET NULL') {
+      await run(q, `UPDATE ${ident(e.table)} SET ${ident(e.from)} = NULL WHERE ${match}`, args);
+    }
+  }
+}
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
 

@@ -8,6 +8,7 @@ import { bad, notFound } from '../http.ts';
 import { isLang, type LangCode } from '../../shared/languages.ts';
 import { normalizePinyin, tonelessPinyin, toHiragana } from '../../shared/answer-check.ts';
 import { vocabOut, type VocabRow } from './words.ts';
+import { cachedVocab, resetVocabCache } from './vocab-cache.ts';
 import { buildIndex, displaySenses, normalizeSenses, primaryFirst, segment, senseGloss, type Token, type WordIndex } from './lexicon-text.ts';
 
 export type { Sense } from './lexicon-text.ts';
@@ -58,28 +59,36 @@ export async function lexiconEntry(user: { id: string; timezone: string; transla
   const v = await get<VocabRow & { senses: string | null }>(q, 'SELECT * FROM vocabulary WHERE id = ?', [vocabId]);
   if (!v) throw notFound();
   const tl = user.translation_lang ?? 'en';
-  const open = await openWordIds(user, q);
-  const pending = await isPending(user, vocabId, q);
-
-  const noteRow = await get<{ note: string; mnemonic: string; updated_at: string }>(q, 'SELECT note, mnemonic, updated_at FROM word_notes WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]);
-  const favorite = Boolean(await get(q, 'SELECT 1 AS x FROM word_favorites WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]));
+  // Independent reads run concurrently: on a remote database each one is a network round trip.
+  const [open, pending, noteRow, favRow] = await Promise.all([
+    openWordIds(user, q),
+    isPending(user, vocabId, q),
+    get<{ note: string; mnemonic: string; updated_at: string }>(q, 'SELECT note, mnemonic, updated_at FROM word_notes WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]),
+    get(q, 'SELECT 1 AS x FROM word_favorites WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]),
+  ]);
+  const favorite = Boolean(favRow);
   const base = { id: v.id, lang: v.lang, lemma: v.lemma, reading: v.reading, pos: v.pos, level: v.level, levelSource: v.level_source, pending, favorite, note: noteRow ? { note: noteRow.note, mnemonic: noteRow.mnemonic, updatedAt: noteRow.updated_at } : null };
   if (pending)
     // The user's own note and favourite are theirs; everything that teaches the meaning waits until they've tried the word.
     return { ...base, word: null, known: false, inDictionary: false, sources: [], senses: null, displaySenses: [], memoryAids: [], savedAids: [], srs: [], nextReview: null, history: [], mistakes: [], related: [], similar: [], groups: emptyGroups(), personalExamples: [] };
 
-  const saved = new Set((await all<{ aid_id: string }>(q, 'SELECT aid_id FROM saved_memory_aids WHERE user_id = ?', [user.id])).map((r) => r.aid_id));
-  const aids = (await all<AidRow>(q, 'SELECT id, kind, verified, content, source FROM memory_aids WHERE vocab_id = ? ORDER BY sort, id', [vocabId])).map((r) => aidOut(r, saved));
-
-  const srs = await all<{ direction: string; due: string; state: number; reps: number; lapses: number; last_review: string | null; suspended: number }>(
-    q, 'SELECT direction, due, state, reps, lapses, last_review, suspended FROM srs_cards WHERE user_id = ? AND vocab_id = ? ORDER BY due', [user.id, vocabId]);
-
-  const daily = await all<{ verdict: string; answer: string; created_at: string }>(q,
-    'SELECT verdict, answer, created_at FROM word_attempts WHERE user_id = ? AND vocab_id = ? ORDER BY created_at DESC LIMIT 30', [user.id, vocabId]);
-  const practice = await all<{ exercise: string; answer: string; expected: string; correct: number; created_at: string }>(q,
-    'SELECT exercise, answer, expected, correct, created_at FROM practice_answers WHERE user_id = ? AND vocab_id = ? ORDER BY created_at DESC LIMIT 30', [user.id, vocabId]);
-  const reviews = await all<{ grade: number; direction: string; reviewed_at: string }>(q,
-    'SELECT grade, direction, reviewed_at FROM srs_reviews WHERE user_id = ? AND vocab_id = ? ORDER BY reviewed_at DESC LIMIT 30', [user.id, vocabId]);
+  const [savedRows, aidRows, srs, daily, practice, reviews, seenRows, poolRows] = await Promise.all([
+    all<{ aid_id: string }>(q, 'SELECT aid_id FROM saved_memory_aids WHERE user_id = ?', [user.id]),
+    all<AidRow>(q, 'SELECT id, kind, verified, content, source FROM memory_aids WHERE vocab_id = ? ORDER BY sort, id', [vocabId]),
+    all<{ direction: string; due: string; state: number; reps: number; lapses: number; last_review: string | null; suspended: number }>(
+      q, 'SELECT direction, due, state, reps, lapses, last_review, suspended FROM srs_cards WHERE user_id = ? AND vocab_id = ? ORDER BY due', [user.id, vocabId]),
+    all<{ verdict: string; answer: string; created_at: string }>(q,
+      'SELECT verdict, answer, created_at FROM word_attempts WHERE user_id = ? AND vocab_id = ? ORDER BY created_at DESC LIMIT 30', [user.id, vocabId]),
+    all<{ exercise: string; answer: string; expected: string; correct: number; created_at: string }>(q,
+      'SELECT exercise, answer, expected, correct, created_at FROM practice_answers WHERE user_id = ? AND vocab_id = ? ORDER BY created_at DESC LIMIT 30', [user.id, vocabId]),
+    all<{ grade: number; direction: string; reviewed_at: string }>(q,
+      'SELECT grade, direction, reviewed_at FROM srs_reviews WHERE user_id = ? AND vocab_id = ? ORDER BY reviewed_at DESC LIMIT 30', [user.id, vocabId]),
+    all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?', [user.id, `${v.lang}:%`]),
+    cachedVocab(`lexicon-pool:${v.lang}`, () => all<{ id: string; lemma: string; reading: string | null; translations: string; freq_rank: number | null; pos: string }>(q,
+      'SELECT id, lemma, reading, translations, freq_rank, pos FROM vocabulary WHERE lang = ? ORDER BY freq_rank IS NULL, freq_rank', [v.lang])),
+  ]);
+  const saved = new Set(savedRows.map((r) => r.aid_id));
+  const aids = aidRows.map((r) => aidOut(r, saved));
   const history = [
     ...daily.map((d) => ({ at: d.created_at, source: 'daily' as const, kind: d.verdict, correct: d.verdict === 'revealed' ? null : d.verdict === 'correct' })),
     ...practice.map((p) => ({ at: p.created_at, source: 'practice' as const, kind: p.exercise, correct: Boolean(p.correct) })),
@@ -92,9 +101,8 @@ export async function lexiconEntry(user: { id: string; timezone: string; transla
 
   // Related and similar words: same language, never today's open words (their meanings would leak through the gloss).
   const lemmaChars = [...new Set([...v.lemma].filter((ch) => CJK.test(ch)))];
-  const seen = new Set((await all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?', [user.id, `${v.lang}:%`])).map((r) => r.vocab_id));
-  const pool = await all<{ id: string; lemma: string; reading: string | null; translations: string; freq_rank: number | null; pos: string }>(q,
-    'SELECT id, lemma, reading, translations, freq_rank, pos FROM vocabulary WHERE lang = ? AND id <> ? ORDER BY freq_rank IS NULL, freq_rank', [v.lang, v.id]);
+  const seen = new Set(seenRows.map((r) => r.vocab_id));
+  const pool = poolRows.filter((r) => r.id !== v.id);
   const card = (r: (typeof pool)[number], reason: string) => ({ id: r.id, lemma: r.lemma, reading: r.reading, pos: r.pos, gloss: gloss(r.translations, tl), seen: seen.has(r.id), reason });
   const usable = pool.filter((r) => !open.has(r.id) && r.lemma !== v.lemma);
   const related: ReturnType<typeof card>[] = [];
@@ -182,7 +190,7 @@ function curated(): Record<string, Record<string, string[]>> {
   return (curatedRel = out);
 }
 /** Test hook: forget the cached relation file. */
-export const resetLexiconCaches = () => { curatedRel = null; indexes.clear(); };
+export const resetLexiconCaches = () => { curatedRel = null; indexes.clear(); resetVocabCache(); };
 
 async function relationGroups(
   q: Q, v: VocabRow, usable: { id: string; lemma: string; reading: string | null; translations: string; freq_rank: number | null; pos: string }[],

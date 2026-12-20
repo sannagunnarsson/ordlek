@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { randomBytes } from 'node:crypto';
-import { all, get, run, id, now, db, tx, type Q } from '../db.ts';
+import { all, get, run, id, now, db, tx, deleteRows, type Q } from '../db.ts';
 import { requireAuth, rateLimit, type AppEnv, type AuthUser } from '../auth.ts';
 import { bad, conflict, forbidden, notFound, readJson, str, oneOf, bool } from '../http.ts';
 import { addDays, dayInTz, isoWeek, isValidTimeZone } from '../../shared/dates.ts';
@@ -344,7 +344,7 @@ social.delete('/groups/:id', async (c) => {
   if (typeof b.confirmName !== 'string' || b.confirmName.trim() !== g!.name) throw bad('confirmation_required');
   await tx(db(), async (t) => {
     await run(t, 'UPDATE users SET primary_group_id = NULL WHERE primary_group_id = ?', [gid]);
-    await run(t, 'DELETE FROM groups WHERE id = ?', [gid]);
+    await deleteRows(t, 'groups', 'id = ?', [gid]);
   });
   return c.json({ ok: true });
 });
@@ -366,7 +366,7 @@ social.post('/groups/:id/leave', async (c) => {
   // A group is never left ownerless: transfer first, or (as the last member) leaving closes the group.
   if (role === 'owner' && others > 0) throw conflict('transfer_ownership_first');
   await tx(q, async (t) => {
-    if (role === 'owner') await run(t, 'DELETE FROM groups WHERE id = ?', [gid]);
+    if (role === 'owner') await deleteRows(t, 'groups', 'id = ?', [gid]);
     else await run(t, 'DELETE FROM group_members WHERE group_id = ? AND user_id = ?', [gid, user.id]);
     await run(t, 'UPDATE users SET primary_group_id = NULL WHERE id = ? AND primary_group_id = ?', [user.id, gid]);
   });

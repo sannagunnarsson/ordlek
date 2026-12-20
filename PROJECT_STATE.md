@@ -217,3 +217,25 @@ Branch `iteration-5` (from `iteration-4`); not committed or merged yet. Backup b
 - Matchmaking for groups of 10/30 is tested as a pure function, not with 30 live sessions.
 - accept.json entries are the reviewers' own language knowledge, not native-speaker checked.
 - Lighthouse/PWA audits and offline flows were not re-run this iteration.
+
+## Turso preparation (2026-12-20, uncommitted)
+
+Runbook: `docs/TURSO.md`. Backup before changes: `~/ordlek-backups/20261220-132713-pre-turso/ordlek.db` (integrity ok, counts match).
+
+### What changed
+- `server/db.ts`: `resolveDbConfig` (DATABASE_PROVIDER local|turso, no silent production fallback), `describeDb`, `redactSecrets`, and `deleteRows`, which applies ON DELETE rules when FKs are not enforced. Used in account, group and collection deletes.
+- `server/node.ts`: logs provider and host only. Exits with a redacted error on bad config. Refuses to start against an empty remote database unless `ORDLEK_INIT_EMPTY_DB=1`.
+- Migration 008 `app_meta`: startup skips the lexicon re-seed when the data hash is unchanged. The "is it seeded" check uses `LIMIT 1` instead of `COUNT(*)`.
+- Fewer reads and writes:
+  - The rate limiter does one round trip (`RETURNING`).
+  - `/me` writes `last_active_day` only when it changes.
+  - Word-detail and practice distractor pools are cached for 5 minutes (`server/services/vocab-cache.ts`).
+- Migration tool `npm run db:turso` (`server/scripts/turso.ts`, `turso-lib.ts`). Local rehearsal verified: 52 tables, 47,225 rows, checksums equal, 0 FK violations.
+- `.env` (gitignored, chmod 600) has empty `TURSO_*` placeholders and `DATABASE_PROVIDER=local`. `.env.example` is updated. `.gitignore` covers `.env.*`.
+- Tests: `tests/unit/turso.test.ts` (12, plus 1 opt-in remote test). Also fixed a flaky substring check in `practice.test.ts`. Suite: 324 passed, 1 skipped.
+
+### Not done (needs credentials and approval)
+- Remote connection test, data migration, switching `DATABASE_PROVIDER=turso`, deployment platform secrets.
+- 2026-12-20: data migrated to Turso with approval. 52 tables, 47,225 rows, 32 indexes, verified twice (counts, checksums, 0 FK violations). Reports are in `~/ordlek-backups/turso-20261220-140529-migrate/` and `…-140551-verify/`. The app still uses the local DB (`DATABASE_PROVIDER=local`); switching needs approval.
+- 2026-12-20: switched to `DATABASE_PROVIDER=turso` (local dev) with approval. Smoke test against Turso: 58/58 checks passed (auth, profiles, daily words, groups, multiplayer match + review, chat, XP, streaks, practice, concurrency, cross-process persistence). Test accounts were deleted and table counts are back to baseline. Median request 166 ms, p90 ~290 ms. Not deployed.
+- 2026-12-20: fewer sequential Turso round trips. Independent reads now run concurrently in the group day view, today's matches, ensureGroupDay, today, stats/xpSummary, practice overview and word detail; queries that write still run first and in order. Median latency per endpoint, before → after (12 calls each, two rounds): group day view 270→140 ms, matches today 287→134, today 111→64, stats 226→37, practice overview 290→113, word detail 280→150. 324 tests and 58/58 smoke checks pass.

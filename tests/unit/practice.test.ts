@@ -158,7 +158,8 @@ describe('practice never touches the daily flow or leaks open words', () => {
       expect(s.status).toBe(200);
       const dump = JSON.stringify(s.data);
       for (const w of open) {
-        expect(dump).not.toContain(w.lemma === 'chat' ? '"chat"' : w.lemma); // lemma never shown
+        // whole-word match: a plain substring check flags e.g. open word 'eau' inside 'beau'
+        expect(dump).not.toMatch(new RegExp(`(^|[^\\p{L}])${w.lemma.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u'));
       }
       const items = await itemsOf(s.data.id);
       for (const it of items) expect(ids).not.toContain(it.vocabId);

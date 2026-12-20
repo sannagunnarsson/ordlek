@@ -28,17 +28,22 @@ async function activeLang(user: AuthUser, requested?: string): Promise<LangCode>
 play.get('/today', async (c) => {
   const user = c.get('user');
   const lang = await activeLang(user, c.req.query('lang'));
-  const words = await todayWords(user, lang);
-  const sentence = await todaysSentence(user, lang);
+  const words = await todayWords(user, lang); // may create today's assignment, so it runs first
+  // the rest only reads and runs concurrently (each query is a network round trip on a remote database)
+  const [sentence, progress, streakToday] = await Promise.all([
+    todaysSentence(user, lang),
+    xpSummary(db(), user.id, words.day),
+    get(db(), 'SELECT 1 FROM day_completions WHERE user_id = ? AND day = ?', [user.id, words.day]),
+  ]);
   return c.json({
     lang, ...words,
     sentence,
-    progress: await xpSummary(db(), user.id, words.day),
+    progress,
     // This language's personal tasks: all three words handled and a sentence sent. (A finished day in another
     // language must not mark this one done.) Matches are separate and never block completion.
     completed: words.words.every((w) => w.status !== 'new') && Boolean(sentence),
     // The streak counts one finished day in any language.
-    streakToday: Boolean(await get(db(), 'SELECT 1 FROM day_completions WHERE user_id = ? AND day = ?', [user.id, words.day])),
+    streakToday: Boolean(streakToday),
     ai: Boolean(getProvider()),
   });
 });
@@ -208,27 +213,23 @@ play.get('/stats', async (c) => {
 
 export async function statsFor(userId: string, today: string) {
   const q = db();
-  const summary = await xpSummary(q, userId, today);
   const from = addDays(today, -182);
-  const completed = (await all<{ day: string }>(q, 'SELECT day FROM day_completions WHERE user_id = ? AND day >= ?', [userId, from])).map((r) => r.day);
-  const active = (await all<{ day: string }>(q, 'SELECT DISTINCT day FROM xp_events WHERE user_id = ? AND day >= ?', [userId, from])).map((r) => r.day);
-  const started = (await get<{ d: string }>(q, 'SELECT MIN(day) AS d FROM daily_assignments WHERE user_id = ?', [userId]))?.d ?? today;
-  const words = await get<{ n: number; known: number }>(q, 'SELECT COUNT(*) AS n, SUM(known) AS known FROM user_vocab WHERE user_id = ?', [userId]);
-  const wordAcc = await get<{ ok: number; n: number }>(q, "SELECT SUM(verdict = 'correct') AS ok, COUNT(*) AS n FROM word_attempts WHERE user_id = ? AND verdict <> 'revealed'", [userId]);
-  const trAcc = await get<{ ok: number; n: number }>(q, `SELECT SUM(e.verdict = 'correct') AS ok, COUNT(*) AS n FROM translations t JOIN evaluations e ON e.translation_id = t.id AND e.is_current = 1
-                                                         WHERE t.translator_id = ? AND e.verdict <> 'pending'`, [userId]);
-  const matches = await get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM translations WHERE translator_id = ?', [userId]);
-  const points = await get<{ n: number }>(q, 'SELECT COALESCE(SUM(points),0) AS n FROM score_events WHERE user_id = ?', [userId]);
-  const wins = await get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM weekly_results WHERE user_id = ? AND winner = 1', [userId]);
-  // Words first met per week (last 8 weeks, Monday-start), and the latest duel translations, all from stored rows.
-  const recentWords = await all<{ d: string }>(q, 'SELECT first_seen_day AS d FROM user_vocab WHERE user_id = ? AND first_seen_day >= ?', [userId, addDays(today, -62)]);
-  const monday = (d: string) => addDays(d, -((new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7));
-  const thisMonday = monday(today);
-  const weeklyWords = Array.from({ length: 8 }, (_, i) => {
-    const start = addDays(thisMonday, (i - 7) * 7);
-    return { start, words: recentWords.filter((r) => monday(r.d) === start).length };
-  });
-  const recentMatches = (await all<{ day: string; lang: string; group_name: string; opponent: string; verdict: string; role: string }>(q,
+  // All independent reads, run concurrently: on a remote database each one is a network round trip.
+  const [summary, completedRows, activeRows, startedRow, words, wordAcc, trAcc, matches, points, wins, recentWords, recentMatchRows, perLang] = await Promise.all([
+    xpSummary(q, userId, today),
+    all<{ day: string }>(q, 'SELECT day FROM day_completions WHERE user_id = ? AND day >= ?', [userId, from]),
+    all<{ day: string }>(q, 'SELECT DISTINCT day FROM xp_events WHERE user_id = ? AND day >= ?', [userId, from]),
+    get<{ d: string }>(q, 'SELECT MIN(day) AS d FROM daily_assignments WHERE user_id = ?', [userId]),
+    get<{ n: number; known: number }>(q, 'SELECT COUNT(*) AS n, SUM(known) AS known FROM user_vocab WHERE user_id = ?', [userId]),
+    get<{ ok: number; n: number }>(q, "SELECT SUM(verdict = 'correct') AS ok, COUNT(*) AS n FROM word_attempts WHERE user_id = ? AND verdict <> 'revealed'", [userId]),
+    get<{ ok: number; n: number }>(q, `SELECT SUM(e.verdict = 'correct') AS ok, COUNT(*) AS n FROM translations t JOIN evaluations e ON e.translation_id = t.id AND e.is_current = 1
+                                                         WHERE t.translator_id = ? AND e.verdict <> 'pending'`, [userId]),
+    get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM translations WHERE translator_id = ?', [userId]),
+    get<{ n: number }>(q, 'SELECT COALESCE(SUM(points),0) AS n FROM score_events WHERE user_id = ?', [userId]),
+    get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM weekly_results WHERE user_id = ? AND winner = 1', [userId]),
+    // Words first met per week (last 8 weeks, Monday-start), and the latest duel translations, all from stored rows.
+    all<{ d: string }>(q, 'SELECT first_seen_day AS d FROM user_vocab WHERE user_id = ? AND first_seen_day >= ?', [userId, addDays(today, -62)]),
+    all<{ day: string; lang: string; group_name: string; opponent: string; verdict: string; role: string }>(q,
     `SELECT * FROM (
        SELECT m.day, m.lang, g.name AS group_name, COALESCE(NULLIF(a.display_name, ''), a.username) AS opponent, e.verdict, 'translator' AS role, t.created_at AS at
          FROM translations t JOIN matches m ON m.id = t.match_id JOIN groups g ON g.id = m.group_id
@@ -241,11 +242,22 @@ export async function statsFor(userId: string, today: string) {
          JOIN sentences s ON s.id = t.sentence_id JOIN users u ON u.id = t.translator_id
          LEFT JOIN evaluations e ON e.translation_id = t.id AND e.is_current = 1
         WHERE s.author_id = ?
-     ) ORDER BY at DESC LIMIT 10`, [userId, userId]))
+     ) ORDER BY at DESC LIMIT 10`, [userId, userId]),
+    all<{ lang: string; n: number }>(q, "SELECT substr(vocab_id, 1, instr(vocab_id, ':') - 1) AS lang, COUNT(*) AS n FROM user_vocab WHERE user_id = ? GROUP BY lang", [userId]),
+  ]);
+  const completed = completedRows.map((r) => r.day);
+  const active = activeRows.map((r) => r.day);
+  const started = startedRow?.d ?? today;
+  const monday = (d: string) => addDays(d, -((new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const thisMonday = monday(today);
+  const weeklyWords = Array.from({ length: 8 }, (_, i) => {
+    const start = addDays(thisMonday, (i - 7) * 7);
+    return { start, words: recentWords.filter((r) => monday(r.d) === start).length };
+  });
+  const recentMatches = recentMatchRows
     .map((r) => ({ day: r.day, lang: r.lang, group: r.group_name, opponent: r.opponent, role: r.role,
       // a point goes to the translator when correct, to the author when incorrect
       result: !r.verdict || r.verdict === 'pending' ? 'pending' : (r.verdict === 'correct') === (r.role === 'translator') ? 'won' : 'lost' }));
-  const perLang = await all<{ lang: string; n: number }>(q, "SELECT substr(vocab_id, 1, instr(vocab_id, ':') - 1) AS lang, COUNT(*) AS n FROM user_vocab WHERE user_id = ? GROUP BY lang", [userId]);
   return {
     ...summary, today, calendar: { from, started, completed, active },
     wordsStudied: Number(words?.n ?? 0), wordsKnown: Number(words?.known ?? 0), wordsPerLang: Object.fromEntries(perLang.map((p) => [p.lang, Number(p.n)])),

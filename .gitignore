@@ -4,6 +4,8 @@ dist
 *.db-*
 .env
 .env.local
+.env.*
+!.env.example
 data/raw
 test-results
 playwright-report

@@ -7,7 +7,7 @@ import { social } from './routes/social.ts';
 import { practice } from './routes/practice.ts';
 import { lexicon } from './routes/lexicon.ts';
 import { input } from './routes/input.ts';
-import { all, db } from './db.ts';
+import { all, db, redactSecrets } from './db.ts';
 import { getProvider } from './ai/index.ts';
 import { LANGUAGES } from '../shared/languages.ts';
 
@@ -63,7 +63,7 @@ export function buildApp() {
   app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.code, detail: err.detail ?? null }, err.status as 400);
-    console.error('[api]', c.req.method, c.req.path, err instanceof Error ? err.message : err);
+    console.error('[api]', c.req.method, c.req.path, redactSecrets(err instanceof Error ? err.message : String(err)));
     return c.json({ error: 'server_error' }, 500);
   });
   return app;
