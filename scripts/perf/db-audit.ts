@@ -1,7 +1,7 @@
 // Database audit: statements, round trips and rows per request for a typical learner's day, plus EXPLAIN QUERY PLAN
 // for every distinct statement. Runs the app in-process against a NEW local SQLite file (never a remote database).
 //
-//   node scripts/perf/db-audit.ts [--root <checkout>] [--db <file>] [--users 300] [--out docs/perf/db-audit.json]
+//   node scripts/perf/db-audit.ts [--root <checkout>] [--db <file>] [--users 300] [--out docs/perf/db-audit.json] [--keep]
 //
 // --root lets the same audit run against another checkout (e.g. a worktree of an older commit) for before/after.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -179,4 +179,4 @@ if (out) {
   console.error(`wrote ${out}`);
 }
 raw.close();
-rmSync(dbFile, { force: true });
+if (!process.argv.includes('--keep')) rmSync(dbFile, { force: true }); // --keep leaves the database for inspection

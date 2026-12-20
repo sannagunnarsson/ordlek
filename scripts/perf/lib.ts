@@ -18,8 +18,36 @@ const norm = (sql: string) => sql.replace(/\s+/g, ' ').replace(/\(\?(, \?)+\)/g,
  * execute or batch; an interactive transaction costs begin + each statement + commit), and rows returned.
  * Rows *returned* is a lower bound for rows *read* (what Turso bills); full scans are found with EXPLAIN QUERY PLAN.
  */
-export function instrument(client: Client, rttMs = 0) {
+export function instrument(client: Client, rttMs = 0, opts: { serializeWrites?: boolean } = {}) {
   let bucket = newBucket();
+  // serializeWrites models a remote single-writer database (Turso): reads run in parallel, writes wait their turn in
+  // an async queue, and an interactive transaction holds the write lock from BEGIN to COMMIT (round trips included).
+  // Without it, a local file with several connections fails overlapping writes with SQLITE_BUSY.
+  let chain: Promise<void> = Promise.resolve();
+  let waiting = 0;
+  const lockWaits: number[] = [];
+  const holds = new Map<string, { n: number; ms: number; max: number }>();
+  const acquire = async (label = ''): Promise<() => void> => {
+    if (!opts.serializeWrites) return () => undefined;
+    let release!: () => void;
+    const prev = chain;
+    chain = new Promise<void>((r) => { release = r; });
+    const t0 = performance.now();
+    waiting++;
+    await prev;
+    waiting--;
+    lockWaits.push(performance.now() - t0);
+    const h0 = performance.now();
+    return () => {
+      const ms = performance.now() - h0;
+      const k = label.slice(0, 140);
+      const e = holds.get(k) ?? { n: 0, ms: 0, max: 0 };
+      e.n++; e.ms += ms; e.max = Math.max(e.max, ms);
+      holds.set(k, e);
+      release();
+    };
+  };
+  const isWrite = (sql: string) => /^\s*(INSERT|UPDATE|DELETE|REPLACE|WITH\b[\s\S]*\b(INSERT|UPDATE|DELETE)\b)/i.test(sql);
   // Simulated network round trip (a remote database): each execute/batch/BEGIN/COMMIT waits rttMs. Parallel calls
   // overlap, so a request's wall time shows its sequential chain of round trips.
   const wait = () => (rttMs > 0 ? new Promise((r) => setTimeout(r, rttMs)) : Promise.resolve());
@@ -36,23 +64,39 @@ export function instrument(client: Client, rttMs = 0) {
   const proxy = new Proxy(client, {
     get(target, prop, recv) {
       if (prop === 'execute') return async (s: InStatement, args?: unknown) => {
+        // A single statement holds the lock only while it runs on the server, not during the network round trip.
         await wait();
-        const r = await (target.execute as (a: unknown, b?: unknown) => Promise<{ rows: unknown[] }>)(s, args);
+        const release = isWrite(sqlOf(s)) ? await acquire(norm(sqlOf(s))) : () => undefined;
+        let r: { rows: unknown[] };
+        try {
+          r = await (target.execute as (a: unknown, b?: unknown) => Promise<{ rows: unknown[] }>)(s, args);
+        } finally { release(); }
         bucket.roundTrips++;
         note(sqlOf(s), r.rows.length);
         return r;
       };
       if (prop === 'batch') return async (stmts: InStatement[], mode?: unknown) => {
         await wait();
-        const rs = await (target.batch as (a: unknown, b?: unknown) => Promise<{ rows: unknown[] }[]>)(stmts, mode);
+        const release = mode === 'read' ? () => undefined : await acquire(`batch ${norm(sqlOf(stmts[0]))}`);
+        let rs: { rows: unknown[] }[];
+        try {
+          rs = await (target.batch as (a: unknown, b?: unknown) => Promise<{ rows: unknown[] }[]>)(stmts, mode);
+        } finally { release(); }
         bucket.roundTrips++;
         bucket.batches++;
         stmts.forEach((s, i) => note(sqlOf(s), rs[i]?.rows.length ?? 0));
         return rs;
       };
       if (prop === 'transaction') return async (mode?: unknown) => {
+        // An interactive transaction holds the lock from BEGIN until COMMIT, including every round trip in between.
         await wait();
-        const t = await (target.transaction as unknown as (m?: unknown) => Promise<Record<string, unknown>>)(mode);
+        const release = mode === 'read' ? () => undefined : await acquire(`tx ${(new Error().stack ?? '').split('\n').filter((l) => l.includes('/server/') && !l.includes('/server/db.ts')).map((l) => l.trim().replace(/\(.*\/server\//, '(')).slice(0, 2).join(' < ')}`);
+        let done = false;
+        const finish = () => { if (!done) { done = true; release(); } };
+        let t: Record<string, unknown>;
+        try {
+          t = await (target.transaction as unknown as (m?: unknown) => Promise<Record<string, unknown>>)(mode);
+        } catch (e) { finish(); throw e; }
         bucket.transactions++;
         bucket.roundTrips++; // BEGIN
         return new Proxy(t, {
@@ -64,7 +108,10 @@ export function instrument(client: Client, rttMs = 0) {
               note(sqlOf(s), r.rows.length);
               return r;
             };
-            if (p === 'commit' || p === 'rollback') return async () => { await wait(); bucket.roundTrips++; return (tt[p] as () => Promise<void>)(); };
+            if (p === 'commit' || p === 'rollback') return async () => {
+              try { await wait(); bucket.roundTrips++; return await (tt[p] as () => Promise<void>)(); } finally { finish(); }
+            };
+            if (p === 'close') return () => { try { (tt.close as () => void)(); } finally { finish(); } };
             const v = tt[p as string];
             return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(tt) : v;
           },
@@ -79,6 +126,13 @@ export function instrument(client: Client, rttMs = 0) {
     /** Starts a new bucket and returns the previous one. */
     take(): Bucket { const b = bucket; bucket = newBucket(); return b; },
     setRtt(ms: number) { rttMs = ms; },
+    /** Write-lock waits (ms) since the last call, and how many writers are queued right now. */
+    lockStats() {
+      const w = lockWaits.splice(0);
+      const top = [...holds].sort((a, b) => b[1].ms - a[1].ms).slice(0, 8).map(([k, v]) => ({ k, n: v.n, totalMs: Math.round(v.ms), maxMs: Math.round(v.max) }));
+      holds.clear();
+      return { waits: w, queued: waiting, top };
+    },
   };
 }
 

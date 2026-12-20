@@ -7,9 +7,10 @@ import { curatedExamplesFor, gradeOf } from './sentence-catalog.ts';
 import { normalizeAnswer } from '../../shared/text.ts';
 import { evaluateMeaning } from '../../shared/evaluate.ts';
 import { acceptFor } from './accept.ts';
+import { cachedVocab } from './vocab-cache.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
-import { awardXp, maybeCompleteDay, takeAiQuota } from './progress.ts';
+import { takeAiQuota, xpStmt, completeDayStmts } from './progress.ts';
 import { getProvider, judgeWord } from '../ai/index.ts';
 
 export interface VocabRow {
@@ -116,11 +117,15 @@ export async function userLevel(q: Q, userId: string, lang: string): Promise<str
 }
 
 async function candidates(q: Q, lang: LangCode, level: string): Promise<Candidate[]> {
-  const levels = levelsUpTo(lang, level);
-  const rows = await all<{ id: string; level: string; freq_rank: number | null; pos: string }>(
-    q, `SELECT id, level, freq_rank, pos FROM vocabulary WHERE lang = ? AND level IN (${levels.map(() => '?').join(',')})`, [lang, ...levels],
-  );
-  return rows.map((r) => ({ id: r.id, level: r.level, freqRank: r.freq_rank, pos: r.pos }));
+  // Reference data, the same for every learner at this level: cached in memory (shared/daily.ts never mutates it).
+  // Uncached this read up to a few thousand rows per learner per day.
+  return cachedVocab(`candidates:${lang}:${level}`, async () => {
+    const levels = levelsUpTo(lang, level);
+    const rows = await all<{ id: string; level: string; freq_rank: number | null; pos: string }>(
+      q, `SELECT id, level, freq_rank, pos FROM vocabulary WHERE lang = ? AND level IN (${levels.map(() => '?').join(',')})`, [lang, ...levels],
+    );
+    return rows.map((r) => ({ id: r.id, level: r.level, freqRank: r.freq_rank, pos: r.pos }));
+  });
 }
 
 /** Shared-words group that dictates this user's words for `lang`, if any (primary group preferred). */
@@ -281,29 +286,35 @@ export async function selfAssessWord(user: AuthUser, lang: LangCode, slot: numbe
 
 async function recordWordAnswer(user: AuthUser, lang: LangCode, assignmentId: string, day: string, vocabId: string, slot: number, answer: string,
   verdict: 'correct' | 'incorrect', method: string, clientKey?: string) {
-  const q = db();
-  await tx(q, async (t) => {
-    const updated = await run(t, "UPDATE daily_words SET status = ?, attempts = attempts + 1, last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new'", [verdict, answer, assignmentId, slot]);
-    if (!updated) return;
-    await run(t, 'INSERT OR IGNORE INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, client_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
-      id(), user.id, vocabId, assignmentId, answer, verdict, method, clientKey ?? null, now(),
-    ]);
-    if (verdict === 'correct') await run(t, 'UPDATE user_vocab SET times_correct = times_correct + 1 WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]);
-    await awardXp(t, user.id, verdict === 'correct' ? 'word_correct' : 'word_attempt', `${assignmentId}:${slot}`, day);
-    await maybeCompleteDay(t, user.id, lang, day);
-  });
+  // One atomic batch: the answer is recorded only if the slot is still open (a second, concurrent answer changes
+  // nothing), and everything after it only happens if this batch's attempt row exists.
+  const attemptId = id();
+  const gate = 'EXISTS (SELECT 1 FROM word_attempts WHERE id = ?)';
+  await batch(db(), [
+    { sql: "UPDATE daily_words SET status = ?, attempts = attempts + 1, last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new'", args: [verdict, answer, assignmentId, slot] },
+    {
+      sql: 'INSERT OR IGNORE INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, client_key, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1',
+      args: [attemptId, user.id, vocabId, assignmentId, answer, verdict, method, clientKey ?? null, now()],
+    },
+    ...(verdict === 'correct' ? [{ sql: `UPDATE user_vocab SET times_correct = times_correct + 1 WHERE user_id = ? AND vocab_id = ? AND ${gate}`, args: [user.id, vocabId, attemptId] }] : []),
+    xpStmt(user.id, verdict === 'correct' ? 'word_correct' : 'word_attempt', `${assignmentId}:${slot}`, day, gate, [attemptId]),
+    ...completeDayStmts(user.id, lang, day, gate, [attemptId]),
+  ]);
 }
 
 export async function revealWord(user: AuthUser, lang: LangCode, slot: number) {
   const { assignmentId, day, row } = await slotRow(user, lang, slot);
-  await tx(db(), async (t) => {
-    const n = await run(t, "UPDATE daily_words SET status = 'revealed' WHERE assignment_id = ? AND slot = ? AND status = 'new'", [assignmentId, slot]);
-    if (n) {
-      await run(t, 'INSERT INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [id(), user.id, row.id, assignmentId, '', 'revealed', 'reveal', now()]);
-      await awardXp(t, user.id, 'word_attempt', `${assignmentId}:${slot}`, day);
-      await maybeCompleteDay(t, user.id, lang, day);
-    }
-  });
+  const attemptId = id();
+  const gate = 'EXISTS (SELECT 1 FROM word_attempts WHERE id = ?)';
+  await batch(db(), [
+    { sql: "UPDATE daily_words SET status = 'revealed' WHERE assignment_id = ? AND slot = ? AND status = 'new'", args: [assignmentId, slot] },
+    {
+      sql: "INSERT INTO word_attempts (id, user_id, vocab_id, assignment_id, answer, verdict, method, created_at) SELECT ?, ?, ?, ?, '', 'revealed', 'reveal', ? WHERE changes() = 1",
+      args: [attemptId, user.id, row.id, assignmentId, now()],
+    },
+    xpStmt(user.id, 'word_attempt', `${assignmentId}:${slot}`, day, gate, [attemptId]),
+    ...completeDayStmts(user.id, lang, day, gate, [attemptId]),
+  ]);
   return { word: vocabOut(row, true, row.assignment_level) };
 }
 

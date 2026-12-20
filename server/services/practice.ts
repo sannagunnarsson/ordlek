@@ -127,7 +127,8 @@ async function candidateRows(user: AuthUser, lang: LangCode, source: Source, f: 
     case 'level': {
       const lv = f.level && LANGUAGES[lang].levels.includes(f.level) ? [f.level] : levelsUpTo(lang, (await get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]))!.level);
       const posSql = f.pos ? ' AND pos = ?' : '';
-      const ids = (await all<{ id: string }>(q(), `SELECT id FROM vocabulary WHERE lang = ? AND level IN (${placeholders(lv.length)})${posSql} ORDER BY id`, [lang, ...lv, ...(f.pos ? [f.pos] : [])])).map((r) => r.id);
+      const ids = await cachedVocab(`level-ids:${lang}:${lv.join(',')}:${f.pos ?? ''}`, async () =>
+        (await all<{ id: string }>(q(), `SELECT id FROM vocabulary WHERE lang = ? AND level IN (${placeholders(lv.length)})${posSql} ORDER BY id`, [lang, ...lv, ...(f.pos ? [f.pos] : [])])).map((r) => r.id));
       const pick = shuffle(ids, rng).slice(0, cap + 20);
       if (pick.length) rows = wrap(await all<VocabRow>(q(), `SELECT * FROM vocabulary WHERE id IN (${placeholders(pick.length)})`, pick));
       const order = new Map(pick.map((x, i) => [x, i]));
@@ -528,7 +529,7 @@ export async function overview(user: AuthUser, langIn?: string) {
   ]);
   // these two depend on the level
   const [levelWords, grammar] = await Promise.all([
-    count(`SELECT COUNT(*) AS n FROM vocabulary WHERE lang = ? AND level IN (${placeholders(levelsUpTo(lang, level).length)})`, [lang, ...levelsUpTo(lang, level)]),
+    cachedVocab(`level-count:${lang}:${level}`, () => count(`SELECT COUNT(*) AS n FROM vocabulary WHERE lang = ? AND level IN (${placeholders(levelsUpTo(lang, level).length)})`, [lang, ...levelsUpTo(lang, level)])),
     grammarSupport(lang, level),
   ]);
   return {

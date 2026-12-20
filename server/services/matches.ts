@@ -1,4 +1,5 @@
-import { all, get, run, id, now, json, tx, db, type Q } from '../db.ts';
+import type { InStatement } from '@libsql/client';
+import { all, get, run, id, now, json, tx, db, batch, type Q } from '../db.ts';
 import { addDays, dayInTz, isoWeek, msUntilNextDay } from '../../shared/dates.ts';
 import { planMatches, pairKey, type MatchPlayer } from '../../shared/matchmaking.ts';
 import { pointRecipient, rankStandings } from '../../shared/progression.ts';
@@ -69,27 +70,34 @@ export async function ensureGroupDay(groupId: string) {
   }
   const plan = planMatches(pending, history, `${groupId}:${day}:${already.size}`, 60, blocked);
 
-  await tx(q, async (t) => {
-    if (!dayRow) {
-      const n = await run(t, 'INSERT OR IGNORE INTO group_days (group_id, day, created_at, notes) VALUES (?, ?, ?, ?)', [groupId, day, now(), '[]']);
-      if (!n) return; // another request created the day concurrently
+  // One atomic batch (a single round trip, so the database's write lock is not held across network round trips).
+  // Concurrent passes are safe: each match is inserted only if none of its players already has an exchange in this
+  // group today, and the author's sentence is looked up inside the batch, so one written meanwhile is attached.
+  const authors = [...new Set(plan.matches.flatMap((m) => m.links.map((l) => l.author)))];
+  const tz = new Map(authors.length
+    ? (await all<{ id: string; timezone: string }>(q, `SELECT id, timezone FROM users WHERE id IN (${authors.map(() => '?').join(',')})`, authors)).map((r) => [r.id, r.timezone])
+    : []);
+  const stmts: InStatement[] = [];
+  if (!dayRow) stmts.push({ sql: 'INSERT OR IGNORE INTO group_days (group_id, day, created_at, notes) VALUES (?, ?, ?, ?)', args: [groupId, day, now(), '[]'] });
+  for (const m of plan.matches) {
+    const mid = id();
+    stmts.push({
+      sql: `INSERT INTO matches (id, group_id, day, week, lang, kind, created_at) SELECT ?, ?, ?, ?, ?, ?, ?
+             WHERE NOT EXISTS (SELECT 1 FROM match_links l JOIN matches m ON m.id = l.match_id
+                                WHERE m.group_id = ? AND m.day = ? AND l.author_id IN (${m.members.map(() => '?').join(',')}))`,
+      args: [mid, groupId, day, isoWeek(day), m.lang, m.kind, now(), groupId, day, ...m.members],
+    });
+    for (const l of m.links) {
+      stmts.push({
+        sql: `INSERT INTO match_links (match_id, author_id, translator_id, sentence_id)
+              SELECT ?, ?, ?, (SELECT id FROM sentences WHERE author_id = ? AND lang = ? AND day = ?) WHERE EXISTS (SELECT 1 FROM matches WHERE id = ?)`,
+        args: [mid, l.author, l.translator, l.author, m.lang, dayInTz(tz.get(l.author) ?? 'UTC'), mid],
+      });
     }
-    // re-check inside the transaction so concurrent late-joiner passes don't double-match anyone
-    const taken = new Set((await all<{ uid: string }>(t, `SELECT l.author_id AS uid FROM match_links l JOIN matches m ON m.id = l.match_id WHERE m.group_id = ? AND m.day = ?`, [groupId, day])).map((r) => r.uid));
-    for (const m of plan.matches) {
-      if (m.members.some((u) => taken.has(u))) continue;
-      const mid = id();
-      await run(t, 'INSERT INTO matches (id, group_id, day, week, lang, kind, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [mid, groupId, day, isoWeek(day), m.lang, m.kind, now()]);
-      for (const l of m.links) {
-        // attach the author's sentence if they already wrote one today (their own local day)
-        const author = await get<{ timezone: string }>(t, 'SELECT timezone FROM users WHERE id = ?', [l.author]);
-        const s = await get<{ id: string }>(t, 'SELECT id FROM sentences WHERE author_id = ? AND lang = ? AND day = ?', [l.author, m.lang, dayInTz(author?.timezone ?? 'UTC')]);
-        await run(t, 'INSERT INTO match_links (match_id, author_id, translator_id, sentence_id) VALUES (?, ?, ?, ?)', [mid, l.author, l.translator, s?.id ?? null]);
-      }
-    }
-    await run(t, 'UPDATE group_days SET notes = ? WHERE group_id = ? AND day = ?', [JSON.stringify(plan.unmatched), groupId, day]);
-    if (plan.matches.length) await run(t, 'UPDATE groups SET last_activity_at = ? WHERE id = ?', [now(), groupId]);
-  });
+  }
+  stmts.push({ sql: 'UPDATE group_days SET notes = ? WHERE group_id = ? AND day = ?', args: [JSON.stringify(plan.unmatched), groupId, day] });
+  if (plan.matches.length) stmts.push({ sql: 'UPDATE groups SET last_activity_at = ? WHERE id = ?', args: [now(), groupId] });
+  await batch(q, stmts);
   return day;
 }
 
