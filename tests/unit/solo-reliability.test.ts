@@ -5,6 +5,7 @@ import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { freshApp, signup, type Agent } from './helpers.ts';
 import { all, get, run } from '../../server/db.ts';
 import { setProvider } from '../../server/ai/index.ts';
+import { sentenceById } from '../../server/services/sentence-catalog.ts';
 
 let ctx: Awaited<ReturnType<typeof freshApp>>;
 beforeEach(async () => {
@@ -102,8 +103,7 @@ describe('optional practice answers', () => {
     const a = await signup(ctx.app, 'anna');
     const s = (await a.get('/api/solo')).data;
     const third = s.challenges[0]; // answered with its own reference: an exact match
-    const bank = await get<{ translations: string }>(ctx.client, 'SELECT translations FROM sentence_bank WHERE id = ?', [third.id]);
-    const t = JSON.parse(bank!.translations) as Record<string, string[]>;
+    const t = sentenceById('fr', third.id)!.translations;
     const exact = (t.en ?? Object.values(t)[0])[0];
     const r1 = await a.post(`/api/solo/${encodeURIComponent(third.id)}`, { answer: exact });
     const r2 = await a.post(`/api/solo/${encodeURIComponent(third.id)}`, { answer: exact });

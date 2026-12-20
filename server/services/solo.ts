@@ -3,55 +3,92 @@ import { dayInTz } from '../../shared/dates.ts';
 import { seededRng, shuffle } from '../../shared/rng.ts';
 import { normalizeSentence } from '../../shared/text.ts';
 import { SOLO_CHALLENGES_PER_DAY, XP_RULES } from '../../shared/progression.ts';
-import type { LangCode } from '../../shared/languages.ts';
+import { levelIndex, type LangCode } from '../../shared/languages.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
 import { takeAiQuota } from './progress.ts';
 import { getProvider, gradeTranslation } from '../ai/index.ts';
-import { ensureAssignment } from './words.ts';
+import { ensureAssignment, userLevel } from './words.ts';
+import { bankFor, sentenceById, type CatalogSentence } from './sentence-catalog.ts';
+import { fitsLevel } from '../../shared/difficulty.ts';
 
 interface BankRow { id: string; text: string; translations: string; words: string; length: number; extra?: string | null }
+/** A bank sentence as the solo flow uses it, from the shipped catalog or (an older answered sentence) the database. */
+interface Sentence { id: string; text: string; translations: Record<string, string[]>; words: string[]; length: number; extra: { pinyin?: string; ruby?: unknown } }
+
+const fromCatalog = (s: CatalogSentence): Sentence => ({
+  id: s.id, text: s.text, translations: s.translations, words: s.words ?? [], length: s.length ?? [...s.text].length,
+  extra: s.pinyin || s.ruby ? { pinyin: s.pinyin, ruby: s.ruby } : {},
+});
+const fromRow = (r: BankRow): Sentence => ({
+  id: r.id, text: r.text, translations: json(r.translations, {}), words: json(r.words, []), length: Number(r.length), extra: json(r.extra ?? null, {}),
+});
+
+/** Sentences by id: the shipped catalog first, the database only for ids the catalog no longer has (retired content). */
+async function sentencesById(lang: LangCode, ids: string[]): Promise<Map<string, Sentence>> {
+  const out = new Map<string, Sentence>();
+  const missing: string[] = [];
+  for (const i of ids) {
+    const s = sentenceById(lang, i);
+    if (s) out.set(i, fromCatalog(s));
+    else missing.push(i);
+  }
+  if (missing.length)
+    for (const r of await all<BankRow>(db(), `SELECT id, text, translations, words, length, extra FROM sentence_bank WHERE id IN (${missing.map(() => '?').join(',')})`, missing))
+      out.set(r.id, fromRow(r));
+  return out;
+}
 
 /**
- * Prewritten challenges from the sentence bank (Tatoeba). Deterministic per user-day; prefers sentences
- * containing today's words, then short sentences. No AI needed to choose them.
+ * Prewritten challenges from the shipped sentence bank (Tatoeba + curated drafts). Deterministic per user-day.
+ * Only sentences graded as fitting the learner's level are offered (shared/difficulty.ts `fitsLevel`); when fewer fit
+ * than the daily count, fewer are shown, and when none fit, `empty` says why. Never a harder sentence as a fallback.
+ * Preference: sentences with today's words, then sentences near the learner's level (not only the very easiest).
  */
 export async function soloChallenges(user: AuthUser, lang: LangCode) {
   const q = db();
   const { assignmentId, day } = await ensureAssignment(user, lang);
-  const todays = (await all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM daily_words WHERE assignment_id = ?', [assignmentId])).map((r) => r.vocab_id);
-  const done = await all<{ bank_id: string; day: string; answer: string; verdict: string; method: string; feedback: string | null }>(
-    q, 'SELECT bank_id, day, answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ? AND bank_id LIKE ?', [user.id, '%'],
-  );
+  const [todays, done, level] = await Promise.all([
+    all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM daily_words WHERE assignment_id = ?', [assignmentId]).then((r) => new Set(r.map((x) => x.vocab_id))),
+    all<{ bank_id: string; day: string; answer: string; verdict: string; method: string; feedback: string | null }>(
+      q, 'SELECT bank_id, day, answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ?', [user.id]),
+    userLevel(q, user.id, lang),
+  ]);
+  const L = levelIndex(lang, level);
   const doneIds = new Set(done.map((d) => d.bank_id));
   const todayDone = done.filter((d) => d.day === day);
-  const pool = await all<BankRow>(q, 'SELECT id, text, translations, words, length, extra FROM sentence_bank WHERE lang = ? AND retired = 0 ORDER BY length LIMIT 600', [lang]);
-  const withWord = pool.filter((p) => !doneIds.has(p.id) && json<string[]>(p.words, []).some((w) => todays.includes(w)));
-  const rest = shuffle(pool.filter((p) => !doneIds.has(p.id) && !withWord.includes(p)).slice(0, 80), seededRng(`solo:${user.id}:${day}`));
+  const fitting = bankFor(lang).filter((s) => !doneIds.has(s.id) && fitsLevel(lang, L, s.grade));
+  const withWord = fitting.filter((s) => s.words?.some((w) => todays.has(w)));
+  const others = fitting.filter((s) => !withWord.includes(s));
+  const rng = seededRng(`solo:${user.id}:${day}`);
+  const near = shuffle(others.filter((s) => (s.grade?.lv ?? 0) >= L - 1).slice(0, 400), rng);
+  const easier = shuffle(others.filter((s) => (s.grade?.lv ?? 0) < L - 1).slice(0, 200), rng);
   const need = Math.max(0, SOLO_CHALLENGES_PER_DAY - todayDone.length);
-  const fresh = [...withWord, ...rest].slice(0, need);
-  const doneRows = todayDone.length ? await all<BankRow>(q, `SELECT id, text, translations, words, length, extra FROM sentence_bank WHERE id IN (${todayDone.map(() => '?').join(',')})`, todayDone.map((d) => d.bank_id)) : [];
-  return {
-    day,
-    challenges: [
-      ...doneRows.map((r) => {
-        const a = todayDone.find((d) => d.bank_id === r.id)!;
-        return { id: r.id, text: r.text, ...json<object>(r.extra ?? null, {}), done: true, answer: a.answer, verdict: a.verdict, method: a.method, feedback: json(a.feedback, null), references: refs(r, user) };
-      }),
-      ...fresh.map((r) => ({ id: r.id, text: r.text, ...json<object>(r.extra ?? null, {}), done: false })),
-    ],
-  };
+  const fresh = [...shuffle(withWord.slice(0, 80), rng), ...near, ...easier].slice(0, need).map(fromCatalog);
+  const doneRows = await sentencesById(lang, todayDone.map((d) => d.bank_id));
+  const challenges = [
+    ...todayDone.flatMap((a) => {
+      const r = doneRows.get(a.bank_id);
+      if (!r) return [];
+      return [{ id: r.id, text: r.text, ...r.extra, done: true, answer: a.answer, verdict: a.verdict, method: a.method, feedback: json(a.feedback, null), references: refs(r, user) }];
+    }),
+    ...fresh.map((r) => ({ id: r.id, text: r.text, ...r.extra, done: false })),
+  ];
+  // `empty`: nothing to offer today. 'none_at_level' = no sentence in the bank fits this level yet;
+  // 'all_done' = every fitting sentence has been answered before.
+  const empty = challenges.length ? null : bankFor(lang).some((s) => fitsLevel(lang, L, s.grade)) ? 'all_done' : 'none_at_level';
+  return { day, level, challenges, empty };
 }
 
-function refs(r: BankRow, user: AuthUser) {
-  const t = json<Record<string, string[]>>(r.translations, {});
+function refs(r: Sentence, user: AuthUser) {
+  const t = r.translations;
   return t[user.translation_lang]?.length ? t[user.translation_lang] : t.en ?? [];
 }
 
 export async function answerSolo(user: AuthUser, lang: LangCode, bankId: string, answer: string) {
   const q = db();
   const day = dayInTz(user.timezone);
-  const row = await get<BankRow>(q, 'SELECT id, text, translations, words, length FROM sentence_bank WHERE id = ? AND lang = ?', [bankId, lang]);
+  const row = (await sentencesById(lang, [bankId])).get(bankId);
   if (!row) throw notFound();
   const references = refs(row, user);
   // A retry of an answer the server already stored (lost response, double click) gets the stored result, not an error.
@@ -80,13 +117,17 @@ export async function answerSolo(user: AuthUser, lang: LangCode, bankId: string,
   }
   // One atomic batch (one round trip): store the attempt, award XP for a decided verdict, read back what is stored.
   // A parallel request that stored first wins; this one returns that stored result.
+  // The sentence's database row (the record the attempt references) is created on first answer; an existing row,
+  // including production content, is never changed.
   const res = await batch(q, [
+    { sql: 'INSERT OR IGNORE INTO sentence_bank (id, lang, text, translations, words, length, retired, extra) VALUES (?, ?, ?, ?, ?, ?, 0, ?)',
+      args: [row.id, lang, row.text, JSON.stringify(row.translations), JSON.stringify(row.words), row.length, Object.keys(row.extra).length ? JSON.stringify(row.extra) : null] },
     { sql: 'INSERT OR IGNORE INTO solo_attempts (id, user_id, bank_id, day, answer, verdict, method, feedback, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       args: [id(), user.id, bankId, day, answer, verdict, method, feedback ? JSON.stringify(feedback) : null, now()] },
     xpForDecided(user.id, bankId),
     { sql: 'SELECT answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ? AND bank_id = ?', args: [user.id, bankId] },
   ]);
-  return attemptOut(res[2].rows[0] as unknown as AttemptRow, references);
+  return attemptOut(res[3].rows[0] as unknown as AttemptRow, references);
 }
 
 /** INSERT OR IGNORE of the solo XP event, only once the attempt has a decided verdict. UNIQUE(user, kind, ref) keeps it single. */

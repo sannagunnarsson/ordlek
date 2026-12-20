@@ -1,7 +1,9 @@
 import { all, get, run, id, now, json, tx, db, type Q } from '../db.ts';
 import { dayInTz } from '../../shared/dates.ts';
 import { pickDailyWords, type Candidate } from '../../shared/daily.ts';
-import { levelsUpTo, type LangCode, type TranslationLang } from '../../shared/languages.ts';
+import { isLang, levelIndex, levelsUpTo, type LangCode, type TranslationLang } from '../../shared/languages.ts';
+import { fitsLevel } from '../../shared/difficulty.ts';
+import { curatedExamplesFor, gradeOf } from './sentence-catalog.ts';
 import { normalizeAnswer } from '../../shared/text.ts';
 import { evaluateMeaning } from '../../shared/evaluate.ts';
 import { acceptFor } from './accept.ts';
@@ -66,19 +68,36 @@ export function orderExamples(examples: { text: string; translations?: Record<st
   return examples.map((e, i) => ({ i, r: rank(e), l: [...e.text].length })).sort((a, b) => a.r - b.r || a.l - b.l || a.i - b.i).map((x) => x.i);
 }
 
-/** Public shape. `reveal=false` hides everything that gives away the meaning (translations, illustration, example translation). */
-export function vocabOut(v: VocabRow, reveal: boolean) {
-  type Ex = { text: string; translation?: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string };
+/**
+ * Public shape. `reveal=false` hides everything that gives away the meaning (translations, illustration, example translation).
+ *
+ * `learnerLevel` (daily words, practice) makes examples level-aware: each example is checked against its stored grade
+ * (shared/difficulty.ts) at the learner's level, or the word's own level when that is higher (an HSK4 word's example
+ * necessarily contains an HSK4 word). Curated beginner examples (data/curated) are added after the stored ones, fitting
+ * examples are ordered first, and an example that does not fit is marked `aboveLevel` so the card can label it as a
+ * harder example. Without `learnerLevel` (dictionary) the examples are unchanged.
+ */
+export function vocabOut(v: VocabRow, reveal: boolean, learnerLevel?: string) {
+  type Ex = { text: string; translation?: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string; aboveLevel?: boolean };
   const stored = json<(Ex & { examples?: Ex[] }) | null>(v.example, null);
   // Reading aids (pinyin, furigana) don't reveal the meaning; translations do.
-  const hide = (e: Ex): Ex => ({ text: e.text, pinyin: e.pinyin, ruby: e.ruby, source: e.source });
+  const hide = (e: Ex): Ex => ({ text: e.text, pinyin: e.pinyin, ruby: e.ruby, source: e.source, ...(e.aboveLevel ? { aboveLevel: true } : {}) });
   const full = (e: Ex): Ex & { translation: string | null } => ({ ...e, translation: e.translation ?? e.translations?.en ?? null });
   const { examples: more = [], ...first } = stored ?? ({} as Ex & { examples?: Ex[] });
   const translations = json<Record<string, string[]>>(v.translations, {});
-  // `examples` keeps the stored order (sense example indexes point into it); `exampleOrder` lists the indexes best first
-  // and `example` is the best one for the meaning being taught.
-  const examples = tagExamples((more.length ? more : stored ? [first as Ex] : []).map(full), v.senses);
-  const exampleOrder = orderExamples(examples, v.senses, translations);
+  const lang = v.lang as LangCode;
+  const L = learnerLevel && isLang(lang) ? Math.max(levelIndex(lang, learnerLevel), levelIndex(lang, v.level)) : -1;
+  // `examples` keeps the stored order (sense example indexes point into it; curated ones are appended after them);
+  // `exampleOrder` lists the indexes best first and `example` is the best one for the meaning being taught.
+  const own = (more.length ? more : stored ? [first as Ex] : []) as Ex[];
+  const curated = L >= 0 ? (curatedExamplesFor(lang, v.id) as Ex[]).filter((c) => !own.some((e) => e.text === c.text)) : [];
+  const examples = tagExamples([...own, ...curated].map(full), v.senses)
+    .map((e) => (L >= 0 && !fitsLevel(lang, L, gradeOf(lang, e.text)) ? { ...e, aboveLevel: true } : e));
+  const base = orderExamples(examples, v.senses, translations);
+  // Level first, but an example of another sense never comes before one of the taught sense.
+  const exampleOrder = L < 0 ? base : base.map((i, pos) => ({ i, pos, e: examples[i] }))
+    .sort((a, b) => Number(Boolean(a.e.otherSense)) - Number(Boolean(b.e.otherSense)) || Number(Boolean(a.e.aboveLevel)) - Number(Boolean(b.e.aboveLevel)) || a.pos - b.pos)
+    .map((x) => x.i);
   const example = examples[exampleOrder[0]] ?? null;
   return {
     id: v.id, lang: v.lang, lemma: v.lemma, reading: v.reading, traditional: v.traditional, pos: v.pos, level: v.level,
@@ -176,15 +195,17 @@ export async function todayWords(user: AuthUser, lang: LangCode) {
   const groupName = assignment?.group_id ? (await get<{ name: string }>(q, 'SELECT name FROM groups WHERE id = ?', [assignment.group_id]))?.name ?? null : null;
   return {
     day, assignmentId, source: assignment?.source, groupId: assignment?.group_id, groupName, level: assignment?.level,
-    words: rows.map((r) => ({ slot: r.slot, status: r.status, lastAnswer: r.last_answer, replaced: Boolean(r.replaced_vocab_id), word: vocabOut(r, r.status !== 'new') })),
+    words: rows.map((r) => ({ slot: r.slot, status: r.status, lastAnswer: r.last_answer, replaced: Boolean(r.replaced_vocab_id), word: vocabOut(r, r.status !== 'new', assignment?.level) })),
   };
 }
 
 async function slotRow(user: AuthUser, lang: LangCode, slot: number) {
   if (!Number.isInteger(slot) || slot < 0 || slot > 2) throw bad('invalid_slot');
   const { assignmentId, day } = await ensureAssignment(user, lang);
-  const row = await get<VocabRow & { status: string; vocab_id: string; last_answer: string | null }>(
-    db(), 'SELECT dw.status, dw.vocab_id, dw.last_answer, v.* FROM daily_words dw JOIN vocabulary v ON v.id = dw.vocab_id WHERE dw.assignment_id = ? AND dw.slot = ?', [assignmentId, slot],
+  const row = await get<VocabRow & { status: string; vocab_id: string; last_answer: string | null; assignment_level: string }>(
+    db(), `SELECT dw.status, dw.vocab_id, dw.last_answer, da.level AS assignment_level, v.* FROM daily_words dw
+             JOIN daily_assignments da ON da.id = dw.assignment_id JOIN vocabulary v ON v.id = dw.vocab_id
+            WHERE dw.assignment_id = ? AND dw.slot = ?`, [assignmentId, slot],
   );
   if (!row) throw notFound();
   return { assignmentId, day, row };
@@ -193,9 +214,9 @@ async function slotRow(user: AuthUser, lang: LangCode, slot: number) {
 export async function answerWord(user: AuthUser, lang: LangCode, slot: number, answer: string, clientKey?: string) {
   const { assignmentId, day, row } = await slotRow(user, lang, slot);
   const q = db();
-  if (row.status !== 'new') return { verdict: row.status, method: 'already_answered', explanation: null, word: vocabOut(row, true) };
+  if (row.status !== 'new') return { verdict: row.status, method: 'already_answered', explanation: null, word: vocabOut(row, true, row.assignment_level) };
   // already answered and waiting for self-assessment: a second answer (after seeing the meaning) doesn't count
-  if (row.last_answer) return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer: row.last_answer, word: vocabOut(row, true) };
+  if (row.last_answer) return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer: row.last_answer, word: vocabOut(row, true, row.assignment_level) };
 
   const tl: TranslationLang = user.translation_lang;
   const glosses = json<Record<string, string[]>>(row.translations, {});
@@ -229,23 +250,23 @@ export async function answerWord(user: AuthUser, lang: LangCode, slot: number, a
   if (verdict === 'incorrect' && method !== 'ai' && tl !== 'en' && !glosses[tl]?.length) {
     // Lock in the answer before the meaning is shown, so self-assessment judges what was typed *before* seeing it.
     await run(db(), "UPDATE daily_words SET last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new' AND last_answer IS NULL", [answer, assignmentId, slot]);
-    return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer, word: vocabOut(row, true) };
+    return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer, word: vocabOut(row, true, row.assignment_level) };
   }
   await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, answer, verdict, method, clientKey);
-  return { verdict, method, explanation, evaluation: method === 'ai' ? undefined : { verdict: evaluation.verdict, reason: evaluation.reason, matched: evaluation.matched, taught: evaluation.taught }, word: vocabOut(row, true) };
+  return { verdict, method, explanation, evaluation: method === 'ai' ? undefined : { verdict: evaluation.verdict, reason: evaluation.reason, matched: evaluation.matched, taught: evaluation.taught }, word: vocabOut(row, true, row.assignment_level) };
 }
 
 /** Learner's own judgement, only allowed when automatic grading wasn't possible (see answerWord). */
 export async function selfAssessWord(user: AuthUser, lang: LangCode, slot: number, correct: boolean) {
   const { assignmentId, day, row } = await slotRow(user, lang, slot);
-  if (row.status !== 'new') return { verdict: row.status, word: vocabOut(row, true) };
+  if (row.status !== 'new') return { verdict: row.status, word: vocabOut(row, true, row.assignment_level) };
   const glosses = json<Record<string, string[]>>(row.translations, {});
   if (user.translation_lang === 'en' || glosses[user.translation_lang]?.length) throw bad('self_assessment_not_allowed');
   // only the answer locked in by answerWord (typed before the meaning was shown) can be self-assessed
   if (!row.last_answer) throw bad('answer_first');
   const verdict = correct ? 'correct' : 'incorrect';
   await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, row.last_answer, verdict, 'self');
-  return { verdict, word: vocabOut(row, true) };
+  return { verdict, word: vocabOut(row, true, row.assignment_level) };
 }
 
 async function recordWordAnswer(user: AuthUser, lang: LangCode, assignmentId: string, day: string, vocabId: string, slot: number, answer: string,
@@ -273,7 +294,7 @@ export async function revealWord(user: AuthUser, lang: LangCode, slot: number) {
       await maybeCompleteDay(t, user.id, lang, day);
     }
   });
-  return { word: vocabOut(row, true) };
+  return { word: vocabOut(row, true, row.assignment_level) };
 }
 
 /** Mark today's word as already known; an untouched slot gets a fresh replacement word. */

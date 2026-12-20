@@ -3,7 +3,7 @@ import { useSession } from '../../lib/session';
 import { getGrammar } from '../../../shared/grammar';
 import type { LangCode } from '../../../shared/languages';
 import { LevelBadge } from '../ui';
-import { meanings, type Word } from '../play';
+import { AboveLevelLabel, meanings, orderedExamples, type Word } from '../play';
 import { ReadingText, ReadingToggle } from '../reading';
 
 /** Everything that is not needed for a single review: other meanings, grammar, more examples, level and sources. Closed by default. */
@@ -16,8 +16,8 @@ export function WordMore({ word, note }: { word: Word; note?: { note: string; mn
   const tl = me?.translationLang ?? 'en';
   const g = getGrammar(word.lang as LangCode, word.pos, word.grammar, word.lemma);
   const means = meanings(word, tl).slice(1);
-  const examples = word.examples?.length ? word.examples : word.example ? [word.example] : [];
-  const sources = [...new Set([...(word.sources ?? []), ...examples.map((e) => e.source).filter(Boolean)])];
+  const examples = orderedExamples(word, tl);
+  const sources = [...new Set([...(word.sources ?? []), ...examples.map((e) => (e.source?.startsWith('ordlek:') ? 'Ordlek (CC0)' : e.source)).filter(Boolean)])];
   const tenses = Object.entries(g.verb?.tenses ?? {});
   const facts: [string, string][] = [];
   if (g.gender && g.gender !== 'mf') facts.push([ui === 'sv' ? 'Genus' : 'Gender', t(GENDER_KEY[g.gender])]);
@@ -63,6 +63,7 @@ export function WordMore({ word, note }: { word: Word; note?: { note: string; mn
           <ul className="mt-1 space-y-3">
             {examples.slice(1, 4).map((ex, i) => (
               <li key={i}>
+                <AboveLevelLabel ex={ex} className="mb-1" />
                 <ReadingText text={ex.text} lang={word.lang} pinyin={ex.pinyin} ruby={ex.ruby} className="text-lg" />
                 {(ex.translations?.[tl] ?? ex.translation) && <p className="text-ink-soft">{ex.translations?.[tl] ?? ex.translation}</p>}
               </li>
