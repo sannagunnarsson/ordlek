@@ -1,7 +1,7 @@
 // Practice centre: session generation, server-side grading, collections, goals and stats.
 // Rules: practice never writes daily_words / daily_assignments / day_completions / score_events / matches / translations,
 // and never exposes the meaning of today's still-unanswered daily words.
-import { all, get, run, id, now as isoNow, json, db, deleteRows } from '../db.ts';
+import { all, get, run, id, now as isoNow, json, db, deleteRows, batch } from '../db.ts';
 import { dayInTz, addDays } from '../../shared/dates.ts';
 import { isLang, levelsUpTo, LANGUAGES, type LangCode } from '../../shared/languages.ts';
 import { seededRng, shuffle } from '../../shared/rng.ts';
@@ -327,13 +327,18 @@ export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
   const word = vocabOut(row, true);
   if (done) return { alreadyAnswered: true, correct: Boolean(done.correct), expected: done.expected, word };
   const g = gradeItem(it, row, user, a);
-  const stored = await run(q(), `INSERT OR IGNORE INTO practice_answers (id, session_id, user_id, item, vocab_id, exercise, answer, expected, correct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
-    id(), sid, user.id, a.item, it.kind === 'match' ? null : it.vocabId, it.kind,
-    it.kind === 'match' ? JSON.stringify({ wrong: g.wrongIds }) : it.kind === 'build' ? JSON.stringify(a.order ?? []) : it.kind === 'tones' ? JSON.stringify(a.tones ?? []) : (a.answer ?? String(a.grade ?? '')).toString().slice(0, 300),
-    g.expected.slice(0, 300), g.correct ? 1 : 0, isoNow(),
+  // The answer and the session's counters are written in one atomic batch (one round trip): the counters only move
+  // when this request's answer row is the one stored, so a double submit can never count twice.
+  const aid = id();
+  const res = await batch(q(), [
+    { sql: `INSERT OR IGNORE INTO practice_answers (id, session_id, user_id, item, vocab_id, exercise, answer, expected, correct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, args: [
+      aid, sid, user.id, a.item, it.kind === 'match' ? null : it.vocabId, it.kind,
+      it.kind === 'match' ? JSON.stringify({ wrong: g.wrongIds }) : it.kind === 'build' ? JSON.stringify(a.order ?? []) : it.kind === 'tones' ? JSON.stringify(a.tones ?? []) : (a.answer ?? String(a.grade ?? '')).toString().slice(0, 300),
+      g.expected.slice(0, 300), g.correct ? 1 : 0, isoNow(),
+    ] },
+    { sql: 'UPDATE practice_sessions SET answered = answered + ?, correct = correct + ? WHERE id = ? AND EXISTS (SELECT 1 FROM practice_answers WHERE id = ?)', args: [g.weight, g.right, sid, aid] },
   ]);
-  if (!stored) return { alreadyAnswered: true, correct: g.correct, expected: g.expected, word };
-  await run(q(), 'UPDATE practice_sessions SET answered = answered + ?, correct = correct + ? WHERE id = ?', [g.weight, g.right, sid]);
+  if (!res[0].rowsAffected) return { alreadyAnswered: true, correct: g.correct, expected: g.expected, word };
 
   // Spaced repetition: flashcards grade (and create) their card; auto-graded exercises only update cards that already exist.
   const at = new Date();
@@ -382,7 +387,9 @@ export async function finishSession(user: AuthUser, sid: string) {
       const used = Number((await get<{ n: number }>(q(), "SELECT COUNT(*) AS n FROM xp_events WHERE user_id = ? AND kind = 'practice_session' AND day = ?", [user.id, day]))?.n ?? 0);
       if (used < PRACTICE_XP_SESSIONS_PER_DAY) xp = await awardXp(q(), user.id, 'practice_session', `${day}:${used + 1}`, day);
     }
-    await run(q(), 'UPDATE practice_sessions SET finished_at = ?, xp = ? WHERE id = ? AND finished_at IS NULL', [isoNow(), xp, sid]);
+    const closed = await run(q(), 'UPDATE practice_sessions SET finished_at = ?, xp = ? WHERE id = ? AND finished_at IS NULL', [isoNow(), xp, sid]);
+    // A parallel finish closed it first: report the XP that one stored.
+    if (!closed) xp = Number((await get<{ xp: number }>(q(), 'SELECT xp FROM practice_sessions WHERE id = ?', [sid]))?.xp ?? 0);
   }
   const wrongIds = new Set<string>();
   for (const a of answers) {

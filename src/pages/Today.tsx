@@ -851,11 +851,18 @@ function SoloCard({ c, lang, ai, onDone }: { c: Challenge; lang: string; ai: boo
     }
   }
   async function self(correct: boolean) {
+    if (busy || !result) return;
+    setBusy(true);
+    setError(null);
     try {
-      await api(`/solo/${encodeURIComponent(c.id)}/self`, { body: { correct } });
+      // The server answers with the stored verdict (also when this is a retry), so the card shows what was saved.
+      const r = await api<{ verdict: string; method: string }>(`/solo/${encodeURIComponent(c.id)}/self`, { body: { correct } });
+      setResult({ ...result, verdict: r.verdict, method: r.method });
       onDone();
     } catch (e2) {
       setError((e2 as ApiError).code);
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -885,8 +892,8 @@ function SoloCard({ c, lang, ai, onDone }: { c: Challenge; lang: string; ai: boo
             <div>
               {!ai && <p className="text-sm">{t('soloSelfAssess')}</p>}
               <div className="mt-2 flex gap-2">
-                <button className="btn-ink" onClick={() => self(true)}>{t('iGotIt')}</button>
-                <button className="btn-ghost" onClick={() => self(false)}>{t('iMissedIt')}</button>
+                <button className="btn-ink" disabled={busy} onClick={() => self(true)}>{t('iGotIt')}</button>
+                <button className="btn-ghost" disabled={busy} onClick={() => self(false)}>{t('iMissedIt')}</button>
               </div>
             </div>
           )}

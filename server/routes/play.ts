@@ -136,8 +136,7 @@ play.post('/solo/:id', async (c) => {
 });
 play.post('/solo/:id/self', async (c) => {
   const b = await readJson(c.req.raw);
-  await selfAssessSolo(c.get('user'), c.req.param('id'), bool(b, 'correct') ?? false);
-  return c.json({ ok: true });
+  return c.json({ ok: true, ...(await selfAssessSolo(c.get('user'), c.req.param('id'), bool(b, 'correct') ?? false)) });
 });
 
 // Dictionary --------------------------------------------------------------------

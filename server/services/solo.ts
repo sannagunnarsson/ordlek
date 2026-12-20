@@ -1,12 +1,12 @@
-import { all, get, run, id, now, json, db } from '../db.ts';
+import { all, get, id, now, json, db, batch } from '../db.ts';
 import { dayInTz } from '../../shared/dates.ts';
 import { seededRng, shuffle } from '../../shared/rng.ts';
 import { normalizeSentence } from '../../shared/text.ts';
-import { SOLO_CHALLENGES_PER_DAY } from '../../shared/progression.ts';
+import { SOLO_CHALLENGES_PER_DAY, XP_RULES } from '../../shared/progression.ts';
 import type { LangCode } from '../../shared/languages.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
-import { awardXp, takeAiQuota } from './progress.ts';
+import { takeAiQuota } from './progress.ts';
 import { getProvider, gradeTranslation } from '../ai/index.ts';
 import { ensureAssignment } from './words.ts';
 
@@ -53,12 +53,15 @@ export async function answerSolo(user: AuthUser, lang: LangCode, bankId: string,
   const day = dayInTz(user.timezone);
   const row = await get<BankRow>(q, 'SELECT id, text, translations, words, length FROM sentence_bank WHERE id = ? AND lang = ?', [bankId, lang]);
   if (!row) throw notFound();
+  const references = refs(row, user);
+  // A retry of an answer the server already stored (lost response, double click) gets the stored result, not an error.
+  const prior = await get<AttemptRow>(q, 'SELECT answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ? AND bank_id = ?', [user.id, bankId]);
+  if (prior) return attemptOut(prior, references);
   // Only today's offered challenges can be answered; otherwise any bank id would reveal its reference translations.
   const offered = await soloChallenges(user, lang);
   if (!offered.challenges.some((ch) => ch.id === bankId)) throw notFound();
   const today = await get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM solo_attempts WHERE user_id = ? AND day = ?', [user.id, day]);
   if (Number(today?.n ?? 0) >= SOLO_CHALLENGES_PER_DAY) throw conflict('solo_limit_reached');
-  const references = refs(row, user);
   let verdict: string = 'pending';
   let method: 'exact_match' | 'ai' | 'self' = 'self';
   let feedback: unknown = null;
@@ -75,18 +78,42 @@ export async function answerSolo(user: AuthUser, lang: LangCode, bankId: string,
       /* falls back to self-assessment */
     }
   }
-  const n = await run(q, 'INSERT OR IGNORE INTO solo_attempts (id, user_id, bank_id, day, answer, verdict, method, feedback, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [id(), user.id, bankId, day, answer, verdict, method, feedback ? JSON.stringify(feedback) : null, now()]);
-  if (!n) throw conflict('already_answered');
-  if (verdict !== 'pending') await awardXp(q, user.id, 'solo_challenge', bankId, day);
-  return { verdict, method, feedback, references };
+  // One atomic batch (one round trip): store the attempt, award XP for a decided verdict, read back what is stored.
+  // A parallel request that stored first wins; this one returns that stored result.
+  const res = await batch(q, [
+    { sql: 'INSERT OR IGNORE INTO solo_attempts (id, user_id, bank_id, day, answer, verdict, method, feedback, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      args: [id(), user.id, bankId, day, answer, verdict, method, feedback ? JSON.stringify(feedback) : null, now()] },
+    xpForDecided(user.id, bankId),
+    { sql: 'SELECT answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ? AND bank_id = ?', args: [user.id, bankId] },
+  ]);
+  return attemptOut(res[2].rows[0] as unknown as AttemptRow, references);
 }
 
-/** Self-assessment after seeing reference translations (used when no AI is configured). */
+/** INSERT OR IGNORE of the solo XP event, only once the attempt has a decided verdict. UNIQUE(user, kind, ref) keeps it single. */
+const xpForDecided = (userId: string, bankId: string) => ({
+  sql: `INSERT OR IGNORE INTO xp_events (id, user_id, kind, ref, amount, day, created_at)
+          SELECT ?, user_id, 'solo_challenge', bank_id, ?, day, ? FROM solo_attempts WHERE user_id = ? AND bank_id = ? AND verdict <> 'pending'`,
+  args: [id(), XP_RULES.solo_challenge, now(), userId, bankId],
+});
+
+interface AttemptRow { answer: string; verdict: string; method: string; feedback: string | null }
+const attemptOut = (a: AttemptRow, references: string[]) => ({ verdict: a.verdict, method: a.method, feedback: json(a.feedback, null), references, answer: a.answer });
+
+/**
+ * Self-assessment after seeing the reference translations (used when no AI decided). Idempotent: repeating the same
+ * choice returns the stored verdict, so a double click or a retry after a lost response never shows an error.
+ * The verdict and the XP are written in one atomic batch.
+ */
 export async function selfAssessSolo(user: AuthUser, bankId: string, correct: boolean) {
-  const q = db();
-  const n = await run(q, "UPDATE solo_attempts SET verdict = ? WHERE user_id = ? AND bank_id = ? AND verdict = 'pending'", [correct ? 'self_correct' : 'self_incorrect', user.id, bankId]);
-  if (!n) throw bad('nothing_to_assess');
-  const a = await get<{ day: string }>(q, 'SELECT day FROM solo_attempts WHERE user_id = ? AND bank_id = ?', [user.id, bankId]);
-  await awardXp(q, user.id, 'solo_challenge', bankId, a!.day);
+  const wanted = correct ? 'self_correct' : 'self_incorrect';
+  // Atomic batch: the conditional UPDATE only changes a pending attempt (an earlier decision stands), the XP insert is
+  // idempotent (and also repairs an attempt that was decided without its XP), and the SELECT returns what is stored.
+  const res = await batch(db(), [
+    { sql: "UPDATE solo_attempts SET verdict = ? WHERE user_id = ? AND bank_id = ? AND verdict = 'pending'", args: [wanted, user.id, bankId] },
+    xpForDecided(user.id, bankId),
+    { sql: 'SELECT verdict, method FROM solo_attempts WHERE user_id = ? AND bank_id = ?', args: [user.id, bankId] },
+  ]);
+  const a = res[2].rows[0] as unknown as { verdict: string; method: string } | undefined;
+  if (!a) throw bad('answer_first');
+  return { verdict: String(a.verdict), method: String(a.method) };
 }
