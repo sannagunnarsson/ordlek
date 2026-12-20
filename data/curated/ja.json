@@ -1,0 +1,460 @@
+{
+  "about": "Ordlek curated beginner sentences (original, CC0). Drafted with AI assistance for JLPT N5 words that had no example at their level; checked by scripts/vocab/grade-sentences.ts (level, unknown words, length). Not yet reviewed by a native speaker: status 'draft'. Furigana is written {kanji|reading}.",
+  "sentences": [
+    {
+      "id": "ordlek:ja:1",
+      "target": "一緒",
+      "text": "{一緒|いっしょ}に{行|い}きましょう。",
+      "translations": {
+        "en": [
+          "Let's go together."
+        ],
+        "sv": [
+          "Vi går tillsammans."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:2",
+      "target": "意味",
+      "text": "これはどういう{意味|いみ}ですか。",
+      "translations": {
+        "en": [
+          "What does this mean?"
+        ],
+        "sv": [
+          "Vad betyder det här?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:3",
+      "target": "映画",
+      "text": "{明日|あした}{映画|えいが}を{見|み}ます。",
+      "translations": {
+        "en": [
+          "I'm going to see a movie tomorrow."
+        ],
+        "sv": [
+          "I morgon ska jag se en film."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:4",
+      "target": "おじいさん",
+      "text": "おじいさんは{元気|げんき}です。",
+      "translations": {
+        "en": [
+          "Grandfather is well."
+        ],
+        "sv": [
+          "Farfar mår bra."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:5",
+      "target": "おばあさん",
+      "text": "おばあさんはどこですか。",
+      "translations": {
+        "en": [
+          "Where is grandmother?"
+        ],
+        "sv": [
+          "Var är mormor?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:6",
+      "target": "お姉さん",
+      "text": "お{姉|ねえ}さんは{学生|がくせい}ですか。",
+      "translations": {
+        "en": [
+          "Is your older sister a student?"
+        ],
+        "sv": [
+          "Är din storasyster student?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:7",
+      "target": "お弁当",
+      "text": "お{弁当|べんとう}を{食|た}べます。",
+      "translations": {
+        "en": [
+          "I eat a bento."
+        ],
+        "sv": [
+          "Jag äter en bento."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:8",
+      "target": "女の子",
+      "text": "あの{女|おんな}の{子|こ}は{妹|いもうと}です。",
+      "translations": {
+        "en": [
+          "That girl is my younger sister."
+        ],
+        "sv": [
+          "Den flickan är min lillasyster."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:9",
+      "target": "外国",
+      "text": "{外国|がいこく}に{行|い}きたいです。",
+      "translations": {
+        "en": [
+          "I want to go abroad."
+        ],
+        "sv": [
+          "Jag vill resa utomlands."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:10",
+      "target": "会社",
+      "text": "{父|ちち}は{会社|かいしゃ}にいます。",
+      "translations": {
+        "en": [
+          "My father is at the office."
+        ],
+        "sv": [
+          "Min pappa är på jobbet."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:11",
+      "target": "嫌い",
+      "text": "{私|わたし}は{肉|にく}が{嫌|きら}いです。",
+      "translations": {
+        "en": [
+          "I don't like meat."
+        ],
+        "sv": [
+          "Jag tycker inte om kött."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:12",
+      "target": "果物",
+      "text": "{果物|くだもの}が{好|す}きです。",
+      "translations": {
+        "en": [
+          "I like fruit."
+        ],
+        "sv": [
+          "Jag tycker om frukt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:13",
+      "target": "子供",
+      "text": "{子供|こども}が{二人|ふたり}います。",
+      "translations": {
+        "en": [
+          "I have two children."
+        ],
+        "sv": [
+          "Jag har två barn."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:14",
+      "target": "これ",
+      "text": "これは{何|なん}ですか。",
+      "translations": {
+        "en": [
+          "What is this?"
+        ],
+        "sv": [
+          "Vad är det här?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:15",
+      "target": "大学",
+      "text": "{兄|あに}は{大学|だいがく}に{行|い}きます。",
+      "translations": {
+        "en": [
+          "My older brother goes to university."
+        ],
+        "sv": [
+          "Min storebror går på universitetet."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:16",
+      "target": "大丈夫",
+      "text": "{大丈夫|だいじょうぶ}ですか。",
+      "translations": {
+        "en": [
+          "Are you all right?"
+        ],
+        "sv": [
+          "Är du okej?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:17",
+      "target": "食べる",
+      "text": "{毎朝|まいあさ}パンを{食|た}べる。",
+      "translations": {
+        "en": [
+          "I eat bread every morning."
+        ],
+        "sv": [
+          "Jag äter bröd varje morgon."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:18",
+      "target": "地下鉄",
+      "text": "{地下鉄|ちかてつ}で{行|い}きます。",
+      "translations": {
+        "en": [
+          "I'll go by subway."
+        ],
+        "sv": [
+          "Jag åker tunnelbana."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:19",
+      "target": "つまらない",
+      "text": "この{本|ほん}はつまらないです。",
+      "translations": {
+        "en": [
+          "This book is boring."
+        ],
+        "sv": [
+          "Den här boken är tråkig."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:20",
+      "target": "隣",
+      "text": "{銀行|ぎんこう}の{隣|となり}です。",
+      "translations": {
+        "en": [
+          "It's next to the bank."
+        ],
+        "sv": [
+          "Det ligger bredvid banken."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:21",
+      "target": "夏休み",
+      "text": "{夏休|なつやす}みは{長|なが}いです。",
+      "translations": {
+        "en": [
+          "The summer holidays are long."
+        ],
+        "sv": [
+          "Sommarlovet är långt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:22",
+      "target": "便利",
+      "text": "この{辞書|じしょ}は{便利|べんり}です。",
+      "translations": {
+        "en": [
+          "This dictionary is handy."
+        ],
+        "sv": [
+          "Den här ordboken är praktisk."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:23",
+      "target": "本当",
+      "text": "{本当|ほんとう}ですか。",
+      "translations": {
+        "en": [
+          "Really?"
+        ],
+        "sv": [
+          "Verkligen?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:24",
+      "target": "まっすぐ",
+      "text": "まっすぐ{行|い}ってください。",
+      "translations": {
+        "en": [
+          "Please go straight ahead."
+        ],
+        "sv": [
+          "Gå rakt fram, är du snäll."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:25",
+      "target": "晩御飯",
+      "text": "{晩御飯|ばんごはん}を{作|つく}ります。",
+      "translations": {
+        "en": [
+          "I make dinner."
+        ],
+        "sv": [
+          "Jag lagar middag."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:26",
+      "target": "昼御飯",
+      "text": "{昼御飯|ひるごはん}を{食|た}べましたか。",
+      "translations": {
+        "en": [
+          "Did you have lunch?"
+        ],
+        "sv": [
+          "Har du ätit lunch?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:27",
+      "target": "紅茶",
+      "text": "{紅茶|こうちゃ}を{飲|の}みます。",
+      "translations": {
+        "en": [
+          "I drink black tea."
+        ],
+        "sv": [
+          "Jag dricker svart te."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:28",
+      "target": "セーター",
+      "text": "このセーターは{高|たか}いです。",
+      "translations": {
+        "en": [
+          "This sweater is expensive."
+        ],
+        "sv": [
+          "Den här tröjan är dyr."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:29",
+      "target": "ペット",
+      "text": "ペットがいますか。",
+      "translations": {
+        "en": [
+          "Do you have a pet?"
+        ],
+        "sv": [
+          "Har du något husdjur?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:30",
+      "target": "テスト",
+      "text": "{明日|あした}はテストです。",
+      "translations": {
+        "en": [
+          "There's a test tomorrow."
+        ],
+        "sv": [
+          "I morgon är det prov."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:31",
+      "target": "ボールペン",
+      "text": "ボールペンはありますか。",
+      "translations": {
+        "en": [
+          "Do you have a ballpoint pen?"
+        ],
+        "sv": [
+          "Har du en kulspetspenna?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:32",
+      "target": "少ない",
+      "text": "{時間|じかん}が{少|すく}ないです。",
+      "translations": {
+        "en": [
+          "There isn't much time."
+        ],
+        "sv": [
+          "Det finns inte mycket tid."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:33",
+      "target": "うるさい",
+      "text": "{外|そと}はうるさいです。",
+      "translations": {
+        "en": [
+          "It's noisy outside."
+        ],
+        "sv": [
+          "Det är bullrigt ute."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:34",
+      "target": "外国人",
+      "text": "あの{人|ひと}は{外国人|がいこくじん}です。",
+      "translations": {
+        "en": [
+          "That person is a foreigner."
+        ],
+        "sv": [
+          "Den personen är utlänning."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:35",
+      "target": "橋",
+      "text": "{橋|はし}を{渡|わた}ります。",
+      "translations": {
+        "en": [
+          "I cross the bridge."
+        ],
+        "sv": [
+          "Jag går över bron."
+        ]
+      }
+    }
+  ]
+}

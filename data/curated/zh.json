@@ -1,0 +1,593 @@
+{
+  "about": "Ordlek curated beginner sentences (original, CC0). Drafted with AI assistance for HSK1 words that had no example at their level; checked by scripts/vocab/grade-sentences.ts (level, unknown words, length). Not yet reviewed by a native speaker: status 'draft'.",
+  "sentences": [
+    {
+      "id": "ordlek:zh:1",
+      "target": "前",
+      "text": "我家前有很多车。",
+      "pinyin": "Wǒ jiā qián yǒu hěn duō chē.",
+      "translations": {
+        "en": [
+          "There are a lot of cars in front of my home."
+        ],
+        "sv": [
+          "Det står många bilar framför mitt hem."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:2",
+      "target": "最后",
+      "text": "这是最后一个。",
+      "pinyin": "Zhè shì zuìhòu yí ge.",
+      "translations": {
+        "en": [
+          "This is the last one."
+        ],
+        "sv": [
+          "Det här är den sista."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:3",
+      "target": "放",
+      "text": "你放在哪儿了？",
+      "pinyin": "Nǐ fàng zài nǎr le?",
+      "translations": {
+        "en": [
+          "Where did you put it?"
+        ],
+        "sv": [
+          "Var lade du den?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:4",
+      "target": "有些",
+      "text": "有些人不喜欢茶。",
+      "pinyin": "Yǒuxiē rén bù xǐhuan chá.",
+      "translations": {
+        "en": [
+          "Some people don't like tea."
+        ],
+        "sv": [
+          "Vissa människor tycker inte om te."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:5",
+      "target": "别人",
+      "text": "别人都走了。",
+      "pinyin": "Biérén dōu zǒu le.",
+      "translations": {
+        "en": [
+          "Everyone else has left."
+        ],
+        "sv": [
+          "Alla andra har gått."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:6",
+      "target": "球",
+      "text": "这是我的球。",
+      "pinyin": "Zhè shì wǒ de qiú.",
+      "translations": {
+        "en": [
+          "This is my ball."
+        ],
+        "sv": [
+          "Det här är min boll."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:7",
+      "target": "第二",
+      "text": "今天是第二天。",
+      "pinyin": "Jīntiān shì dì-èr tiān.",
+      "translations": {
+        "en": [
+          "Today is the second day."
+        ],
+        "sv": [
+          "I dag är den andra dagen."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:8",
+      "target": "二",
+      "text": "我有二十本书。",
+      "pinyin": "Wǒ yǒu èrshí běn shū.",
+      "translations": {
+        "en": [
+          "I have twenty books."
+        ],
+        "sv": [
+          "Jag har tjugo böcker."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:9",
+      "target": "元",
+      "text": "这个十元。",
+      "pinyin": "Zhège shí yuán.",
+      "translations": {
+        "en": [
+          "This one is ten yuan."
+        ],
+        "sv": [
+          "Den här kostar tio yuan."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:10",
+      "target": "今年",
+      "text": "今年我十八岁。",
+      "pinyin": "Jīnnián wǒ shíbā suì.",
+      "translations": {
+        "en": [
+          "I'm eighteen this year."
+        ],
+        "sv": [
+          "I år fyller jag arton."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:11",
+      "target": "汽车",
+      "text": "我没有汽车。",
+      "pinyin": "Wǒ méiyǒu qìchē.",
+      "translations": {
+        "en": [
+          "I don't have a car."
+        ],
+        "sv": [
+          "Jag har ingen bil."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:12",
+      "target": "字",
+      "text": "这个字怎么读？",
+      "pinyin": "Zhège zì zěnme dú?",
+      "translations": {
+        "en": [
+          "How do you read this character?"
+        ],
+        "sv": [
+          "Hur läser man det här tecknet?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:13",
+      "target": "来到",
+      "text": "我们来到了北京。",
+      "pinyin": "Wǒmen láidào le Běijīng.",
+      "translations": {
+        "en": [
+          "We arrived in Beijing."
+        ],
+        "sv": [
+          "Vi kom fram till Peking."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:14",
+      "target": "回到",
+      "text": "他回到家了。",
+      "pinyin": "Tā huídào jiā le.",
+      "translations": {
+        "en": [
+          "He got back home."
+        ],
+        "sv": [
+          "Han kom hem."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:15",
+      "target": "累",
+      "text": "我今天很累。",
+      "pinyin": "Wǒ jīntiān hěn lèi.",
+      "translations": {
+        "en": [
+          "I'm very tired today."
+        ],
+        "sv": [
+          "Jag är väldigt trött i dag."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:16",
+      "target": "忘记",
+      "text": "我忘记他的名字了。",
+      "pinyin": "Wǒ wàngjì tā de míngzi le.",
+      "translations": {
+        "en": [
+          "I forgot his name."
+        ],
+        "sv": [
+          "Jag har glömt hans namn."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:17",
+      "target": "一半",
+      "text": "我吃了一半。",
+      "pinyin": "Wǒ chīle yíbàn.",
+      "translations": {
+        "en": [
+          "I ate half."
+        ],
+        "sv": [
+          "Jag åt hälften."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:18",
+      "target": "小姐",
+      "text": "王小姐是老师。",
+      "pinyin": "Wáng xiǎojiě shì lǎoshī.",
+      "translations": {
+        "en": [
+          "Miss Wang is a teacher."
+        ],
+        "sv": [
+          "Fröken Wang är lärare."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:19",
+      "target": "没什么",
+      "text": "没什么。",
+      "pinyin": "Méi shénme.",
+      "translations": {
+        "en": [
+          "It's nothing."
+        ],
+        "sv": [
+          "Det är ingenting."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:20",
+      "target": "好看",
+      "text": "你的衣服很好看。",
+      "pinyin": "Nǐ de yīfu hěn hǎokàn.",
+      "translations": {
+        "en": [
+          "Your clothes look nice."
+        ],
+        "sv": [
+          "Dina kläder är snygga."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:21",
+      "target": "中间",
+      "text": "我坐在中间。",
+      "pinyin": "Wǒ zuò zài zhōngjiān.",
+      "translations": {
+        "en": [
+          "I'm sitting in the middle."
+        ],
+        "sv": [
+          "Jag sitter i mitten."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:22",
+      "target": "记住",
+      "text": "请记住我的名字。",
+      "pinyin": "Qǐng jìzhù wǒ de míngzi.",
+      "translations": {
+        "en": [
+          "Please remember my name."
+        ],
+        "sv": [
+          "Kom ihåg mitt namn, tack."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:23",
+      "target": "那边",
+      "text": "他在那边。",
+      "pinyin": "Tā zài nàbian.",
+      "translations": {
+        "en": [
+          "He's over there."
+        ],
+        "sv": [
+          "Han är där borta."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:24",
+      "target": "奶奶",
+      "text": "我奶奶七十岁了。",
+      "pinyin": "Wǒ nǎinai qīshí suì le.",
+      "translations": {
+        "en": [
+          "My grandma is seventy."
+        ],
+        "sv": [
+          "Min farmor är sjuttio år."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:25",
+      "target": "上次",
+      "text": "上次我没去。",
+      "pinyin": "Shàng cì wǒ méi qù.",
+      "translations": {
+        "en": [
+          "I didn't go last time."
+        ],
+        "sv": [
+          "Förra gången gick jag inte."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:26",
+      "target": "右边",
+      "text": "书店在右边。",
+      "pinyin": "Shūdiàn zài yòubian.",
+      "translations": {
+        "en": [
+          "The bookshop is on the right."
+        ],
+        "sv": [
+          "Bokhandeln ligger till höger."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:27",
+      "target": "左边",
+      "text": "门在左边。",
+      "pinyin": "Mén zài zuǒbian.",
+      "translations": {
+        "en": [
+          "The door is on the left."
+        ],
+        "sv": [
+          "Dörren är till vänster."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:28",
+      "target": "下班",
+      "text": "我六点下班。",
+      "pinyin": "Wǒ liù diǎn xiàbān.",
+      "translations": {
+        "en": [
+          "I finish work at six."
+        ],
+        "sv": [
+          "Jag slutar jobbet klockan sex."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:29",
+      "target": "白天",
+      "text": "白天他不在家。",
+      "pinyin": "Báitiān tā bú zài jiā.",
+      "translations": {
+        "en": [
+          "He isn't at home during the day."
+        ],
+        "sv": [
+          "På dagen är han inte hemma."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:30",
+      "target": "小学",
+      "text": "我妹妹上小学。",
+      "pinyin": "Wǒ mèimei shàng xiǎoxué.",
+      "translations": {
+        "en": [
+          "My younger sister goes to primary school."
+        ],
+        "sv": [
+          "Min lillasyster går i lågstadiet."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:31",
+      "target": "机票",
+      "text": "机票很贵。",
+      "pinyin": "Jīpiào hěn guì.",
+      "translations": {
+        "en": [
+          "The plane ticket is expensive."
+        ],
+        "sv": [
+          "Flygbiljetten är dyr."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:32",
+      "target": "打球",
+      "text": "我们去打球吧。",
+      "pinyin": "Wǒmen qù dǎ qiú ba.",
+      "translations": {
+        "en": [
+          "Let's go and play ball."
+        ],
+        "sv": [
+          "Vi går och spelar boll."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:33",
+      "target": "书包",
+      "text": "这是谁的书包？",
+      "pinyin": "Zhè shì shéi de shūbāo?",
+      "translations": {
+        "en": [
+          "Whose schoolbag is this?"
+        ],
+        "sv": [
+          "Vems skolväska är det här?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:34",
+      "target": "包子",
+      "text": "我早上吃包子。",
+      "pinyin": "Wǒ zǎoshang chī bāozi.",
+      "translations": {
+        "en": [
+          "I eat baozi in the morning."
+        ],
+        "sv": [
+          "Jag äter baozi på morgonen."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:35",
+      "target": "请进",
+      "text": "请进！",
+      "pinyin": "Qǐng jìn!",
+      "translations": {
+        "en": [
+          "Please come in!"
+        ],
+        "sv": [
+          "Varsågod och kom in!"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:36",
+      "target": "前天",
+      "text": "前天我去了书店。",
+      "pinyin": "Qiántiān wǒ qùle shūdiàn.",
+      "translations": {
+        "en": [
+          "I went to the bookshop the day before yesterday."
+        ],
+        "sv": [
+          "I förrgår gick jag till bokhandeln."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:37",
+      "target": "关上",
+      "text": "请关上门。",
+      "pinyin": "Qǐng guānshang mén.",
+      "translations": {
+        "en": [
+          "Please close the door."
+        ],
+        "sv": [
+          "Stäng dörren, tack."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:38",
+      "target": "日期",
+      "text": "今天的日期是什么？",
+      "pinyin": "Jīntiān de rìqī shì shénme?",
+      "translations": {
+        "en": [
+          "What's today's date?"
+        ],
+        "sv": [
+          "Vilket datum är det i dag?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:39",
+      "target": "课文",
+      "text": "我们读课文吧。",
+      "pinyin": "Wǒmen dú kèwén ba.",
+      "translations": {
+        "en": [
+          "Let's read the text."
+        ],
+        "sv": [
+          "Vi läser texten."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:40",
+      "target": "外边",
+      "text": "外边很冷。",
+      "pinyin": "Wàibian hěn lěng.",
+      "translations": {
+        "en": [
+          "It's cold outside."
+        ],
+        "sv": [
+          "Det är kallt ute."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:41",
+      "target": "里边",
+      "text": "书在里边。",
+      "pinyin": "Shū zài lǐbian.",
+      "translations": {
+        "en": [
+          "The book is inside."
+        ],
+        "sv": [
+          "Boken är där inne."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:42",
+      "target": "路口",
+      "text": "在路口等我。",
+      "pinyin": "Zài lùkǒu děng wǒ.",
+      "translations": {
+        "en": [
+          "Wait for me at the crossing."
+        ],
+        "sv": [
+          "Vänta på mig vid korsningen."
+        ]
+      }
+    }
+  ]
+}

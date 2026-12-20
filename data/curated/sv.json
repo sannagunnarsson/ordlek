@@ -1,0 +1,225 @@
+{
+  "about": "Ordlek curated beginner sentences (original, CC0). Drafted with AI assistance for Swedish A1 words that had no example at their level; checked by scripts/vocab/grade-sentences.ts (level, unknown words, length). Not yet reviewed by a native speaker: status 'draft'.",
+  "sentences": [
+    {
+      "id": "ordlek:sv:1",
+      "target": "december",
+      "text": "Jag fyller år i december.",
+      "translations": {
+        "en": [
+          "My birthday is in December."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:2",
+      "target": "medlem",
+      "text": "Hon är medlem här.",
+      "translations": {
+        "en": [
+          "She is a member here."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:3",
+      "target": "naturligtvis",
+      "text": "Naturligtvis kan du komma.",
+      "translations": {
+        "en": [
+          "Of course you can come."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:4",
+      "target": "femton",
+      "text": "Hon har femton böcker.",
+      "translations": {
+        "en": [
+          "She has fifteen books."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:5",
+      "target": "tredje",
+      "text": "Det är min tredje bok.",
+      "translations": {
+        "en": [
+          "It's my third book."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:6",
+      "target": "storasyster",
+      "text": "Min storasyster bor i Stockholm.",
+      "translations": {
+        "en": [
+          "My big sister lives in Stockholm."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:7",
+      "target": "veckodag",
+      "text": "Vilken veckodag är det?",
+      "translations": {
+        "en": [
+          "What day of the week is it?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:8",
+      "target": "mellanmål",
+      "text": "Jag äter ett mellanmål.",
+      "translations": {
+        "en": [
+          "I'm having a snack."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:9",
+      "target": "fler",
+      "text": "Vi behöver fler stolar.",
+      "translations": {
+        "en": [
+          "We need more chairs."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:10",
+      "target": "samtidigt",
+      "text": "Vi kom samtidigt.",
+      "translations": {
+        "en": [
+          "We arrived at the same time."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:12",
+      "target": "oktober",
+      "text": "Skolan börjar i oktober.",
+      "translations": {
+        "en": [
+          "School starts in October."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:13",
+      "target": "februari",
+      "text": "Vi reser i februari.",
+      "translations": {
+        "en": [
+          "We're travelling in February."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:14",
+      "target": "november",
+      "text": "Det är kallt i november.",
+      "translations": {
+        "en": [
+          "It's cold in November."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:15",
+      "target": "nittio",
+      "text": "Han är nittio år.",
+      "translations": {
+        "en": [
+          "He is ninety years old."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:17",
+      "target": "fjärde",
+      "text": "Han kom fjärde.",
+      "translations": {
+        "en": [
+          "He came fourth."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:18",
+      "target": "artikel",
+      "text": "Jag läser en artikel.",
+      "translations": {
+        "en": [
+          "I'm reading an article."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:19",
+      "target": "fyrtio",
+      "text": "Jag är fyrtio år.",
+      "translations": {
+        "en": [
+          "I'm forty years old."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:20",
+      "target": "kultur",
+      "text": "Vi pratar om kultur.",
+      "translations": {
+        "en": [
+          "We're talking about culture."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:21",
+      "target": "dessutom",
+      "text": "Det är billigt och dessutom gott.",
+      "translations": {
+        "en": [
+          "It's cheap, and tasty too."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:22",
+      "target": "öka",
+      "text": "Priserna ökar.",
+      "translations": {
+        "en": [
+          "Prices are going up."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:24",
+      "target": "tretton",
+      "text": "Hon är tretton år.",
+      "translations": {
+        "en": [
+          "She is thirteen."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:25",
+      "target": "sjätte",
+      "text": "Det är den sjätte dagen.",
+      "translations": {
+        "en": [
+          "It's the sixth day."
+        ]
+      }
+    }
+  ]
+}

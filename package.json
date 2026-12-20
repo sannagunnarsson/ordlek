@@ -14,6 +14,9 @@
     "db:seed": "node --env-file-if-exists=.env server/scripts/seed.ts",
     "db:turso": "node --env-file-if-exists=.env server/scripts/turso.ts",
     "typecheck": "tsc -b --noEmit",
+    "sentences:levels": "node scripts/vocab/build-levels.ts",
+    "sentences:grade": "node scripts/vocab/grade-sentences.ts",
+    "sentences:check": "node scripts/vocab/grade-sentences.ts --check",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
