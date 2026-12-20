@@ -239,3 +239,11 @@ Runbook: `docs/TURSO.md`. Backup before changes: `~/ordlek-backups/20261220-1327
 - 2026-12-20: data migrated to Turso with approval. 52 tables, 47,225 rows, 32 indexes, verified twice (counts, checksums, 0 FK violations). Reports are in `~/ordlek-backups/turso-20261220-140529-migrate/` and `…-140551-verify/`. The app still uses the local DB (`DATABASE_PROVIDER=local`); switching needs approval.
 - 2026-12-20: switched to `DATABASE_PROVIDER=turso` (local dev) with approval. Smoke test against Turso: 58/58 checks passed (auth, profiles, daily words, groups, multiplayer match + review, chat, XP, streaks, practice, concurrency, cross-process persistence). Test accounts were deleted and table counts are back to baseline. Median request 166 ms, p90 ~290 ms. Not deployed.
 - 2026-12-20: fewer sequential Turso round trips. Independent reads now run concurrently in the group day view, today's matches, ensureGroupDay, today, stats/xpSummary, practice overview and word detail; queries that write still run first and in order. Median latency per endpoint, before → after (12 calls each, two rounds): group day view 270→140 ms, matches today 287→134, today 111→64, stats 226→37, practice overview 290→113, word detail 280→150. 324 tests and 58/58 smoke checks pass.
+
+## Render deployment preparation (2026-12-20, uncommitted, not deployed)
+- One Render Web Service (free) serves API + built frontend; `render.yaml` Blueprint, runbook in `docs/DEPLOY.md`.
+- Build `npm ci --include=dev && npm run build:web` (brotli/gzip copies via `scripts/compress-dist.mjs`); start `node server/node.ts`; health `/api/health` (no DB query); Node 26 via `.node-version`.
+- Production binds 0.0.0.0:$PORT, SPA fallback only for extensionless non-API paths, immutable cache for hashed assets, SIGTERM shutdown.
+- Guards: file database refused when RENDER=true; destructive pending migrations refused on an existing DB unless ORDLEK_ALLOW_DESTRUCTIVE_MIGRATION=1; CLIENT_IP_HEADER (cf-connecting-ip) for per-visitor rate limits; hourly pruning of old rate-limit rows and expired sessions.
+- Chat polls every 5 s while active, 15 s after a quiet minute, only while visible.
+- Verified: 330 tests, typecheck, clean-copy build, production smoke 92/92 on a disposable DB copy, read-only Turso boot (0.8 s, no reseed, no credential in logs), PWA in Chromium, ~250 MB RSS.

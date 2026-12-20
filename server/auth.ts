@@ -93,6 +93,19 @@ export async function rateLimit(key: string, limit: number, windowSec: number) {
     [key, windowStart],
   );
   if ((row?.count ?? 0) > limit) throw new HttpError(429, 'rate_limited');
+  void pruneExpired(nowSec);
+}
+
+let lastPrune = 0;
+/** Drop rate-limit windows older than two days and expired sessions, at most once an hour, piggybacking on traffic
+ * (no timer, so an idle server can still spin down). Failures are ignored: this is housekeeping only. */
+async function pruneExpired(nowSec: number) {
+  if (nowSec - lastPrune < 3600) return;
+  lastPrune = nowSec;
+  try {
+    await run(db(), 'DELETE FROM rate_limits WHERE window_start < ?', [nowSec - 2 * 86_400]);
+    await run(db(), 'DELETE FROM sessions WHERE expires_at < ?', [now()]);
+  } catch { /* next hour */ }
 }
 
 /**
@@ -101,6 +114,11 @@ export async function rateLimit(key: string, limit: number, windowSec: number) {
  */
 export function clientIp(c: { req: { header(name: string): string | undefined }; env: unknown }): string {
   if (process.env.TRUST_PROXY === '1') {
+    // A platform edge that overwrites a dedicated header (CLIENT_IP_HEADER, e.g. cf-connecting-ip) is the most reliable
+    // source: clients cannot pre-fill it the way they can pre-fill X-Forwarded-For.
+    const name = process.env.CLIENT_IP_HEADER?.trim();
+    const direct = name ? c.req.header(name)?.split(',')[0].trim() : undefined;
+    if (direct) return direct;
     const parts = (c.req.header('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (parts.length) return parts[parts.length - 1];
   }

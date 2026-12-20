@@ -42,6 +42,13 @@ export function buildApp() {
     await next();
   });
 
+  // Liveness for the platform health check. No database query: the process only listens after the database answered
+  // at startup, and a check every few seconds would otherwise count against the database's free quota.
+  app.get('/api/health', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ status: 'ok' });
+  });
+
   app.get('/api/meta', async (c) => {
     const p = getProvider();
     const counts = await all<{ lang: string; n: number }>(db(), 'SELECT lang, COUNT(*) AS n FROM vocabulary GROUP BY lang');

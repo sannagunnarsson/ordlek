@@ -78,6 +78,8 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
   const endRef = useRef<HTMLDivElement>(null);
   const firstLoad = useRef(true);
   const markRead = useRef('');
+  const quiet = useRef(0); // polls in a row that brought nothing new
+  const lastSeen = useRef('');
 
   const load = useCallback(async () => {
     try {
@@ -94,6 +96,9 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
         if (!prev || out.length !== prev.length) setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 0);
         return out;
       });
+      const newest = r.messages.at(-1)?.id ?? '';
+      quiet.current = newest !== lastSeen.current ? 0 : quiet.current + 1;
+      lastSeen.current = newest;
       const last = r.messages.at(-1)?.at ?? '';
       if (last && last !== markRead.current && document.visibilityState === 'visible') {
         markRead.current = last;
@@ -104,9 +109,30 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
     }
   }, [g.id, g.unread]);
   useEffect(() => {
-    void load();
-    const iv = setInterval(() => document.visibilityState === 'visible' && load(), 5000); // only polls while this tab is open
-    return () => clearInterval(iv);
+    // Polls only while this tab is visible: every 5 s while the chat is active, every 15 s after a quiet minute
+    // (saves server wake time and database reads). Coming back to the tab checks at once.
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    let busy = false;
+    const tick = async () => {
+      busy = true;
+      if (document.visibilityState === 'visible') await load();
+      busy = false;
+      if (!stopped) timer = setTimeout(tick, quiet.current >= 12 ? 15_000 : 5_000);
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || busy) return;
+      quiet.current = 0;
+      clearTimeout(timer);
+      void tick();
+    };
+    void tick();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [load]);
 
   async function earlier() {
@@ -124,6 +150,7 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
       setBody('');
       setReplyTo(null);
       setDividerAt(null);
+      quiet.current = 0;
       void load();
     } catch (e2) {
       setFail((e2 as ApiError).code);

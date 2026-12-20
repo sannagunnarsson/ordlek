@@ -22,6 +22,16 @@ const val = (env: NodeJS.ProcessEnv, k: string) => { const v = env[k]?.trim(); r
 const localHost = (url: string) => /^(https?|libsql|wss?):\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(url);
 
 export function resolveDbConfig(env: NodeJS.ProcessEnv = process.env): DbConfig {
+  const c = resolveDbConfigInner(env);
+  // Render (RENDER=true) wipes the filesystem on every deploy, restart and spin-down: a file database there would lose
+  // all data without an error. Production on Render must use the remote database.
+  if (env.RENDER === 'true' && c.url.startsWith('file:')) {
+    throw new DbConfigError("This host's filesystem is temporary: set DATABASE_PROVIDER=turso with TURSO_DATABASE_URL and TURSO_AUTH_TOKEN");
+  }
+  return c;
+}
+
+function resolveDbConfigInner(env: NodeJS.ProcessEnv): DbConfig {
   const provider = val(env, 'DATABASE_PROVIDER')?.toLowerCase();
   const prod = env.NODE_ENV === 'production';
   if (provider === 'turso') {
@@ -162,6 +172,10 @@ async function cascade(q: Q, table: string, where: string, args: InArgs, depth: 
 }
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
+const DESTRUCTIVE = /\b(DROP\s+(TABLE|COLUMN)|DELETE\s+FROM|TRUNCATE)\b|\bALTER\s+TABLE\s+\S+\s+DROP\b/i;
+const stripSqlComments = (sql: string) => sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+/** Pending migration files that would drop or delete data (exported for tests). */
+export const isDestructiveSql = (sql: string) => DESTRUCTIVE.test(stripSqlComments(sql));
 
 export async function migrate(c: Client = db()) {
   await c.execute('CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)');
@@ -169,9 +183,15 @@ export async function migrate(c: Client = db()) {
   // ORDLEK_MIGRATIONS_DRAFT=1 also applies *.sql.draft (development only; recorded under the final .sql name).
   const drafts = process.env.ORDLEK_MIGRATIONS_DRAFT === '1';
   const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql') || (drafts && f.endsWith('.sql.draft'))).sort();
-  for (const f of files) {
+  const pending = files.filter((f) => !done.has(f.replace(/\.draft$/, '')));
+  // An existing database never gets a migration that drops or deletes data without an explicit, one-off opt-in.
+  // (A brand-new database has nothing to lose, so its full history runs as written.)
+  if (done.size && process.env.ORDLEK_ALLOW_DESTRUCTIVE_MIGRATION !== '1') {
+    const risky = pending.filter((f) => isDestructiveSql(readFileSync(join(MIGRATIONS_DIR, f), 'utf8')));
+    if (risky.length) throw new Error(`refusing destructive migration ${risky.join(', ')}: back up the database, then run it once with ORDLEK_ALLOW_DESTRUCTIVE_MIGRATION=1`);
+  }
+  for (const f of pending) {
     const name = f.replace(/\.draft$/, '');
-    if (done.has(name)) continue;
     await c.executeMultiple(readFileSync(join(MIGRATIONS_DIR, f), 'utf8'));
     await c.execute({ sql: 'INSERT INTO _migrations VALUES (?, ?)', args: [name, now()] });
   }
