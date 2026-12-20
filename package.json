@@ -7,10 +7,12 @@
     "dev": "node scripts/dev.mjs",
     "dev:web": "vite",
     "dev:api": "node --watch --env-file-if-exists=.env server/node.ts",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/compress-dist.mjs",
+    "build:web": "vite build && node scripts/compress-dist.mjs",
     "start": "NODE_ENV=production node --env-file-if-exists=.env server/node.ts",
     "db:migrate": "node --env-file-if-exists=.env server/scripts/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env server/scripts/seed.ts",
+    "db:turso": "node --env-file-if-exists=.env server/scripts/turso.ts",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"

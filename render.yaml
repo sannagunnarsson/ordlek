@@ -1,0 +1,37 @@
+# Render Blueprint for the Ordlek public beta: one free Node web service serving the API and the built frontend.
+# Contains no credentials. Values marked `sync: false` are entered in the Render Dashboard when the Blueprint is
+# created (Render prompts for them) and are never stored in this repository.
+services:
+  - type: web
+    name: ordlek
+    runtime: node
+    plan: free
+    # Frankfurt is Render's closest region to the Turso database (AWS eu-north-1, Stockholm).
+    region: frankfurt
+    # Deploy only when you click "Manual Deploy" in the Dashboard, not on every push.
+    autoDeployTrigger: "off"
+    # Dev dependencies (Vite, Tailwind) are needed to build, even if NODE_ENV=production is set for the build.
+    buildCommand: npm ci --include=dev && npm run build:web
+    # Plain node (no npm wrapper): less memory, and SIGTERM reaches the server for a clean shutdown.
+    startCommand: node server/node.ts
+    healthCheckPath: /api/health
+    envVars:
+      # Node version comes from .node-version (26).
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PROVIDER
+        value: turso
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: AI_PROVIDER
+        value: none
+      # Render's edge is a proxy: rate limits must key on the visitor's address, not the proxy's.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      # Optional: comma-separated usernames that may review abuse reports (register them first).
+      - key: ORDLEK_ADMINS
+        sync: false

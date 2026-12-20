@@ -7,7 +7,7 @@ import { social } from './routes/social.ts';
 import { practice } from './routes/practice.ts';
 import { lexicon } from './routes/lexicon.ts';
 import { input } from './routes/input.ts';
-import { all, db } from './db.ts';
+import { all, db, redactSecrets } from './db.ts';
 import { getProvider } from './ai/index.ts';
 import { LANGUAGES } from '../shared/languages.ts';
 
@@ -42,6 +42,13 @@ export function buildApp() {
     await next();
   });
 
+  // Liveness for the platform health check. No database query: the process only listens after the database answered
+  // at startup, and a check every few seconds would otherwise count against the database's free quota.
+  app.get('/api/health', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ status: 'ok' });
+  });
+
   app.get('/api/meta', async (c) => {
     const p = getProvider();
     const counts = await all<{ lang: string; n: number }>(db(), 'SELECT lang, COUNT(*) AS n FROM vocabulary GROUP BY lang');
@@ -63,7 +70,7 @@ export function buildApp() {
   app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.code, detail: err.detail ?? null }, err.status as 400);
-    console.error('[api]', c.req.method, c.req.path, err instanceof Error ? err.message : err);
+    console.error('[api]', c.req.method, c.req.path, redactSecrets(err instanceof Error ? err.message : String(err)));
     return c.json({ error: 'server_error' }, 500);
   });
   return app;

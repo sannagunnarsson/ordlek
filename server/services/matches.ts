@@ -42,10 +42,15 @@ export async function ensureGroupDay(groupId: string) {
   if (!g) throw notFound();
   const day = dayInTz(g.timezone);
   const cutoff = addDays(day, -7);
-  const players = (await memberLangs(q, g)).filter((p) => p.active && p.active >= cutoff);
-  const already = new Set((await all<{ uid: string }>(q, `SELECT l.author_id AS uid FROM match_links l JOIN matches m ON m.id = l.match_id WHERE m.group_id = ? AND m.day = ?`, [groupId, day])).map((r) => r.uid));
+  // These three only need the group's day, so they run concurrently (one network round trip instead of three).
+  const [langs, alreadyRows, dayRow] = await Promise.all([
+    memberLangs(q, g),
+    all<{ uid: string }>(q, `SELECT l.author_id AS uid FROM match_links l JOIN matches m ON m.id = l.match_id WHERE m.group_id = ? AND m.day = ?`, [groupId, day]),
+    get(q, 'SELECT 1 FROM group_days WHERE group_id = ? AND day = ?', [groupId, day]),
+  ]);
+  const players = langs.filter((p) => p.active && p.active >= cutoff);
+  const already = new Set(alreadyRows.map((r) => r.uid));
   const pending = players.filter((p) => !already.has(p.userId));
-  const dayRow = await get(q, 'SELECT 1 FROM group_days WHERE group_id = ? AND day = ?', [groupId, day]);
   if (dayRow && pending.length < 2) return day;
 
   const history = new Map<string, number>();
@@ -285,25 +290,30 @@ async function userCard(q: Q, uid: string) {
 export async function exchangeView(q: Q, viewerId: string, link: LinkRow, viewerHasFinished: boolean) {
   const isAuthor = link.author_id === viewerId;
   const isTranslator = link.translator_id === viewerId;
-  const s = link.sentence_id
-    ? await get<{ id: string; text: string; intended_translation: string; vocab_id: string; word_found: number; lemma: string; reading: string | null }>(
+  // Independent reads run concurrently: on a remote database each one is a network round trip.
+  const [s, tr] = await Promise.all([link.sentence_id
+    ? get<{ id: string; text: string; intended_translation: string; vocab_id: string; word_found: number; lemma: string; reading: string | null }>(
       q, 'SELECT s.id, s.text, s.intended_translation, s.vocab_id, s.word_found, v.lemma, v.reading FROM sentences s JOIN vocabulary v ON v.id = s.vocab_id WHERE s.id = ?', [link.sentence_id])
-    : undefined;
-  const tr = await get<{ id: string; text: string; created_at: string }>(q, 'SELECT id, text, created_at FROM translations WHERE match_id = ? AND translator_id = ?', [link.match_id, link.translator_id]);
+    : undefined,
+  get<{ id: string; text: string; created_at: string }>(q, 'SELECT id, text, created_at FROM translations WHERE match_id = ? AND translator_id = ?', [link.match_id, link.translator_id])]);
   const translated = Boolean(tr);
   // Visibility: author sees everything of their own; translator sees answer key only after submitting; others only after finishing their own.
   const canSeeSentence = isAuthor || isTranslator || viewerHasFinished;
   const canSeeResult = isAuthor ? translated : isTranslator ? translated : viewerHasFinished && translated;
-  const ev = canSeeResult && tr ? await currentEvaluation(q, tr.id) : undefined;
-  const appeals = canSeeResult && tr
-    ? await all<{ id: string; appellant_id: string; reason: string; status: string; created_at: string; resolved_at: string | null; original_evaluation_id: string; final_evaluation_id: string | null }>(
+  const [ev, appeals, reactions, author, translator] = await Promise.all([
+    canSeeResult && tr ? currentEvaluation(q, tr.id) : undefined,
+    canSeeResult && tr
+    ? all<{ id: string; appellant_id: string; reason: string; status: string; created_at: string; resolved_at: string | null; original_evaluation_id: string; final_evaluation_id: string | null }>(
       q, 'SELECT id, appellant_id, reason, status, created_at, resolved_at, original_evaluation_id, final_evaluation_id FROM appeals WHERE translation_id = ? ORDER BY created_at', [tr.id])
-    : [];
-  const reactions = s && canSeeResult ? await all<{ emoji: string; n: number; mine: number }>(q, 'SELECT emoji, COUNT(*) AS n, SUM(user_id = ?) AS mine FROM sentence_reactions WHERE sentence_id = ? GROUP BY emoji', [viewerId, s.id]) : [];
+    : [],
+    s && canSeeResult ? all<{ emoji: string; n: number; mine: number }>(q, 'SELECT emoji, COUNT(*) AS n, SUM(user_id = ?) AS mine FROM sentence_reactions WHERE sentence_id = ? GROUP BY emoji', [viewerId, s.id]) : [],
+    userCard(q, link.author_id),
+    userCard(q, link.translator_id),
+  ]);
   return {
     matchId: link.match_id,
-    author: await userCard(q, link.author_id),
-    translator: await userCard(q, link.translator_id),
+    author,
+    translator,
     role: isAuthor ? 'author' : isTranslator ? 'translator' : 'spectator',
     sentenceReady: Boolean(s),
     sentence: s && canSeeSentence ? { id: s.id, text: s.text, word: { id: s.vocab_id, lemma: s.lemma, reading: s.reading }, wordFound: !!s.word_found, intendedTranslation: canSeeResult || isAuthor ? s.intended_translation : null } : null,
@@ -324,8 +334,8 @@ async function viewerFinished(q: Q, viewerId: string, links: LinkRow[], groupDay
   if (groupDay < today) return true;
   const mine = links.filter((l) => l.translator_id === viewerId);
   if (mine.length === 0) return true; // not playing today: nothing to spoil
-  for (const l of mine) if (!(await get(q, 'SELECT 1 FROM translations WHERE match_id = ? AND translator_id = ?', [l.match_id, viewerId]))) return false;
-  return true;
+  const done = await Promise.all(mine.map((l) => get(q, 'SELECT 1 FROM translations WHERE match_id = ? AND translator_id = ?', [l.match_id, viewerId])));
+  return done.every(Boolean);
 }
 
 export async function groupDayView(viewerId: string, groupId: string, day?: string) {
@@ -333,17 +343,22 @@ export async function groupDayView(viewerId: string, groupId: string, day?: stri
   await requireMember(q, groupId, viewerId);
   const today = await ensureGroupDay(groupId);
   const d = day ?? today;
-  const links = await linksFor(q, groupId, d);
-  const finished = await viewerFinished(q, viewerId, links, d, today);
-  const exchanges = [];
-  for (const l of links) exchanges.push(await exchangeView(q, viewerId, l, finished));
-  const notes = await get<{ notes: string }>(q, 'SELECT notes FROM group_days WHERE group_id = ? AND day = ?', [groupId, d]);
-  const g = await get<GroupRow>(q, 'SELECT id, name, timezone, allow_mixed_languages, lang FROM groups WHERE id = ?', [groupId]);
   const cutoff = addDays(today, -7);
-  const eligible = (await memberLangs(q, g!)).filter((p) => p.active && p.active >= cutoff).length;
+  const [[finished, exchanges], notes, eligible] = await Promise.all([
+    (async () => {
+      const links = await linksFor(q, groupId, d);
+      const fin = await viewerFinished(q, viewerId, links, d, today);
+      return [fin, await Promise.all(links.map((l) => exchangeView(q, viewerId, l, fin)))] as const;
+    })(),
+    get<{ notes: string }>(q, 'SELECT notes FROM group_days WHERE group_id = ? AND day = ?', [groupId, d]),
+    (async () => {
+      const g = await get<GroupRow>(q, 'SELECT id, name, timezone, allow_mixed_languages, lang FROM groups WHERE id = ?', [groupId]);
+      return { tz: g!.timezone, n: (await memberLangs(q, g!)).filter((p) => p.active && p.active >= cutoff).length };
+    })(),
+  ]);
   return {
     day: d, today, viewerFinished: finished, exchanges, unmatched: json<{ userId: string; reason: string }[]>(notes?.notes, []),
-    msLeft: msUntilNextDay(g!.timezone), eligiblePlayers: eligible,
+    msLeft: msUntilNextDay(eligible.tz), eligiblePlayers: eligible.n,
   };
 }
 
@@ -355,18 +370,22 @@ export async function myMatchesToday(user: AuthUser) {
   for (const { timezone, ...g } of groups) {
     const day = await ensureGroupDay(g.id);
     const links = (await linksFor(q, g.id, day)).filter((l) => l.author_id === user.id || l.translator_id === user.id);
-    const finished = await viewerFinished(q, user.id, links, day, day);
-    const notes = json<{ userId: string; reason: string }[]>((await get<{ notes: string }>(q, 'SELECT notes FROM group_days WHERE group_id = ? AND day = ?', [g.id, day]))?.notes, []);
-    const exchanges = [];
-    for (const l of links) exchanges.push(await exchangeView(q, user.id, l, finished));
     // This week's points for everyone in the viewer's exchanges (shown on the duel card), plus round timing.
     const week = isoWeek(day);
     const people = [...new Set([user.id, ...links.flatMap((l) => [l.author_id, l.translator_id])])];
+    const [[, exchanges], notesRow, points, memberRow] = await Promise.all([
+      (async () => {
+        const fin = await viewerFinished(q, user.id, links, day, day);
+        return [fin, await Promise.all(links.map((l) => exchangeView(q, user.id, l, fin)))] as const;
+      })(),
+      get<{ notes: string }>(q, 'SELECT notes FROM group_days WHERE group_id = ? AND day = ?', [g.id, day]),
+      Promise.all(people.map((uid) => get<{ p: number }>(q, 'SELECT COALESCE(SUM(points), 0) AS p FROM score_events WHERE group_id = ? AND user_id = ? AND week = ?', [g.id, uid, week]))),
+      get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM group_members WHERE group_id = ?', [g.id]),
+    ]);
+    const notes = json<{ userId: string; reason: string }[]>(notesRow?.notes, []);
     const scores: Record<string, number> = {};
-    for (const uid of people) {
-      scores[uid] = Number((await get<{ p: number }>(q, 'SELECT COALESCE(SUM(points), 0) AS p FROM score_events WHERE group_id = ? AND user_id = ? AND week = ?', [g.id, uid, week]))?.p ?? 0);
-    }
-    const members = Number((await get<{ n: number }>(q, 'SELECT COUNT(*) AS n FROM group_members WHERE group_id = ?', [g.id]))?.n ?? 0);
+    people.forEach((uid, i) => { scores[uid] = Number(points[i]?.p ?? 0); });
+    const members = Number(memberRow?.n ?? 0);
     out.push({
       group: { ...g, members }, day, week, scores, msLeft: msUntilNextDay(timezone),
       exchanges, unmatchedReason: notes.find((n) => n.userId === user.id)?.reason ?? (links.length ? null : 'not_matched_today'),

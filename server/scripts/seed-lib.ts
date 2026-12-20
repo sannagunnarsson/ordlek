@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { Client, InStatement } from '@libsql/client';
 import { get } from '../db.ts';
@@ -210,13 +211,38 @@ export async function seedLexicon(c: Client) {
   return { senses, aids, examples };
 }
 
+/**
+ * Fingerprint of everything seedLexicon() reads (overrides, memory aids, vocabulary files) and of this file's code.
+ * Startup skips seedLexicon() when it matches the stored value: on a metered remote database (Turso) an unchanged
+ * restart then costs one read instead of reading every vocabulary id and rewriting thousands of unchanged rows.
+ */
+export function lexiconHash(): string {
+  const h = createHash('sha256');
+  const files = [
+    ...['vocab', join('vocab', 'overrides'), 'memory'].flatMap((d) => (existsSync(join(DATA, d)) ? readdirSync(join(DATA, d)).filter((f) => f.endsWith('.json')).sort().map((f) => join(DATA, d, f)) : [])),
+    new URL(import.meta.url).pathname,
+  ];
+  for (const f of files) h.update(f.slice(f.lastIndexOf('data'))).update(readFileSync(f));
+  return h.digest('hex');
+}
+async function lexiconUpToDate(c: Client, hash: string) {
+  try { return (await get<{ value: string }>(c, "SELECT value FROM app_meta WHERE key = 'lexicon_hash'"))?.value === hash; } catch { return false; }
+}
+async function markLexicon(c: Client, hash: string) {
+  await c.execute({ sql: "INSERT INTO app_meta (key, value, updated_at) VALUES ('lexicon_hash', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", args: [hash, new Date().toISOString()] });
+}
+
 export async function seedIfEmpty(c: Client) {
-  const row = await get<{ n: number }>(c, 'SELECT COUNT(*) AS n FROM vocabulary');
-  if (Number(row?.n ?? 0) === 0) {
+  // existence check, not COUNT(*): a count reads every row, which a metered remote database bills
+  const any = await get(c, 'SELECT 1 AS x FROM vocabulary LIMIT 1');
+  const hash = lexiconHash();
+  if (!any) {
     const counts = await seed(c);
     console.log('seeded vocabulary', counts);
   } else {
     // New languages (es/it in iteration 4) and the vocab_forms index are loaded by `npm run db:seed`, never at startup.
+    if (await lexiconUpToDate(c, hash)) return;
     await seedLexicon(c);
   }
+  await markLexicon(c, hash);
 }

@@ -27,9 +27,14 @@ export async function maybeCompleteDay(q: Q, userId: string, lang: string, day: 
 }
 
 export async function xpSummary(q: Q, userId: string, today: string) {
-  const total = Number((await get<{ s: number }>(q, 'SELECT COALESCE(SUM(amount),0) AS s FROM xp_events WHERE user_id = ?', [userId]))?.s ?? 0);
-  const todayXp = Number((await get<{ s: number }>(q, 'SELECT COALESCE(SUM(amount),0) AS s FROM xp_events WHERE user_id = ? AND day = ?', [userId, today]))?.s ?? 0);
-  const days = (await all<{ day: string }>(q, 'SELECT day FROM day_completions WHERE user_id = ?', [userId])).map((r) => r.day);
+  const [totalRow, todayRow, dayRows] = await Promise.all([
+    get<{ s: number }>(q, 'SELECT COALESCE(SUM(amount),0) AS s FROM xp_events WHERE user_id = ?', [userId]),
+    get<{ s: number }>(q, 'SELECT COALESCE(SUM(amount),0) AS s FROM xp_events WHERE user_id = ? AND day = ?', [userId, today]),
+    all<{ day: string }>(q, 'SELECT day FROM day_completions WHERE user_id = ?', [userId]),
+  ]);
+  const total = Number(totalRow?.s ?? 0);
+  const todayXp = Number(todayRow?.s ?? 0);
+  const days = dayRows.map((r) => r.day);
   return { xp: total, todayXp, ...levelFromXp(total), streak: computeStreaks(days, today) };
 }
 

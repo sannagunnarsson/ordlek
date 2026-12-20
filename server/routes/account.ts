@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { all, get, run, id, now, db, tx } from '../db.ts';
+import { all, get, run, id, now, db, tx, deleteRows } from '../db.ts';
 import { hashPassword, verifyPassword, verifyAgainstDummy, clientIp, createSession, destroySession, requireAuth, rateLimit, type AppEnv } from '../auth.ts';
 import { bad, conflict, readJson, str, oneOf, bool, HttpError } from '../http.ts';
 import { isValidTimeZone, dayInTz } from '../../shared/dates.ts';
@@ -83,7 +83,9 @@ export async function meOut(userId: string) {
 
 account.get('/me', async (c) => {
   const user = c.get('user');
-  await run(db(), 'UPDATE users SET last_active_day = ? WHERE id = ?', [dayInTz(user.timezone), user.id]);
+  // Only write when the day changed: an unchanged UPDATE still counts as a row write on Turso.
+  const today = dayInTz(user.timezone);
+  await run(db(), 'UPDATE users SET last_active_day = ? WHERE id = ? AND last_active_day IS NOT ?', [today, user.id, today]);
   return c.json(await meOut(user.id));
 });
 
@@ -169,10 +171,10 @@ account.delete('/me', async (c) => {
     for (const g of await all<{ group_id: string }>(t, "SELECT group_id FROM group_members WHERE user_id = ? AND role = 'owner'", [user.id])) {
       const heir = await get<{ user_id: string }>(t, 'SELECT user_id FROM group_members WHERE group_id = ? AND user_id <> ? ORDER BY role = \'admin\' DESC, joined_at LIMIT 1', [g.group_id, user.id]);
       if (heir) await run(t, "UPDATE group_members SET role = 'owner' WHERE group_id = ? AND user_id = ?", [g.group_id, heir.user_id]);
-      else await run(t, 'DELETE FROM groups WHERE id = ?', [g.group_id]);
+      else await deleteRows(t, 'groups', 'id = ?', [g.group_id]);
     }
     await run(t, 'DELETE FROM ai_usage WHERE user_id = ?', [user.id]);
-    await run(t, 'DELETE FROM users WHERE id = ?', [user.id]);
+    await deleteRows(t, 'users', 'id = ?', [user.id]);
   });
   await destroySession(c);
   return c.json({ ok: true });

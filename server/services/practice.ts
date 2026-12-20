@@ -1,7 +1,7 @@
 // Practice centre: session generation, server-side grading, collections, goals and stats.
 // Rules: practice never writes daily_words / daily_assignments / day_completions / score_events / matches / translations,
 // and never exposes the meaning of today's still-unanswered daily words.
-import { all, get, run, id, now as isoNow, json, db } from '../db.ts';
+import { all, get, run, id, now as isoNow, json, db, deleteRows } from '../db.ts';
 import { dayInTz, addDays } from '../../shared/dates.ts';
 import { isLang, levelsUpTo, LANGUAGES, type LangCode } from '../../shared/languages.ts';
 import { seededRng, shuffle } from '../../shared/rng.ts';
@@ -20,6 +20,7 @@ import type { Client } from '@libsql/client';
 import { directionsFor, newCard, previewIntervals, type Direction, type Grade } from '../../shared/srs.ts';
 import { evaluateMeaning, type MeaningResult } from '../../shared/evaluate.ts';
 import { acceptFor } from './accept.ts';
+import { cachedVocab, resetVocabCache } from './vocab-cache.ts';
 import { checkCharacters, checkReading, checkRecall, checkSequence, checkTones } from '../../shared/answer-check.ts';
 
 const q = () => db();
@@ -146,7 +147,7 @@ async function candidateRows(user: AuthUser, lang: LangCode, source: Source, f: 
 }
 
 async function poolFor(lang: LangCode, open: Set<string>): Promise<PoolWord[]> {
-  const rows = await all<{ id: string; lemma: string; reading: string | null; pos: string; level: string; translations: string }>(q(), 'SELECT id, lemma, reading, pos, level, translations FROM vocabulary WHERE lang = ? LIMIT 6000', [lang]);
+  const rows = await cachedVocab(`practice-pool:${lang}`, () => all<{ id: string; lemma: string; reading: string | null; pos: string; level: string; translations: string }>(q(), 'SELECT id, lemma, reading, pos, level, translations FROM vocabulary WHERE lang = ? LIMIT 6000', [lang]));
   return rows.filter((r) => !open.has(r.id)).map((r) => ({ id: r.id, lemma: r.lemma, reading: r.reading, pos: r.pos, level: r.level, glosses: json<Record<string, string[]>>(r.translations, {}) }));
 }
 
@@ -155,7 +156,7 @@ interface GRow { id: string; lemma: string; pos: string; level: string; grammar:
 // Vocabulary is static between seeds, so the per-language scan is cached for a few minutes (and per database client).
 const GRAMMAR_TTL_MS = 5 * 60_000;
 let grammarCache = new WeakMap<Client, Map<string, { rows: GRow[]; facts: GrammarFacts; at: number }>>();
-export const resetGrammarCache = () => { grammarCache = new WeakMap(); };
+export const resetGrammarCache = () => { grammarCache = new WeakMap(); resetVocabCache(); };
 async function grammarData(lang: LangCode) {
   const c = q() as Client;
   let m = grammarCache.get(c);
@@ -445,7 +446,7 @@ export async function renameCollection(user: AuthUser, cid: string, name: string
 export async function deleteCollection(user: AuthUser, cid: string) {
   await ownCollection(user, cid);
   await run(q(), 'DELETE FROM practice_collection_items WHERE collection_id = ?', [cid]);
-  await run(q(), 'DELETE FROM practice_collections WHERE id = ? AND user_id = ?', [cid, user.id]);
+  await deleteRows(q(), 'practice_collections', 'id = ? AND user_id = ?', [cid, user.id]);
 }
 export async function addToCollection(user: AuthUser, cid: string, vocabIds: string[]) {
   const c = await ownCollection(user, cid);
@@ -491,25 +492,32 @@ export async function overview(user: AuthUser, langIn?: string) {
   const day = dayInTz(user.timezone);
   const open = await openToday(user);
   const count = async (sql: string, args: (string | number)[]) => Number((await get<{ n: number }>(q(), sql, args))?.n ?? 0);
-  const answeredToday = await count(`SELECT COUNT(*) AS n FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id WHERE da.user_id = ? AND da.lang = ? AND da.day = ? AND dw.status <> 'new'`, [user.id, lang, day]);
-  const studied = await count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ?', [user.id, lang]);
-  const known = await count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? AND uv.known = 1', [user.id, lang]);
-  const favorites = await count('SELECT COUNT(*) AS n FROM word_favorites wf JOIN vocabulary v ON v.id = wf.vocab_id WHERE wf.user_id = ? AND v.lang = ?', [user.id, lang]);
-  const difficult = await count(`SELECT COUNT(DISTINCT vocab_id) AS n FROM (
+  // Independent reads run concurrently: on a remote database each one is a network round trip.
+  const [answeredToday, studied, known, favorites, difficult, cards, dueByLang, level, mistakes, recent, goal, posList, collections] = await Promise.all([
+    count(`SELECT COUNT(*) AS n FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id WHERE da.user_id = ? AND da.lang = ? AND da.day = ? AND dw.status <> 'new'`, [user.id, lang, day]),
+    count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ?', [user.id, lang]),
+    count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? AND uv.known = 1', [user.id, lang]),
+    count('SELECT COUNT(*) AS n FROM word_favorites wf JOIN vocabulary v ON v.id = wf.vocab_id WHERE wf.user_id = ? AND v.lang = ?', [user.id, lang]),
+    count(`SELECT COUNT(DISTINCT vocab_id) AS n FROM (
       SELECT vocab_id FROM srs_cards WHERE user_id = ?1 AND lapses > 0 AND lang = ?2
       UNION ALL SELECT vocab_id FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id LIKE ?2 || ':%'
-      UNION ALL SELECT vocab_id FROM word_attempts WHERE user_id = ?1 AND verdict IN ('incorrect','revealed') AND vocab_id LIKE ?2 || ':%')`, [user.id, lang]);
-  const cards = await count('SELECT COUNT(*) AS n FROM srs_cards WHERE user_id = ? AND lang = ?', [user.id, lang]);
-  const dueByLang = await dueCounts(q(), user.id, at);
-  const level = (await get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]))!.level;
-  const levelWords = await count(`SELECT COUNT(*) AS n FROM vocabulary WHERE lang = ? AND level IN (${placeholders(levelsUpTo(lang, level).length)})`, [lang, ...levelsUpTo(lang, level)]);
-  const mistakes = await count(`SELECT COUNT(*) AS n FROM vocabulary v WHERE v.lang = ?2 AND v.id IN (${MISTAKE_IDS})`, [user.id, lang, since(at, MISTAKE_DAYS)]);
-  const recent = await count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? AND uv.first_seen_day >= ?', [user.id, lang, addDays(day, -RECENT_DAYS)]);
-  const goal = await goalStatus(user);
-  const grammar = await grammarSupport(lang, level);
-  const posList = await all<{ pos: string; n: number }>(q(), 'SELECT v.pos, COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? GROUP BY v.pos ORDER BY n DESC', [user.id, lang]);
+      UNION ALL SELECT vocab_id FROM word_attempts WHERE user_id = ?1 AND verdict IN ('incorrect','revealed') AND vocab_id LIKE ?2 || ':%')`, [user.id, lang]),
+    count('SELECT COUNT(*) AS n FROM srs_cards WHERE user_id = ? AND lang = ?', [user.id, lang]),
+    dueCounts(q(), user.id, at),
+    get<{ level: string }>(q(), 'SELECT level FROM user_languages WHERE user_id = ? AND lang = ?', [user.id, lang]).then((r) => r!.level),
+    count(`SELECT COUNT(*) AS n FROM vocabulary v WHERE v.lang = ?2 AND v.id IN (${MISTAKE_IDS})`, [user.id, lang, since(at, MISTAKE_DAYS)]),
+    count('SELECT COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? AND uv.first_seen_day >= ?', [user.id, lang, addDays(day, -RECENT_DAYS)]),
+    goalStatus(user),
+    all<{ pos: string; n: number }>(q(), 'SELECT v.pos, COUNT(*) AS n FROM user_vocab uv JOIN vocabulary v ON v.id = uv.vocab_id WHERE uv.user_id = ? AND v.lang = ? GROUP BY v.pos ORDER BY n DESC', [user.id, lang]),
+    listCollections(user),
+  ]);
+  // these two depend on the level
+  const [levelWords, grammar] = await Promise.all([
+    count(`SELECT COUNT(*) AS n FROM vocabulary WHERE lang = ? AND level IN (${placeholders(levelsUpTo(lang, level).length)})`, [lang, ...levelsUpTo(lang, level)]),
+    grammarSupport(lang, level),
+  ]);
   return {
-    lang, level, levels: LANGUAGES[lang].levels, due: dueByLang[lang] ?? 0, dueByLang, cards, goal, collections: (await listCollections(user)).filter((c) => c.lang === lang),
+    lang, level, levels: LANGUAGES[lang].levels, due: dueByLang[lang] ?? 0, dueByLang, cards, goal, collections: collections.filter((c) => c.lang === lang),
     counts: { today: answeredToday, studied, known, favorites, difficult, level: levelWords, due: dueByLang[lang] ?? 0, recent, mistakes },
     grammar: Object.fromEntries(GRAMMAR_TASKS.map((t) => [t, grammar[t] >= GRAMMAR_MIN_WORDS ? grammar[t] : 0])) as Record<GrammarTask, number>,
     recommendation: recommend({ due: dueByLang[lang] ?? 0, mistakes, difficult, recent, studied, goal }),
