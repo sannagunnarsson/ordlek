@@ -85,11 +85,18 @@ These run once per process (or once per user per day), not per request:
 
 Each restart of the free Render instance re-reads them once.
 
+## Follow-up from the load test
+
+The load test (`docs/perf/LOAD_TEST.md`) showed that interactive transactions held Turso's single write lock across several round trips. Two of them are now single atomic batches:
+
+- **Word answer and reveal:** previously 9 round trips inside a transaction.
+- **Creating a group's daily pairings:** previously part of `GET /api/matches/today`.
+
 ## Not optimized (documented)
 
-- **`GET /api/matches/today` (18 round trips).** Pairing logic reads and writes step by step. Restructuring it touches the multiplayer rules. The risk is higher than the ~0.4 s it would save, so it is left for a later pass that comes with dedicated tests.
-- **Word answer / reveal (9 round trips, interactive transaction).** The write depends on values read inside the transaction. It could become a single `batch` with conditional SQL, at some cost to clarity.
-- **Practice overview (19 statements).** Every statement is indexed and returns few rows. Merging them would save round trips but make the stats code harder to follow.
+- **The rest of `GET /api/matches/today`:** about 16 sequential reads for exchanges and points. All are indexed and return few rows.
+- **Practice overview (19 statements):** every statement is indexed and returns few rows. Merging them would make the stats code harder to follow.
+- **Remaining interactive transactions:** writing a sentence, translations/evaluations, and group management. These are rarer actions; none showed up in the load test.
 
 ## Tests
 
