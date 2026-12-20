@@ -10,6 +10,7 @@ import { input } from './routes/input.ts';
 import { all, db, redactSecrets } from './db.ts';
 import { getProvider } from './ai/index.ts';
 import { LANGUAGES } from '../shared/languages.ts';
+import { observe, routeOf, log } from './observe.ts';
 
 // Word counts and sources change only when reference data is reseeded. Counting reads every vocabulary row (~25,000,
 // billed per row on a metered database) and every app start calls /api/meta, so the result is kept for 10 minutes.
@@ -30,6 +31,7 @@ function referenceMeta() {
 
 export function buildApp() {
   const app = new Hono();
+  app.use('*', observe());
   app.use('*', secureHeaders({
     // Everything is self-hosted (fonts, illustrations, scripts). 'unsafe-inline' styles only for React style attributes.
     contentSecurityPolicy: {
@@ -86,8 +88,11 @@ export function buildApp() {
   app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.code, detail: err.detail ?? null }, err.status as 400);
-    console.error('[api]', c.req.method, c.req.path, redactSecrets(err instanceof Error ? err.message : String(err)));
-    return c.json({ error: 'server_error' }, 500);
+    // Route pattern, not the real path (no usernames/ids from the URL); the message is redacted. The request id is also
+    // returned to the client, so a reported problem can be matched to this line.
+    const requestId = (c.get('requestId' as never) as string | undefined) ?? null;
+    log('server_error', { requestId, route: routeOf(c), error: err instanceof Error ? err.name : 'Error', message: redactSecrets(err instanceof Error ? err.message : String(err)).slice(0, 300) });
+    return c.json({ error: 'server_error', requestId }, 500);
   });
   return app;
 }
