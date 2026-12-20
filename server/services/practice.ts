@@ -328,8 +328,10 @@ export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
   const it = items[a.item];
   if (!it) throw notFound();
   if (s.finished_at) throw conflict('session_finished');
-  const row = await rowFor(it.vocabId);
-  const done = await get<{ correct: number; expected: string }>(q(), 'SELECT correct, expected FROM practice_answers WHERE session_id = ? AND item = ?', [sid, a.item]);
+  const [row, done] = await Promise.all([
+    rowFor(it.vocabId),
+    get<{ correct: number; expected: string }>(q(), 'SELECT correct, expected FROM practice_answers WHERE session_id = ? AND item = ?', [sid, a.item]),
+  ]);
   const word = vocabOut(row, true, sessionLevel(s));
   if (done) return { alreadyAnswered: true, correct: Boolean(done.correct), expected: done.expected, word };
   const g = gradeItem(it, row, user, a);
@@ -548,11 +550,17 @@ export async function stats(user: AuthUser) {
   const ret = await all<{ lang: string; ok: number; n: number }>(q(), `SELECT ${lang} AS lang, SUM(grade >= 2) AS ok, COUNT(*) AS n FROM srs_reviews WHERE user_id = ? AND state_before = 2 AND reviewed_at >= ? GROUP BY lang`, [user.id, since30]);
   const cards = await all<{ lang: string; n: number; learned: number; mature: number; due: number }>(q(),
     'SELECT lang, COUNT(*) AS n, SUM(state = 2) AS learned, SUM(state = 2 AND stability >= 21) AS mature, SUM(due <= ?2 AND suspended = 0) AS due FROM srs_cards WHERE user_id = ?1 GROUP BY lang', [user.id, at.toISOString()]);
+  // Starts from the learner's own lapses and wrong answers (index searches), not from the whole vocabulary table:
+  // the earlier LEFT JOIN form scanned every vocabulary row (~25,000) on each call.
   const hard = await all<{ vocab_id: string; lemma: string; lang: string; lapses: number; wrong: number }>(q(), `
-      SELECT v.id AS vocab_id, v.lemma, v.lang, COALESCE(c.lapses, 0) AS lapses, COALESCE(w.wrong, 0) AS wrong FROM vocabulary v
-        LEFT JOIN (SELECT vocab_id, SUM(lapses) AS lapses FROM srs_cards WHERE user_id = ?1 GROUP BY vocab_id) c ON c.vocab_id = v.id
-        LEFT JOIN (SELECT vocab_id, COUNT(*) AS wrong FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id IS NOT NULL GROUP BY vocab_id) w ON w.vocab_id = v.id
-       WHERE COALESCE(c.lapses, 0) * 2 + COALESCE(w.wrong, 0) > 0 ORDER BY COALESCE(c.lapses, 0) * 2 + COALESCE(w.wrong, 0) DESC LIMIT 8`, [user.id]);
+      SELECT v.id AS vocab_id, v.lemma, v.lang, x.lapses, x.wrong FROM (
+        SELECT vocab_id, SUM(lapses) AS lapses, SUM(wrong) AS wrong FROM (
+          SELECT vocab_id, lapses, 0 AS wrong FROM srs_cards WHERE user_id = ?1 AND lapses > 0
+          UNION ALL
+          SELECT vocab_id, 0, 1 FROM practice_answers WHERE user_id = ?1 AND correct = 0 AND vocab_id IS NOT NULL
+        ) GROUP BY vocab_id
+      ) x JOIN vocabulary v ON v.id = x.vocab_id
+      ORDER BY x.lapses * 2 + x.wrong DESC, v.id LIMIT 8`, [user.id]);
   const recent = await all<{ id: string; lang: string; mode: string; answered: number; correct: number; xp: number; started_at: string }>(q(),
     'SELECT id, lang, mode, answered, correct, xp, started_at FROM practice_sessions WHERE user_id = ? AND finished_at IS NOT NULL AND answered > 0 ORDER BY started_at DESC LIMIT 8', [user.id]);
   const pct = (ok: unknown, n: unknown) => (Number(n) ? Number(ok) / Number(n) : null);

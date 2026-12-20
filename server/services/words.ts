@@ -1,4 +1,4 @@
-import { all, get, run, id, now, json, tx, db, type Q } from '../db.ts';
+import { all, get, run, id, now, json, tx, db, batch, type Q } from '../db.ts';
 import { dayInTz } from '../../shared/dates.ts';
 import { pickDailyWords, type Candidate } from '../../shared/daily.ts';
 import { isLang, levelIndex, levelsUpTo, type LangCode, type TranslationLang } from '../../shared/languages.ts';
@@ -150,27 +150,37 @@ export async function ensureAssignment(user: AuthUser, lang: LangCode) {
   const q = db();
   let a = await get<{ id: string }>(q, 'SELECT id FROM daily_assignments WHERE user_id = ? AND lang = ? AND day = ?', [user.id, lang, day]);
   if (!a) {
-    const level = await userLevel(q, user.id, lang);
-    const shared = await sharedGroupFor(q, user, lang);
+    // Independent lookups in parallel (one round trip on a remote database instead of three).
+    const [level, shared, seenRows] = await Promise.all([
+      userLevel(q, user.id, lang),
+      sharedGroupFor(q, user, lang),
+      all<{ vocab_id: string }>(q, "SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?", [user.id, `${lang}:%`]),
+    ]);
     let ids: string[];
     if (shared) ids = await groupWords(q, shared.id, lang, shared.level, day);
     else {
-      const seen = new Set((await all<{ vocab_id: string }>(q, "SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ?", [user.id, `${lang}:%`])).map((r) => r.vocab_id));
+      const seen = new Set(seenRows.map((r) => r.vocab_id));
       ids = pickDailyWords(await candidates(q, lang, level), { level, lowerLevels: levelsUpTo(lang, level), exclude: seen, seed: `user:${user.id}:${lang}:${day}` });
     }
     if (ids.length < 3) throw conflict('vocabulary_exhausted');
-    await tx(q, async (t) => {
-      const aid = id();
-      const n = await run(t, 'INSERT OR IGNORE INTO daily_assignments (id, user_id, lang, day, level, source, group_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [
-        aid, user.id, lang, day, shared?.level ?? level, shared ? 'group' : 'individual', shared?.id ?? null, now(),
-      ]);
-      if (!n) return; // created concurrently
-      for (let slot = 0; slot < 3; slot++) {
-        await run(t, 'INSERT INTO daily_words (assignment_id, slot, vocab_id) VALUES (?, ?, ?)', [aid, slot, ids[slot]]);
-        await markSeen(t, user.id, ids[slot], day);
-      }
-    });
-    a = (await get<{ id: string }>(q, 'SELECT id FROM daily_assignments WHERE user_id = ? AND lang = ? AND day = ?', [user.id, lang, day]))!;
+    // One atomic batch (one round trip; was BEGIN + 7 statements + COMMIT + a re-read). The words and "seen" marks are
+    // only written when this request's assignment row was the one inserted: if a parallel request created the day's
+    // assignment first, INSERT OR IGNORE skips ours, the EXISTS conditions skip the rest, and the final SELECT returns
+    // the assignment that exists.
+    const aid = id();
+    const mine = 'EXISTS (SELECT 1 FROM daily_assignments WHERE id = ?)';
+    const res = await batch(q, [
+      { sql: 'INSERT OR IGNORE INTO daily_assignments (id, user_id, lang, day, level, source, group_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        args: [aid, user.id, lang, day, shared?.level ?? level, shared ? 'group' : 'individual', shared?.id ?? null, now()] },
+      ...ids.slice(0, 3).flatMap((vocabId, slot) => [
+        { sql: `INSERT INTO daily_words (assignment_id, slot, vocab_id) SELECT ?, ?, ? WHERE ${mine}`, args: [aid, slot, vocabId, aid] },
+        { sql: `INSERT INTO user_vocab (user_id, vocab_id, first_seen_day, last_seen_day) SELECT ?, ?, ?, ? WHERE ${mine}
+                  ON CONFLICT(user_id, vocab_id) DO UPDATE SET last_seen_day = excluded.last_seen_day,
+                    times_seen = times_seen + (last_seen_day <> excluded.last_seen_day)`, args: [user.id, vocabId, day, day, aid] },
+      ]),
+      { sql: 'SELECT id FROM daily_assignments WHERE user_id = ? AND lang = ? AND day = ?', args: [user.id, lang, day] },
+    ]);
+    a = res[res.length - 1].rows[0] as unknown as { id: string };
   }
   return { assignmentId: a.id, day };
 }

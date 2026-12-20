@@ -1,5 +1,5 @@
 // Persistence for spaced repetition: srs_cards (one per user, word, direction) and srs_reviews (the log).
-import { all, get, run, id, now as isoNow, tx, db, type Q } from '../db.ts';
+import { all, get, run, id, now as isoNow, batch, db, type Q } from '../db.ts';
 import { reviewCard, newCard, directionsFor, DIRECTIONS, type Direction, type Grade, type SrsCard } from '../../shared/srs.ts';
 import { notFound } from '../http.ts';
 
@@ -52,14 +52,15 @@ export async function reviewDirect(q: Q, userId: string, vocabId: string, direct
   }
   const before = found.card;
   const next = await reviewCard(before, grade, at);
-  await tx(db(), async (t) => {
-    await run(t, `UPDATE srs_cards SET state = ?, due = ?, stability = ?, difficulty = ?, scheduled_days = ?, learning_steps = ?, reps = ?, lapses = ?, successes = ?, last_review = ?
-                  WHERE user_id = ? AND vocab_id = ? AND direction = ?`,
-      [next.state, next.due, next.stability, next.difficulty, next.scheduledDays, next.learningSteps, next.reps, next.lapses, next.successes, next.lastReview, userId, vocabId, direction]);
-    await run(t, `INSERT INTO srs_reviews (id, user_id, vocab_id, direction, grade, state_before, due_before, stability, difficulty, scheduled_days, session_id, duration_ms, reviewed_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id(), userId, vocabId, direction, grade, before.state, before.due, next.stability, next.difficulty, next.scheduledDays, opts.sessionId ?? null, opts.durationMs ?? null, at.toISOString()]);
-  });
+  // One atomic batch (one round trip; an interactive transaction was BEGIN + 2 statements + COMMIT).
+  await batch(db(), [
+    { sql: `UPDATE srs_cards SET state = ?, due = ?, stability = ?, difficulty = ?, scheduled_days = ?, learning_steps = ?, reps = ?, lapses = ?, successes = ?, last_review = ?
+              WHERE user_id = ? AND vocab_id = ? AND direction = ?`,
+      args: [next.state, next.due, next.stability, next.difficulty, next.scheduledDays, next.learningSteps, next.reps, next.lapses, next.successes, next.lastReview, userId, vocabId, direction] },
+    { sql: `INSERT INTO srs_reviews (id, user_id, vocab_id, direction, grade, state_before, due_before, stability, difficulty, scheduled_days, session_id, duration_ms, reviewed_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [id(), userId, vocabId, direction, grade, before.state, before.due, next.stability, next.difficulty, next.scheduledDays, opts.sessionId ?? null, opts.durationMs ?? null, at.toISOString()] },
+  ]);
   return { card: next, before };
 }
 

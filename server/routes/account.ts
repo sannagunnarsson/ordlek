@@ -68,10 +68,13 @@ account.use('/placement/*', requireAuth);
 
 export async function meOut(userId: string) {
   const q = db();
-  const u = await get<Record<string, unknown>>(q, `SELECT id, username, email, display_name, avatar, avatar_color, ui_lang, translation_lang, timezone, active_lang,
-                                                    profile_visibility, onboarded, primary_group_id FROM users WHERE id = ?`, [userId]);
-  const languages = await all<{ lang: string; level: string; level_set_by: string }>(q, 'SELECT lang, level, level_set_by FROM user_languages WHERE user_id = ? ORDER BY started_at', [userId]);
-  const prefs = await get<{ enabled: number; reminder_time: string; match_updates: number }>(q, 'SELECT enabled, reminder_time, match_updates FROM notification_prefs WHERE user_id = ?', [userId]);
+  // Independent reads in parallel: one round trip on a remote database instead of three.
+  const [u, languages, prefs] = await Promise.all([
+    get<Record<string, unknown>>(q, `SELECT id, username, email, display_name, avatar, avatar_color, ui_lang, translation_lang, timezone, active_lang,
+                                       profile_visibility, onboarded, primary_group_id FROM users WHERE id = ?`, [userId]),
+    all<{ lang: string; level: string; level_set_by: string }>(q, 'SELECT lang, level, level_set_by FROM user_languages WHERE user_id = ? ORDER BY started_at', [userId]),
+    get<{ enabled: number; reminder_time: string; match_updates: number }>(q, 'SELECT enabled, reminder_time, match_updates FROM notification_prefs WHERE user_id = ?', [userId]),
+  ]);
   return {
     id: u!.id, username: u!.username, email: u!.email, displayName: u!.display_name, avatar: u!.avatar, avatarColor: u!.avatar_color,
     uiLang: u!.ui_lang, translationLang: u!.translation_lang, timezone: u!.timezone, activeLang: u!.active_lang ?? languages[0]?.lang ?? null,
@@ -85,8 +88,12 @@ account.get('/me', async (c) => {
   const user = c.get('user');
   // Only write when the day changed: an unchanged UPDATE still counts as a row write on Turso.
   const today = dayInTz(user.timezone);
-  await run(db(), 'UPDATE users SET last_active_day = ? WHERE id = ? AND last_active_day IS NOT ?', [today, user.id, today]);
-  return c.json(await meOut(user.id));
+  // The activity mark does not change what /me returns, so it runs alongside the reads.
+  const [, me] = await Promise.all([
+    run(db(), 'UPDATE users SET last_active_day = ? WHERE id = ? AND last_active_day IS NOT ?', [today, user.id, today]),
+    meOut(user.id),
+  ]);
+  return c.json(me);
 });
 
 account.patch('/me', async (c) => {

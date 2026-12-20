@@ -63,6 +63,9 @@ export interface AuthUser {
 export type AppEnv = { Variables: { user: AuthUser } };
 
 export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
+  // Several routers mounted on /api each register this middleware, and a router's use('*') applies to every /api
+  // request; the session is looked up once per request, not once per router (that was up to 4 round trips).
+  if (c.get('user')) return next();
   const token = getCookie(c, COOKIE);
   if (!token) throw new HttpError(401, 'not_authenticated');
   const user = await get<AuthUser>(

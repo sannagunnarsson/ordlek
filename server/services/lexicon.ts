@@ -137,11 +137,12 @@ export async function lexiconEntry(user: { id: string; timezone: string; transla
 
   const groups = await relationGroups(q, v, usable, card, similar, lemmaChars, related);
 
-  const personalExamples = await all<{ id: string; text: string; intended_translation: string; day: string }>(q,
-    'SELECT id, text, intended_translation, day FROM sentences WHERE author_id = ? AND vocab_id = ? ORDER BY day DESC', [user.id, vocabId]);
-
-  const uv = await get<{ known: number }>(q, 'SELECT known FROM user_vocab WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]);
-  const sources = await all<{ id: string; name: string; url: string; license: string }>(q, 'SELECT id, name, url, license FROM vocab_sources WHERE id IN (SELECT value FROM json_each(?))', [v.sources]);
+  const [personalExamples, uv, sources] = await Promise.all([
+    all<{ id: string; text: string; intended_translation: string; day: string }>(q,
+      'SELECT id, text, intended_translation, day FROM sentences WHERE author_id = ? AND vocab_id = ? ORDER BY day DESC', [user.id, vocabId]),
+    get<{ known: number }>(q, 'SELECT known FROM user_vocab WHERE user_id = ? AND vocab_id = ?', [user.id, vocabId]),
+    all<{ id: string; name: string; url: string; license: string }>(q, 'SELECT id, name, url, license FROM vocab_sources WHERE id IN (SELECT value FROM json_each(?))', [v.sources]),
+  ]);
   const curated = v.senses ? primaryFirst(normalizeSenses(json<unknown>(v.senses, null), v.pos), v.pos) : [];
   const due = srs.filter((s) => !s.suspended).map((s) => s.due).sort()[0] ?? null;
   return {
