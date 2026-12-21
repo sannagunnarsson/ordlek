@@ -12,7 +12,13 @@ node scripts/vocab/build.mjs --skip-download  # rebuild from the cached data/raw
 node scripts/vocab/download.mjs --force       # re-download everything
 node scripts/vocab/validate.mjs               # schema check + per-level counts only
 node --max-old-space-size=3072 scripts/vocab/build-iter4.mjs  # iteration 4: es + it, fr/sv gloss clean-up, Swedish glosses, examples (needs data/raw)
+npm run sentences:levels   # data/levels/{zh,ja,sv}.json from data/raw (hsk, jlpt, kelly)
+npm run sentences:grade    # grade bank + examples, validate and merge data/curated, write docs/SENTENCE_AUDIT.md
+npm run sentences:check    # the same checks without writing (exit 1 on a problem)
 ```
+
+Run `sentences:grade` after any change to the vocabulary, the sentence bank, the level lists or the curated drafts. Its output is
+byte-stable, so a re-run without input changes leaves no diff.
 
 Needs Node 20+, `curl`, `tar`, `unzip`, `bzip2`, `gunzip`, `bash`, internet. `data/raw/` (~1.3 GB, gitignored) is untrusted input: scripts only
 parse it as data. Output: `data/vocab/{fr,sv,zh,ja}.json`, `data/vocab/sources.json`, `data/sentences/{fr,sv,zh,ja}.json`,
@@ -165,10 +171,59 @@ example:  { text, translation (= examples[0].translations.en), source, translati
 
 ## Sentence bank (`data/sentences/*.json`)
 
-Solo practice: 2,500-3,000 per language = the best example of each entry, then the easiest remaining candidates (same scoring at
-level 0: short, everyday, known words). Same content filter. Shape: `{ id, text, translations: { en: string[], sv?: string[] },
-pinyin? (zh, all), ruby? (ja, all), words: vocab ids found as tokens, length, level }` where `level` = highest vocab level among
-its tokens. Sorted by level, then length.
+Optional practice: 2,500-3,000 per language = the best example of each entry, then the easiest remaining candidates (same scoring at
+level 0: short, everyday, known words), plus the curated beginner drafts (below). Same content filter. Shape: `{ id, text,
+translations: { en: string[], sv?: string[] }, pinyin? (zh, all), ruby? (ja, all), words: vocab ids found as tokens, length, level,
+grade: { lv, unknown, len, clauses }, source?, status? }`. `level` and `grade` come from the difficulty grader below. Sorted easiest
+first (grade level, then length, then id).
+
+At runtime the server reads these files, not the database (`server/services/sentence-catalog.ts`): each language is loaded once,
+on first use, and kept in memory. The `sentence_bank` table stays the record of sentences learners answered: a sentence gets its row
+(`INSERT OR IGNORE`, same id) in the same atomic batch as the first answer, and an existing row is never changed. So a release can
+change the content and grades without a production reseed or migration, and ids stay stable (`tatoeba:<n>`, `ordlek:<lang>:<n>`).
+Rollback: revert the commits; the database needs nothing.
+
+## Sentence difficulty (`shared/difficulty.ts`)
+
+Every bank sentence and every word example is graded at build time; the grades ship in the JSON (`grade` on bank sentences,
+`data/sentences/<lang>.examples.json` → `grades` for word examples). A grade is `{ lv, unknown, len, clauses }`:
+
+- `lv`: the highest level index among the sentence's words (0 = HSK1 / N5 / A1).
+- `unknown`: words found in no level list (names from Tatoeba's placeholder list count as level 0).
+- `len`: characters (zh, ja) or words (others); `clauses`: subordinate/coordinate clause markers and clause punctuation.
+
+Words are looked up per language: the app vocabulary (all inflected forms, at the entry's level), the external level lists in
+`data/levels/<lang>.json` (zh: complete HSK 3.0 list; ja: JLPT N5-N1 with generated conjugations; sv: Kelly CEFR; built by
+`npm run sentences:levels` from `data/raw`, derived from the sources above), and short grammar-word lists in `difficulty.ts`.
+Chinese and Japanese are segmented by minimum-cost dynamic programming: the fewest known words, ties broken toward the easier
+reading, so a compound counts as the word it is (对手 "opponent" HSK3, not 对 + 手 HSK1). Japanese endings (ます, ました, ない, ...)
+are tokens of their own. Swedish falls back to suffix stripping; French/Spanish/Italian split elisions and treat capitalised
+non-initial words as names.
+
+A sentence fits level L (`fitsLevel`) when `lv <= L`, `unknown <= (L <= 1 ? 0 : L <= 3 ? 1 : 2)`, `len` is at most
+zh 8+3L characters, ja 12+4L characters, others 6+2L words, and `clauses <= (L = 0 ? 1 : L <= 2 ? 2 : 4)`. An ungraded sentence
+never fits.
+
+Where it is used:
+
+- Optional practice offers only fitting sentences (today's words first, then sentences near the learner's level). If fewer fit than
+  the daily count, fewer are shown; if none fit, the card shows an empty state. Never a harder sentence as a fallback.
+- Daily words and practice: examples are checked at the learner's level (or the word's own level when that is higher). Fitting
+  examples come first; one that does not fit is labelled "Harder example, above your level". Gap-fill, sentence building and
+  flashcard hints use fitting examples only, so a word without one gets fewer exercises.
+- The dictionary (Words page) shows examples unfiltered. Free-written multiplayer sentences are not restricted.
+
+Limitations: tense and mood are not graded (a French passé simple sentence made of A1 words fits A1); multi-word expressions are only
+caught when a list has them; the segmentation leans toward harder readings (有人 "someone" is HSK2, so 有人吗 is not HSK1).
+
+## Curated beginner sentences (`data/curated/<lang>.json`)
+
+Where Tatoeba had too few fitting examples for the lowest level (zh HSK1, ja N5, sv A1), short sentences were drafted with AI
+assistance for words that had none. They are CC0, marked `source: 'ordlek'`, `status: 'draft'`, and **not reviewed by a native
+speaker**; the app credits them as drafts. `npm run sentences:check` validates every one (id format and uniqueness, target word
+present and in the vocabulary, English (+ Swedish for zh/ja) translations, content filter, duplicates, and that it fits its target's
+level) and fails the build on any problem; `npm run sentences:grade` regrades everything and merges them into the bank and the word
+examples. Coverage and counts per language: `docs/SENTENCE_AUDIT.md`.
 
 ## Illustrations
 

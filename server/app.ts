@@ -10,9 +10,28 @@ import { input } from './routes/input.ts';
 import { all, db, redactSecrets } from './db.ts';
 import { getProvider } from './ai/index.ts';
 import { LANGUAGES } from '../shared/languages.ts';
+import { observe, routeOf, log } from './observe.ts';
+
+// Word counts and sources change only when reference data is reseeded. Counting reads every vocabulary row (~25,000,
+// billed per row on a metered database) and every app start calls /api/meta, so the result is kept for 10 minutes.
+const META_TTL_MS = 10 * 60_000;
+let metaCache: { at: number; db: unknown; value: Promise<{ counts: { lang: string; n: number }[]; sources: unknown[] }> } | null = null;
+function referenceMeta() {
+  const q = db();
+  if (!metaCache || metaCache.db !== q || Date.now() - metaCache.at > META_TTL_MS) {
+    const value = Promise.all([
+      all<{ lang: string; n: number }>(q, 'SELECT lang, COUNT(*) AS n FROM vocabulary GROUP BY lang'),
+      all(q, 'SELECT id, name, url, license, license_url AS licenseUrl, attribution, used_for AS usedFor FROM vocab_sources'),
+    ]).then(([counts, sources]) => ({ counts, sources }));
+    metaCache = { at: Date.now(), db: q, value };
+    value.catch(() => { metaCache = null; }); // a failed read is retried on the next request
+  }
+  return metaCache.value;
+}
 
 export function buildApp() {
   const app = new Hono();
+  app.use('*', observe());
   app.use('*', secureHeaders({
     // Everything is self-hosted (fonts, illustrations, scripts). 'unsafe-inline' styles only for React style attributes.
     contentSecurityPolicy: {
@@ -51,8 +70,7 @@ export function buildApp() {
 
   app.get('/api/meta', async (c) => {
     const p = getProvider();
-    const counts = await all<{ lang: string; n: number }>(db(), 'SELECT lang, COUNT(*) AS n FROM vocabulary GROUP BY lang');
-    const sources = await all(db(), 'SELECT id, name, url, license, license_url AS licenseUrl, attribution, used_for AS usedFor FROM vocab_sources');
+    const { counts, sources } = await referenceMeta();
     return c.json({
       ai: p ? { provider: p.name, model: p.model } : null,
       languages: Object.values(LANGUAGES).map((l) => ({ ...l, words: Number(counts.find((x) => x.lang === l.code)?.n ?? 0) })),
@@ -70,8 +88,11 @@ export function buildApp() {
   app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.code, detail: err.detail ?? null }, err.status as 400);
-    console.error('[api]', c.req.method, c.req.path, redactSecrets(err instanceof Error ? err.message : String(err)));
-    return c.json({ error: 'server_error' }, 500);
+    // Route pattern, not the real path (no usernames/ids from the URL); the message is redacted. The request id is also
+    // returned to the client, so a reported problem can be matched to this line.
+    const requestId = (c.get('requestId' as never) as string | undefined) ?? null;
+    log('server_error', { requestId, route: routeOf(c), error: err instanceof Error ? err.name : 'Error', message: redactSecrets(err instanceof Error ? err.message : String(err)).slice(0, 300) });
+    return c.json({ error: 'server_error', requestId }, 500);
   });
   return app;
 }

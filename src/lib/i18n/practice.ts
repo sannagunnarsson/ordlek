@@ -257,6 +257,8 @@ export const en = {
   evReportSent: 'Thanks. The report is saved for review. It doesn’t change your results.',
   evReportFailed: 'The report couldn’t be sent. Try again.',
   exOtherSense: 'Example of another meaning: “{gloss}”',
+  exAboveLevel: 'Harder example, above your level',
+  exCreditOrdlek: 'Ordlek beginner sentences · CC0 · draft, not yet checked by a native speaker',
 } as const;
 
 export const sv: Record<keyof typeof en, string> = {
@@ -516,4 +518,6 @@ export const sv: Record<keyof typeof en, string> = {
   evReportSent: 'Tack! Rapporten sparas för granskning. Den ändrar inte dina resultat.',
   evReportFailed: 'Rapporten kunde inte skickas. Försök igen.',
   exOtherSense: 'Exempel på en annan betydelse: ”{gloss}”',
+  exAboveLevel: 'Svårare exempel, över din nivå',
+  exCreditOrdlek: 'Ordleks nybörjarmeningar · CC0 · utkast, ännu inte granskade av en modersmålstalare',
 };

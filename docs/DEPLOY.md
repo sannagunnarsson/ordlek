@@ -33,6 +33,10 @@ Enter the secret values in the Render Dashboard only. Never put them in the repo
 | `TRUST_PROXY` | `1` |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` |
 | `ORDLEK_ADMINS` | optional: usernames that review abuse reports. Register those accounts first. |
+| `LOG_SLOW_MS` | optional, default `1500`: requests slower than this (ms) are logged as `slow_request` |
+| `LOG_SUMMARY_MINUTES` | optional, default `15`: interval for the `summary` log line (per-route counts, p50/p95, 5xx, memory); `0` turns it off |
+
+Logs are one JSON object per line (`slow_request`, `server_error` with a `requestId` that the client also receives, and `summary`). They contain route patterns such as `GET /api/users/:username`, never real paths, user ids, IP addresses, query strings or request bodies. Render's log view (7 days on Hobby) is enough; no paid monitoring is needed.
 
 Render sets `PORT` and `RENDER=true` itself. In production the server binds `0.0.0.0:$PORT`.
 

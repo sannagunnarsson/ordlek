@@ -12,6 +12,8 @@ export interface Example {
   text: string; translation: string | null; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string;
   /** set when the example shows another sense than the one taught (curated senses) */
   otherSense?: { pos: string; gloss: Record<string, string> };
+  /** set (daily words, practice) when the sentence is graded above the learner's level */
+  aboveLevel?: boolean;
 }
 export interface Word {
   id: string; lang: string; lemma: string; reading: string | null; traditional: string | null; pos: string; level: string; levelSource: string;
@@ -28,7 +30,29 @@ export function orderedExamples(w: Word, tl: string): Example[] {
   const all = w.examples?.length ? w.examples : w.example ? [w.example] : [];
   const base = w.exampleOrder?.length === all.length ? w.exampleOrder.map((i) => all[i]) : all;
   const has = (e: Example) => (tl !== 'en' && e.translations?.[tl] ? 0 : 1);
-  return base.map((e, i) => ({ e, i })).sort((a, b) => Number(Boolean(a.e.otherSense)) - Number(Boolean(b.e.otherSense)) || has(a.e) - has(b.e) || a.i - b.i).map((x) => x.e);
+  return base.map((e, i) => ({ e, i }))
+    .sort((a, b) => Number(Boolean(a.e.otherSense)) - Number(Boolean(b.e.otherSense)) || Number(Boolean(a.e.aboveLevel)) - Number(Boolean(b.e.aboveLevel)) || has(a.e) - has(b.e) || a.i - b.i)
+    .map((x) => x.e);
+}
+
+/** "Harder example, above your level": shown above an example graded above the learner's level. */
+export function AboveLevelLabel({ ex, className = '' }: { ex: Example; className?: string }) {
+  const { t } = useT();
+  if (!ex.aboveLevel || ex.otherSense) return null;
+  return <p className={`text-xs font-semibold text-ink-soft ${className}`}>{t('exAboveLevel')}</p>;
+}
+
+/** Credit lines for the examples shown: Tatoeba (CC BY 2.0 FR) and/or Ordlek's curated drafts (CC0). */
+export function ExampleCredits({ examples, className = '' }: { examples: Example[]; className?: string }) {
+  const { t } = useT();
+  const curated = examples.some((e) => e.source?.startsWith('ordlek:'));
+  const tatoeba = examples.some((e) => !e.source?.startsWith('ordlek:'));
+  return (
+    <>
+      {tatoeba && <p className={`text-xs text-ink-soft ${className}`}>Tatoeba · CC BY 2.0 FR</p>}
+      {curated && <p className={`text-xs text-ink-soft ${className}`}>{t('exCreditOrdlek')}</p>}
+    </>
+  );
 }
 
 /** "Example of another meaning: “right”" — shown above an example that does not illustrate the taught sense. */
@@ -140,13 +164,14 @@ export function WordDetails({ word, compact = false, memoryAids = true }: { word
             return (
               <div key={ex.source + i} className={i > 0 ? 'mt-3 border-t border-ink/10 pt-3' : ''}>
                 <OtherSenseLabel ex={ex} tl={tl} className="mb-1" />
+                <AboveLevelLabel ex={ex} className="mb-1" />
                 <ReadingText text={ex.text} lang={word.lang} pinyin={ex.pinyin} ruby={ex.ruby} className="text-lg" />
                 {tr && <p className="text-ink-soft">{tr}</p>}
                 {fallback && i === 0 && <p className="text-xs text-ink-soft">{t('exampleInEnglish')}</p>}
               </div>
             );
           })}
-          <p className="mt-2 text-xs text-ink-soft">Tatoeba · CC BY 2.0 FR</p>
+          <ExampleCredits examples={shown.slice(0, compact ? 1 : 3)} className="mt-2" />
         </div>
       )}
       {memoryAids && <MemoryAids vocabId={word.id} lang={word.lang} />}

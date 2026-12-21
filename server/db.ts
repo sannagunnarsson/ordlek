@@ -70,7 +70,11 @@ export function redactSecrets(text: string, env: NodeJS.ProcessEnv = process.env
 
 export function makeClient(url?: string, authToken?: string): Client {
   if (url === undefined) ({ url, authToken } = resolveDbConfig());
-  return createClient({ url, authToken });
+  // Local files: one connection. The driver is synchronous, so a second pooled connection waiting for the write lock
+  // blocks the event loop and the transaction holding the lock can never finish: overlapping writes (a transaction and
+  // a batch from two requests) failed with SQLITE_BUSY. With one connection, requests queue for it asynchronously.
+  // timeout only matters if another process (a script) holds the lock. Remote (Turso) clients are unchanged.
+  return createClient({ url, authToken, ...(url.startsWith('file:') ? { concurrency: 1, timeout: 5000 } : {}) });
 }
 
 let shared: Client | null = null;

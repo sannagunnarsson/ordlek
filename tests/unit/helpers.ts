@@ -3,11 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeClient, migrate, setDb, run } from '../../server/db.ts';
 import { buildApp } from '../../server/app.ts';
+import { resetSentenceCatalog } from '../../server/services/sentence-catalog.ts';
 
 export async function freshApp() {
   const dir = mkdtempSync(join(tmpdir(), 'ordlek-test-'));
   const client = makeClient(`file:${join(dir, 'test.db')}`);
   setDb(client);
+  resetSentenceCatalog(); // a test may have replaced a language's sentence bank
   await migrate(client);
   // small fixture vocabulary (real data is seeded from data/vocab in dev)
   const fr = [

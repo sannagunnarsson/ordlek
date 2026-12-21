@@ -1,3 +1,4 @@
+import type { InStatement, InValue } from '@libsql/client';
 import { all, get, run, id, now, type Q } from '../db.ts';
 import { XP_RULES, type XpKind, computeStreaks, levelFromXp } from '../../shared/progression.ts';
 import { HttpError } from '../http.ts';
@@ -24,6 +25,34 @@ export async function maybeCompleteDay(q: Q, userId: string, lang: string, day: 
   const inserted = await run(q, 'INSERT OR IGNORE INTO day_completions (user_id, day, lang, completed_at) VALUES (?, ?, ?, ?)', [userId, day, lang, now()]);
   if (inserted) await awardXp(q, userId, 'day_complete', day, day);
   return true;
+}
+
+/**
+ * The same rules as awardXp + maybeCompleteDay, as statements for one atomic batch (a single round trip, so the write
+ * lock is not held across network round trips). Each statement only takes effect when `gate` (an SQL condition, e.g.
+ * EXISTS on the row this batch just inserted) is true.
+ */
+export function xpStmt(userId: string, kind: XpKind, ref: string, day: string, gate: string, gateArgs: InValue[]): InStatement {
+  return {
+    sql: `INSERT OR IGNORE INTO xp_events (id, user_id, kind, ref, amount, day, created_at) SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${gate}`,
+    args: [id(), userId, kind, ref, XP_RULES[kind], day, now(), ...gateArgs],
+  };
+}
+export function completeDayStmts(userId: string, lang: string, day: string, gate: string, gateArgs: InValue[]): InStatement[] {
+  return [
+    {
+      sql: `INSERT OR IGNORE INTO day_completions (user_id, day, lang, completed_at)
+            SELECT ?, ?, ?, ? WHERE ${gate}
+              AND (SELECT COUNT(*) FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id
+                    WHERE da.user_id = ? AND da.lang = ? AND da.day = ?) >= 3
+              AND NOT EXISTS (SELECT 1 FROM daily_words dw JOIN daily_assignments da ON da.id = dw.assignment_id
+                    WHERE da.user_id = ? AND da.lang = ? AND da.day = ? AND dw.status = 'new')
+              AND EXISTS (SELECT 1 FROM sentences WHERE author_id = ? AND lang = ? AND day = ?)`,
+      args: [userId, day, lang, now(), ...gateArgs, userId, lang, day, userId, lang, day, userId, lang, day],
+    },
+    // changes() is the row count of the statement just above: XP only when this batch completed the day.
+    xpStmt(userId, 'day_complete', day, day, 'changes() = 1', []),
+  ];
 }
 
 export async function xpSummary(q: Q, userId: string, today: string) {

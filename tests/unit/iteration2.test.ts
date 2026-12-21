@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { freshApp, signup } from './helpers.ts';
 import { run } from '../../server/db.ts';
+import { setTestCatalog } from '../../server/services/sentence-catalog.ts';
 
 let ctx: Awaited<ReturnType<typeof freshApp>>;
 beforeEach(async () => {
@@ -51,8 +52,8 @@ describe('daily completion is per language', () => {
 
 describe('solo practice only answers offered challenges (review finding)', () => {
   it('rejects a bank sentence that was not offered today, so its reference translations stay hidden', async () => {
-    for (let i = 0; i < 8; i++)
-      await run(ctx.client, `INSERT INTO sentence_bank (id, lang, text, translations, words, length) VALUES (?, 'zh', ?, '{"en":["ref"]}', '[]', ?)`, [`zh-bank-${i}`, `她${i}。`, 3 + i]);
+    // The bank is the shipped catalog (server/services/sentence-catalog.ts); eight easy graded sentences here.
+    setTestCatalog('zh', Array.from({ length: 8 }, (_, i) => ({ id: `zh-bank-${i}`, text: `她${i}。`, translations: { en: ['ref'] }, words: [], length: 3 + i, grade: { lv: 0, unknown: 0, len: 2, clauses: 0 } })));
     const a = await signup(ctx.app, 'solo_test', 'zh', 'HSK1');
     const offered: string[] = (await a.get('/api/solo?lang=zh')).data.challenges.map((c: { id: string }) => c.id);
     const notOffered = Array.from({ length: 8 }, (_, i) => `zh-bank-${i}`).find((id) => !offered.includes(id))!;

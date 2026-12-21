@@ -820,13 +820,17 @@ interface Challenge { id: string; text: string; pinyin?: string; ruby?: [string,
 
 function Solo({ lang, ai }: { lang: string; ai: boolean }) {
   const { t } = useT();
-  const { data, reload } = useApi<{ challenges: Challenge[] }>('/solo', [lang]);
-  if (!data || data.challenges.length === 0) return null;
+  const { data, reload } = useApi<{ challenges: Challenge[]; empty?: 'none_at_level' | 'all_done' | null }>('/solo', [lang]);
+  if (!data || (data.challenges.length === 0 && !data.empty)) return null;
   return (
     <section aria-labelledby="s-solo">
       <h2 id="s-solo" className="text-2xl font-extrabold tracking-tight">{t('optionalPractice')}</h2>
+      {data.challenges.length === 0 ? (
+        <p className="mt-2 text-ink-soft">{t(data.empty === 'all_done' ? 'soloAllDone' : 'soloNoneAtLevel')}</p>
+      ) : (<>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4"><p className="text-ink-soft">{t('soloHelp')}</p><ReadingToggle lang={lang} /></div>
       <ul className="space-y-4">{data.challenges.map((c) => <li key={c.id}><SoloCard c={c} lang={lang} ai={ai} onDone={reload} /></li>)}</ul>
+      </>)}
     </section>
   );
 }
@@ -851,11 +855,18 @@ function SoloCard({ c, lang, ai, onDone }: { c: Challenge; lang: string; ai: boo
     }
   }
   async function self(correct: boolean) {
+    if (busy || !result) return;
+    setBusy(true);
+    setError(null);
     try {
-      await api(`/solo/${encodeURIComponent(c.id)}/self`, { body: { correct } });
+      // The server answers with the stored verdict (also when this is a retry), so the card shows what was saved.
+      const r = await api<{ verdict: string; method: string }>(`/solo/${encodeURIComponent(c.id)}/self`, { body: { correct } });
+      setResult({ ...result, verdict: r.verdict, method: r.method });
       onDone();
     } catch (e2) {
       setError((e2 as ApiError).code);
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -885,8 +896,8 @@ function SoloCard({ c, lang, ai, onDone }: { c: Challenge; lang: string; ai: boo
             <div>
               {!ai && <p className="text-sm">{t('soloSelfAssess')}</p>}
               <div className="mt-2 flex gap-2">
-                <button className="btn-ink" onClick={() => self(true)}>{t('iGotIt')}</button>
-                <button className="btn-ghost" onClick={() => self(false)}>{t('iMissedIt')}</button>
+                <button className="btn-ink" disabled={busy} onClick={() => self(true)}>{t('iGotIt')}</button>
+                <button className="btn-ghost" disabled={busy} onClick={() => self(false)}>{t('iMissedIt')}</button>
               </div>
             </div>
           )}
