@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi, useSession, type Me as MeT } from '../lib/session';
@@ -7,6 +7,8 @@ import { requestNotificationPermission } from '../lib/reminders';
 import { Avatar } from '../components/art';
 import { BreakableName, LANG_NAME, LEVELS, PageTitle, Segmented, Shell } from '../components/ui';
 import { Placement } from '../components/Placement';
+import { NotificationSettings } from '../components/NotificationSettings';
+import { disablePush } from '../lib/push';
 import { useInstallPrompt } from '../lib/pwa';
 
 const AVATARS = ['sun', 'moon', 'cloud', 'leaf', 'fish', 'bird', 'cat', 'mushroom', 'star', 'snail'];
@@ -15,9 +17,9 @@ const TIMEZONES: string[] = (Intl as unknown as { supportedValuesOf?: (k: string
 
 interface Meta { ai: { provider: string; model: string } | null; sources: { id: string; name: string; url: string; license: string; licenseUrl: string; attribution: string; usedFor: string }[] }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="border-t-2 border-ink pt-5">
+    <section id={id} className="scroll-mt-4 border-t-2 border-ink pt-5">
       <h2 className="mb-4 text-2xl font-extrabold tracking-tight">{title}</h2>
       {children}
     </section>
@@ -37,6 +39,9 @@ export default function Me() {
   const [placingFor, setPlacingFor] = useState<string | null>(null);
   const [pw, setPw] = useState('');
   const install = useInstallPrompt();
+  const { hash } = useLocation();
+  // A link to one section (/me#notifications). The sections above are already laid out, so one scroll is enough.
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
   if (!me) return null;
 
   const patch = async (body: Partial<MeT> & Record<string, unknown>) => {
@@ -64,6 +69,7 @@ export default function Me() {
     setMe(await api<MeT>('/me/notifications', { method: 'PUT', body: { enabled, reminderTime: time, matchUpdates: me!.notifications.matchUpdates } }));
   }
   async function logout() {
+    await disablePush(); // needs the session, so before logging out
     await api('/auth/logout', { body: {} }).catch(() => null);
     clearOfflineData();
     setMe(null);
@@ -180,6 +186,10 @@ export default function Me() {
                 options={[{ value: 'public', label: t('visPublic') }, { value: 'groups', label: t('visGroups') }, { value: 'private', label: t('visPrivate') }]} />
             </div>
           </div>
+        </Section>
+
+        <Section id="notifications" title={t('ntTitle')}>
+          <NotificationSettings />
         </Section>
 
         <Section title={t('reminders')}>

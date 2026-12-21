@@ -4,6 +4,7 @@ import * as inputStrings from './i18n/input';
 import * as lexiconStrings from './i18n/lexicon';
 import * as groupsStrings from './i18n/groups';
 import * as languagesStrings from './i18n/languages';
+import * as notificationStrings from './i18n/notifications';
 
 const en = {
   ...practiceStrings.en,
@@ -11,6 +12,7 @@ const en = {
   ...lexiconStrings.en,
   ...groupsStrings.en,
   ...languagesStrings.en,
+  ...notificationStrings.en,
   appName: 'Ordlek',
   tagline: 'Three words a day. One sentence. A friend who has to figure it out.',
   landingBody: 'Learn {languages} with words chosen from real frequency lists. Then write a sentence with one of them and send it to a friend to translate. Stump them and you win the point.',
@@ -353,6 +355,7 @@ const sv: Record<Key, string> = {
   ...lexiconStrings.sv,
   ...groupsStrings.sv,
   ...languagesStrings.sv,
+  ...notificationStrings.sv,
   appName: 'Ordlek',
   tagline: 'Tre ord om dagen. En mening. En vän som måste lista ut den.',
   landingBody: 'Lär dig {languages} med ord valda från riktiga frekvenslistor. Skriv sedan en mening med ett av dem och skicka den till en vän som ska översätta. Går hen bet får du poängen.',

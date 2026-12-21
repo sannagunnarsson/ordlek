@@ -80,7 +80,43 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
+// --- Web Push -----------------------------------------------------------------------------------------------------------
+// The server sends { title, body, url, id, tag }. `tag` is the event's key, so the same event never shows twice.
+const appPath = (u) => { try { const x = new URL(u, location.origin); return x.origin === location.origin ? x.pathname + x.search : '/notifications'; } catch { return '/notifications'; } };
+
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data?.json() ?? {}; } catch { /* shown with the defaults below */ }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Ordlek', {
+      body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: d.tag || 'ordlek', data: { url: appPath(d.url || '/notifications'), id: d.id },
+    }),
+    // An open app updates its bell at once.
+    self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'notification' }))),
+  ]));
+});
+
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((cs) => (cs[0] ? cs[0].focus() : self.clients.openWindow('/today'))));
+  const { url = '/today', id } = e.notification.data ?? {};
+  e.waitUntil(Promise.all([
+    id ? fetch('/api/notifications/read', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ ids: [id] }) }).catch(() => {}) : null,
+    self.clients.matchAll({ type: 'window' }).then(async (cs) => {
+      const c = cs.find((x) => x.visibilityState === 'visible') ?? cs[0];
+      if (!c) return self.clients.openWindow(url);
+      await c.focus().catch(() => {});
+      return c.navigate(url).catch(() => self.clients.openWindow(url));
+    }),
+  ]));
+});
+
+// The browser replaced the subscription (rare): register the new one so the device keeps receiving.
+self.addEventListener('pushsubscriptionchange', (e) => {
+  const old = e.oldSubscription;
+  e.waitUntil((async () => {
+    const sub = e.newSubscription ?? (old && await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: old.options.applicationServerKey }));
+    if (!sub) return;
+    const { endpoint, keys } = sub.toJSON();
+    await fetch('/api/push/subscriptions', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ endpoint, keys }) });
+  })().catch(() => {}));
 });

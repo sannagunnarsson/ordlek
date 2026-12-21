@@ -240,9 +240,12 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
 interface DayData { day: string; today: string; viewerFinished: boolean; exchanges: Exchange[]; unmatched: { userId: string; reason: string }[]; msLeft: number; eligiblePlayers: number }
 
 function Duel({ g, isMod, onTab }: { g: GroupData; isMod: boolean; onTab: (t: Tab) => void }) {
-  const { t, n } = useT();
+  const { t, n, lang: ui } = useT();
   const { me } = useSession();
-  const { data, reload, error } = useApi<DayData>(`/groups/${g.id}/day`);
+  // A notification about an earlier duel links to its day (?day=2026-12-20); without it, today's round is shown.
+  const [params] = useSearchParams();
+  const asked = /^\d{4}-\d{2}-\d{2}$/.exec(params.get('day') ?? '')?.[0];
+  const { data, reload, error } = useApi<DayData>(`/groups/${g.id}/day${asked ? `?day=${asked}` : ''}`);
   if (error) return <ErrorNote code={error.code} onRetry={reload} />;
   if (!data) return <Spinner />;
   const langOf = (uid: string) => g.lang ?? g.members.find((m) => m.id === uid)?.activeLang ?? undefined;
@@ -252,18 +255,25 @@ function Duel({ g, isMod, onTab }: { g: GroupData; isMod: boolean; onTab: (t: Ta
   const myOwn = mine.find((e) => e.role === 'author');
   const h = Math.floor(data.msLeft / 3_600_000);
   const m = Math.floor((data.msLeft % 3_600_000) / 60_000);
+  const past = data.day !== data.today;
   const myUnmatched = data.unmatched.find((u) => u.userId === me?.id);
   return (
     <div className="space-y-6">
-      {mine.length === 0 ? (
+      {past && (
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-white/60 p-4 ring-1 ring-line">
+          <span className="font-semibold">{fill(t('gdPastDay'), { day: new Intl.DateTimeFormat(ui === 'sv' ? 'sv-SE' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${data.day}T12:00:00Z`)) })}</span>
+          <button className="btn-quiet text-sm" onClick={() => onTab('duel')}>{t('gdToToday')}</button>
+        </p>
+      )}
+      {mine.length === 0 ? (!past && (
         <EmptyState title={t('gdNoOppTitle')} actions={g.members.length < g.maxMembers || isMod ? <button className="btn-ink" onClick={() => onTab('members')}>{t('invite')}</button> : undefined}>
           {data.eligiblePlayers < 2 ? t('gdNeedMore') : myUnmatched?.reason === 'no_partner_same_language' ? `${t('noPartner')}` : myUnmatched ? t('gdNoMatch') : t('reasonLate')}
         </EmptyState>
-      ) : (
+      )) : (
         <section className="rounded-[28px] bg-ink p-5 text-white" aria-labelledby="g-opp">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-white/65">
             <h2 id="g-opp" className="font-semibold">{t('gdOpponent')}</h2>
-            <span>{fill(t('gdTimeLeft'), { h, m })}</span>
+            {!past && <span>{fill(t('gdTimeLeft'), { h, m })}</span>}
           </div>
           <ul className="mt-3 grid gap-4 sm:grid-cols-2">
             {toTranslate && <Opponent ex={toTranslate} role={t('gdRoleWrites')} who={toTranslate.author} sentence={toTranslate.sentenceReady} translation={Boolean(toTranslate.translation)} />}

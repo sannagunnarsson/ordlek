@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { Context } from 'hono';
 import { buildApp } from './app.ts';
 import { db, get, migrate, resolveDbConfig, describeDb, redactSecrets } from './db.ts';
+import { settleNotifications } from './services/notifications.ts';
 import { seedIfEmpty } from './scripts/seed-lib.ts';
 
 // The database must work before the server accepts requests. No fallback: a misconfigured or unreachable database
@@ -64,7 +65,8 @@ console.log(`Ordlek ${prod ? 'production' : 'development'} server listening on $
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sig, () => {
     console.log(`[server] ${sig}: shutting down`);
-    server.close(() => process.exit(0));
+    // Notifications on their way out are finished too; the timer below caps the wait.
+    server.close(() => void settleNotifications().finally(() => process.exit(0)));
     setTimeout(() => process.exit(0), 8000).unref();
   });
 }

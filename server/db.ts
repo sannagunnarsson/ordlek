@@ -64,7 +64,7 @@ export function describeDb(c: DbConfig): string {
 /** Remove credentials from any text that might be logged (error messages from the driver, URLs with tokens). */
 export function redactSecrets(text: string, env: NodeJS.ProcessEnv = process.env): string {
   let out = text;
-  for (const k of ['TURSO_AUTH_TOKEN', 'DATABASE_AUTH_TOKEN']) { const v = val(env, k); if (v && v.length >= 8) out = out.split(v).join('[redacted]'); }
+  for (const k of ['TURSO_AUTH_TOKEN', 'DATABASE_AUTH_TOKEN', 'VAPID_PRIVATE_KEY']) { const v = val(env, k); if (v && v.length >= 8) out = out.split(v).join('[redacted]'); }
   return out.replace(/(authToken|auth_token|token)=[^&\s"']+/gi, '$1=[redacted]').replace(/(Bearer\s+)[A-Za-z0-9._-]+/g, '$1[redacted]');
 }
 

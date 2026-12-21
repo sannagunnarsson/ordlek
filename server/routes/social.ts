@@ -7,6 +7,7 @@ import { addDays, dayInTz, isoWeek, isValidTimeZone } from '../../shared/dates.t
 import { LANG_CODES, isLang, isLevel, type LangCode } from '../../shared/languages.ts';
 import { requireMember, ensureGroupDay, groupDayView, weeklyStandings, weeklyHistory } from '../services/matches.ts';
 import { statsFor } from './play.ts';
+import { notifyInvite, resolveNotifications } from '../services/notifications.ts';
 import {
   MAX_MEMBERS_DEFAULT, addMember, blockedEitherWay, cleanDescription, cleanLevelRange, cleanMaxMembers, cleanName, compatibility, discover, inRange, isBanned, isSiteAdmin, joinErrorFor, touchGroup,
 } from '../services/groups.ts';
@@ -464,8 +465,11 @@ social.post('/groups/:id/invite', async (c) => {
   if (await get(db(), 'SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?', [gid, target.id])) throw conflict('already_member');
   if (await isBanned(db(), gid, target.id)) throw forbidden('banned_from_group');
   if (await blockedEitherWay(db(), user.id, target.id)) return c.json({ ok: true }); // silently: never reveal who blocked whom
+  const prior = await get<{ id: string; status: string }>(db(), 'SELECT id, status FROM group_invites WHERE group_id = ? AND invited_user_id = ?', [gid, target.id]);
+  const inviteId = prior?.id ?? id();
   await run(db(), `INSERT INTO group_invites (id, group_id, invited_user_id, invited_by, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)
-                   ON CONFLICT(group_id, invited_user_id) DO UPDATE SET status = 'pending', invited_by = excluded.invited_by`, [id(), gid, target.id, user.id, now()]);
+                   ON CONFLICT(group_id, invited_user_id) DO UPDATE SET status = 'pending', invited_by = excluded.invited_by`, [inviteId, gid, target.id, user.id, now()]);
+  if (prior?.status !== 'pending') notifyInvite(inviteId, gid, target.id, user.id); // inviting again while it is open is not a new event
   return c.json({ ok: true });
 });
 
@@ -476,6 +480,7 @@ social.post('/invites/:id', async (c) => {
   if (!inv) throw notFound();
   if (bool(b, 'accept')) await joinGroup(db(), user, inv.group_id);
   else await run(db(), "UPDATE group_invites SET status = 'declined' WHERE id = ?", [c.req.param('id')]);
+  resolveNotifications(user.id, `invite:${c.req.param('id')}:`);
   return c.json({ ok: true, groupId: inv.group_id });
 });
 
