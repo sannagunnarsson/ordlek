@@ -1,7 +1,9 @@
 # Ordlek
 
+**Live:** https://ordlek.onrender.com
+
 A social language-learning game for small groups of friends. Every day you get three words in the language you're learning
-(French, Mandarin, Japanese or Swedish), translate them, pick one, and write a sentence with it. A friend translates your
+(French, Spanish, Italian, Swedish, Mandarin or Japanese), translate them, pick one, and write a sentence with it. A friend translates your
 sentence: if they get it right they score, and if they miss, you score. There's also solo practice, group chat, streaks, XP and
 weekly standings.
 
@@ -9,6 +11,8 @@ weekly standings.
   (`shared/`).
 - Decisions and status: [PROJECT_STATE.md](PROJECT_STATE.md). Design system: [docs/DESIGN.md](docs/DESIGN.md).
   Data, licences and attribution: [docs/DATASETS.md](docs/DATASETS.md).
+- Deployment: [docs/DEPLOY.md](docs/DEPLOY.md). Database: [docs/TURSO.md](docs/TURSO.md). Performance, load test and cost:
+  [docs/perf/REPORT.md](docs/perf/REPORT.md).
 
 ## Run locally
 
@@ -31,6 +35,9 @@ npm run db:seed
 ```
 
 No `.env` is needed. To configure the database or AI, copy `.env.example` to `.env`.
+
+> **Careful:** if your `.env` sets `DATABASE_PROVIDER=turso`, `npm run dev` talks to the production database. Use the
+> default local database (`DATABASE_PROVIDER=local`) for development and testing.
 
 ### AI is optional
 
@@ -66,30 +73,35 @@ npm run test:e2e
   `e2e.db`. It needs a Chromium: run `npx playwright install chromium` once, or point it at an existing one with
   `CHROME_PATH=/path/to/chrome npm run test:e2e`.
 
-## Deploy (not done; your call)
+## Production
 
-Production is one Node process (`npm run build`, then `npm start`) that serves the API and the built frontend. It runs on any
-Node host. A zero-cost setup for a group of friends:
+Ordlek runs at **https://ordlek.onrender.com** as one Node process on a free Render Web Service (Frankfurt). It serves the
+API under `/api` and the built frontend from the same origin. All data lives in a Turso database (AWS eu-north-1).
+`render.yaml` is the Render Blueprint, and [docs/DEPLOY.md](docs/DEPLOY.md) has every setting.
 
-1. **Database:** a free Turso database. Set `DATABASE_URL=libsql://…` and `DATABASE_AUTH_TOKEN` as server-side secrets.
-2. **App:** a free Node host that runs a long-lived process (Render, Fly.io or Railway free/hobby allowances, or a home server
-   or Raspberry Pi). Set `NODE_ENV=production`, which turns on Secure cookies; HTTPS is required.
-3. **AI (optional):** a free Gemini or Groq key, or leave AI off.
+- **Deploys are manual** from the Render Dashboard (auto-deploy is off).
+- **Secrets** (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) are set only in the Render Dashboard, never in the repository.
+- **AI is off** in production (`AI_PROVIDER=none`).
+- **Free-tier sleep:** the service spins down after 15 minutes without traffic, so the first visit after that takes about
+  a minute. Users stay signed in because sessions are stored in Turso.
+- **Startup safety:** the server refuses to start with missing database settings or an empty Turso database, and refuses
+  destructive migrations on an existing database.
+- **Logs** are JSON lines in Render's log view (`slow_request`, `server_error` with a request id, and a periodic
+  `summary`). They contain route patterns only, no user ids, IP addresses or request bodies.
 
-Behind a proxy, the host must forward `Host` or `X-Forwarded-Host`, because cross-origin requests are rejected by comparing
-`Origin` against these. Set `TRUST_PROXY=1` there so that rate limits use the real client address. Serverless platforms such as Vercel would need an adapter around `server/app.ts` (Hono supports this);
-that hasn't been built.
+To run it elsewhere: `npm run build:web`, then `node server/node.ts`, with `NODE_ENV=production`, `DATABASE_PROVIDER=turso`
+and the Turso variables set. Behind a proxy, set `TRUST_PROXY=1` so that rate limits use the real client address.
 
-### Cost estimate
+### Cost
 
-| Item | Friend group (≤ 30 users) | Notes |
+| Item | Now (small group) | Notes |
 |---|---|---|
-| Turso | $0 | Free tier: 5 GB storage, hundreds of millions of row reads per month. Ordlek uses a few MB. |
-| Hosting | $0 | Free tiers may sleep when idle, so the first request is slow. |
-| AI, none or Ollama | $0 | |
-| AI, Gemini/Groq free tier | $0 | Rate-limited; the app caps usage at 400 calls/day by default. |
-| AI, Claude API | Roughly $0.003–0.01 per graded sentence with Opus 5.5 | About $5–15/month for 10 active players at the default caps. Needs your approval and billing setup. |
-| Push notifications | not built | Web Push (VAPID) is free. |
+| Render | $0 | Free web service; sleeps when idle. About $7/month for an always-on instance. |
+| Turso | $0 | Free tier. Ordlek uses about 15 KB per active learner per day. |
+| AI | $0 | Off. A free Gemini/Groq tier or local Ollama also costs nothing; the paid Claude API needs your approval. |
+
+Estimates for larger audiences (from about $7/month at 500 daily users) are in
+[docs/perf/REPORT.md](docs/perf/REPORT.md).
 
 ## Project layout
 
