@@ -134,17 +134,21 @@ export function findWordInSentence(lang: LangCode, sentence: string, w: WordForm
 // "to of a file" or "house family)". The rules are generic: no per-word special cases.
 const GLOSS_STOP_START = new Set(['especially', 'usually', 'often', 'typically', 'generally', 'mainly', 'chiefly', 'particularly', 'including', 'such', 'or', 'and', 'but', 'of', 'for', 'with', 'by', 'as', 'than', 'the', 'a', 'an', 'which', 'that', 'who', 'whom', 'whose', 'to', 'in', 'on', 'at', 'from', 'into', 'etc', 'either', 'neither']);
 const GLOSS_PREP = new Set(['of', 'for', 'with', 'by', 'to', 'in', 'on', 'at', 'from', 'into', 'as']);
-const GLOSS_JARGON = /\b(passive voice|active voice|reflexive voice|(definite|indefinite|partitive) article|(past|present|future|perfect|pluperfect) tense|perfect aspect|auxiliary|subjunctive|infinitive|participle|copula|copular|conjugat\w*|inflect\w*|clitic|enclitic|pronominal|grammatical|used to form|indicates?|synonym of|form of|first[- ]person|second[- ]person|third[- ]person)\b/i;
+const GLOSS_JARGON = /\b(passive voice|active voice|reflexive voice|(definite|indefinite|partitive) article|(past|present|future|perfect|pluperfect) tense|perfect aspect|auxiliary|subjunctive|infinitive|participle|copula|copular|conjugat\w*|inflect\w*|clitic|enclitic|pronominal|grammatical|used to form|indicates?|synonym of|form of|nominative|accusative|dative|genitive|vocative|first[- ]person|second[- ]person|third[- ]person)\b/i;
 const GLOSS_MODAL = /^to\s+(must|can|could|shall|should|will|would|may|might|ought)\b/i;
+// Pieces of a usage note that was cut at its commas ("mostly with voilà", "accusative or dative", "number 50",
+// "or what's expected", "sentence or common belief"). They read as translations but are not.
+const GLOSS_NOTE = /^(mostly|usually|often|only|always) with\b|^followed by\b|^functions?\b.*\b(as|similarly)\b|^(to )?express(es)?\b.*\b(surprise|amazement|emotion|doubt|disgust)\b|^emphasi[sz]es?\b|\barabic numerals?\b|^number \d+$|\bspelling of\b|\bfiller\b|^or (?!else\b|so\b|more\b|less\b|fewer\b|\()|^sentence or\b|^to compound of\b|^pl [a-z]|^translation for\b|^clipping of\b|^female equivalent of\b/i;
 const glossBalanced = (s: string) => (s.match(/\(/g) || []).length === (s.match(/\)/g) || []).length && (s.match(/\[/g) || []).length === (s.match(/\]/g) || []).length;
-export type GlossIssue = '' | 'empty' | 'unbalanced' | 'jargon' | 'fragment' | 'modal';
+export type GlossIssue = '' | 'empty' | 'unbalanced' | 'jargon' | 'fragment' | 'note' | 'modal';
 /** Why a single English gloss is unusable as a translation, or '' if it is fine. */
 export function glossIssue(g: string, pos?: string | null): GlossIssue {
   const s = String(g ?? '').trim();
   if (!s) return 'empty';
   if (!glossBalanced(s)) return 'unbalanced';
   if (GLOSS_JARGON.test(s)) return 'jargon';
-  if (/^(etc|e\.g|i\.e|cf)\.?$/i.test(s)) return 'fragment';
+  if (/^(etc|e\.g|i\.e|cf)\.?$/i.test(s) || /^["“”']+|["“”]\s|\.["”]$/.test(s)) return 'fragment';
+  if (GLOSS_NOTE.test(s) || (/^(masculine|feminine|neuter|singular|plural)$/i.test(s) && pos !== 'adjective' && pos !== 'noun')) return 'note';
   if (GLOSS_MODAL.test(s)) return 'modal';
   const body = s.replace(/^to\s+/i, '');
   const first = body.split(/\s+/)[0].toLowerCase();

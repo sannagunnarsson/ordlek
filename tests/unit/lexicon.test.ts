@@ -128,8 +128,9 @@ describe('lexicon seed data', () => {
     const first = await seedLexicon(ctx.client);
     const n1 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(first.aids).toBeGreaterThan(3);
-    expect(first.senses).toBe(2); // 对 and 着 exist in this fixture
-    await seedLexicon(ctx.client);
+    expect(first.meanings).toBeGreaterThanOrEqual(2); // 对 and 着 (and the fixture's fr/sv words) get the shipped meanings
+    const second = await seedLexicon(ctx.client);
+    expect(second.meanings).toBe(0); // unchanged rows are not written again (billed per row on Turso)
     const n2 = (await all(ctx.client, 'SELECT * FROM memory_aids ORDER BY id'));
     expect(n2).toEqual(n1);
     const senses = JSON.parse((await get<{ senses: string }>(ctx.client, "SELECT senses FROM vocabulary WHERE id = 'zh:对:preposition'"))!.senses);
@@ -163,7 +164,7 @@ describe('lexicon seed data', () => {
       if (!o.senses) continue; // reading/gloss-only correction
       validateSenses(id, o.senses);
       const n = vocab.get(id)?.examples?.length ?? 0;
-      for (const s of o.senses!) for (const i of s.examples ?? []) expect(i).toBeLessThan(n);
+      for (const s of o.senses!) for (const i of s.examples ?? []) if (typeof i === 'number') expect(i).toBeLessThan(n);
     }
   });
 });

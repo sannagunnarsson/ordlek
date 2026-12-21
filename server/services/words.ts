@@ -19,7 +19,9 @@ export interface VocabRow {
   illustration: string | null; sources: string; senses?: string | null;
 }
 
-type SenseRow = { pos: string; en: string[]; sv?: string[]; examples?: number[] };
+type SenseRow = { pos: string; en: string[]; sv?: string[]; examples?: unknown[] };
+/** Indexes into the entry's examples (a sense may also carry short examples written out on the sense itself). */
+const exampleIndexes = (s: SenseRow) => (s.examples ?? []).filter((i): i is number => typeof i === 'number');
 const STOP = new Set(['to', 'a', 'an', 'the', 'be', 'of', 'sb', 'sth', 'something', 'someone']);
 const stem = (w: string) => { const a = w.length > 5 ? w.replace(/(ing|ed)$/, '') : w; return a.length > 3 ? a.replace(/(es|s)$/, '') : a; };
 /** Words of the first glosses, for matching an example's English translation to the meaning being taught. */
@@ -30,7 +32,7 @@ export function tagExamples<E extends object>(examples: E[], sensesJson: string 
   const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
   if (!senses?.length) return examples;
   const senseOf = new Map<number, number>();
-  senses.forEach((s, si) => (s.examples ?? []).forEach((i) => { if (!senseOf.has(i)) senseOf.set(i, si); }));
+  senses.forEach((s, si) => exampleIndexes(s).forEach((i) => { if (!senseOf.has(i)) senseOf.set(i, si); }));
   const senseWords = senses.map((s) => new Set(glossWords(s.en ?? [])));
   // An example no sense lists is placed by its English translation, but only when that is unambiguous: it shares a
   // word with another sense and none with the taught one (你说得对 "You're right" → 对 "right", not "towards").
@@ -59,7 +61,7 @@ export function tagExamples<E extends object>(examples: E[], sensesJson: string 
  */
 export function orderExamples(examples: { text: string; translations?: Record<string, string>; translation?: string | null; sense?: number; otherSense?: unknown }[], sensesJson: string | null | undefined, translations: Record<string, string[]>): number[] {
   const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
-  const curated = Boolean(senses?.some((s) => s.examples?.length));
+  const curated = Boolean(senses?.some((s) => exampleIndexes(s).length));
   const words = new Set(glossWords(senses?.[0]?.en ?? translations.en ?? []));
   const rank = (e: (typeof examples)[number]) => {
     if (curated) return e.sense === 0 ? 0 : e.otherSense ? 2 : 1;

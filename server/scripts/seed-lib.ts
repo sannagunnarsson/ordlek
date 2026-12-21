@@ -36,7 +36,9 @@ export function cleanEntry(v: VocabEntry): VocabEntry {
     const fromTable = Object.entries(g).filter(([k]) => !SKIP.has(k)).map(([, x]) => x).filter((x): x is string => typeof x === 'string').flatMap((x) => x.split(/[,/]/)).map((x) => x.trim().toLowerCase()).map((x) => x.replace(/^(en|ett) /, '')).filter((x) => /^[\p{L} -]+$/u.test(x) && !['en', 'ett', 'att'].includes(x));
     forms = [...new Set([v.lemma.toLowerCase(), ...fromTable])];
   }
-  return { ...v, translations: tr, forms };
+  // The same hygiene for senses split by word class (es/it): notes and fragments go, a sense left with nothing goes too.
+  const senses = v.senses?.map((x) => ({ ...x, en: x.en.filter((g) => !glossIssue(g, x.pos)) })).filter((x) => x.en.length);
+  return { ...v, translations: tr, forms, ...(v.senses ? { senses: senses?.length ? senses : v.senses } : {}) };
 }
 
 async function chunked(c: Client, stmts: InStatement[]) {
@@ -57,7 +59,7 @@ async function seedSources(c: Client) {
 
 /** Upserts one language's vocabulary + sentence bank (+ the vocab_forms index). Idempotent; ids are stable. */
 export async function seedLang(c: Client, lang: string): Promise<number> {
-  const vocab = (read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []).map(cleanEntry).map(withSvExample).map(withOverride);
+  const vocab = (read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []).map(finalEntry);
   for (const v of vocab) if (v.senses) validateSenses(v.id, v.senses);
   await chunked(c, vocab.map((v) => ({
     sql: `INSERT INTO vocabulary (id, lang, lemma, reading, traditional, pos, level, level_source, freq_rank, translations, grammar, forms, example, illustration, sources, senses)
@@ -124,16 +126,35 @@ function withSvExample(v: VocabEntry): VocabEntry {
   return { ...v, examples: [...list, extra] };
 }
 
-export interface Sense { pos: string; en: string[]; sv?: string[]; examples?: number[] }
-interface Override { senses?: Sense[]; reading?: string; translations?: Record<string, string[]> }
+/** `examples`: indexes into the entry's own examples, and/or short examples written out on the sense. */
+export interface SenseExample { text: string; reading?: string; translation?: Record<string, string> }
+export interface Sense { pos: string; en: string[]; sv?: string[]; examples?: (number | SenseExample)[]; note?: { en?: string; sv?: string } }
+/** `keepExamples`: indexes of the generated examples that really show this word (a homograph's examples are left out). */
+interface Override { senses?: Sense[]; keepExamples?: number[]; pos?: string; reading?: string; translations?: Record<string, string[]> }
 const overrides: Record<string, Record<string, Override>> = {};
 const overridesFor = (lang: string) => (overrides[lang] ??= read<Record<string, Override>>(join(DATA, 'vocab', 'overrides', `${lang}.json`)) ?? {});
-/** Curated corrections (data/vocab/overrides/<lang>.json, sourced from CC-CEDICT): reading and glosses. */
-function withOverride(v: VocabEntry): VocabEntry {
+/**
+ * Curated corrections (data/vocab/overrides/<lang>.json): word class, reading, glosses and senses. When only the glosses
+ * are corrected and the entry has generated senses, the corrected glosses become the first sense (the app shows
+ * senses[0] as the headline meaning), followed by the generated senses of other word classes.
+ */
+export function withOverride(v: VocabEntry): VocabEntry {
   const o = overridesFor(v.lang)[v.id];
-  if (!o || (!o.reading && !o.translations)) return v;
-  return { ...v, ...(o.reading ? { reading: o.reading } : {}), ...(o.translations ? { translations: o.translations } : {}) };
+  if (!o) return v;
+  const pos = o.pos ?? v.pos;
+  let senses = o.senses ?? v.senses;
+  if (!o.senses && o.translations && v.senses) {
+    const same = v.senses.find((x) => x.pos === pos);
+    const first: Sense = { pos, en: o.translations.en, ...(o.translations.sv ? { sv: o.translations.sv } : {}), ...(same?.examples ? { examples: same.examples } : {}) };
+    const known = new Set(o.translations.en.map((g) => g.toLowerCase()));
+    senses = [first, ...v.senses.filter((x) => x.pos !== pos && x.en.some((g) => !known.has(g.toLowerCase())))];
+  }
+  const kept = o.keepExamples ? (v.examples ?? []).filter((_, i) => o.keepExamples!.includes(i)) as { text: string; translations?: Record<string, string>; source?: string }[] : null;
+  const examples = kept?.length ? { examples: kept, example: { ...kept[0], translation: kept[0].translations?.en ?? null } } : {};
+  return { ...v, pos, ...examples, ...(o.reading ? { reading: o.reading } : {}), ...(o.translations ? { translations: o.translations } : {}), ...(senses ? { senses } : {}) };
 }
+/** One entry exactly as the database should hold it. */
+export const finalEntry = (v: VocabEntry): VocabEntry => withOverride(withSvExample(cleanEntry(v)));
 export interface MemoryAidEntry {
   id: string; vocabId: string; kind: 'visual' | 'components' | 'association' | 'grammar' | 'compare' | 'etymology';
   verified?: boolean; sv: string; en: string; parts?: { part: string; sv: string; en: string }[];
@@ -147,7 +168,7 @@ export function validateSenses(id: string, senses: Sense[]) {
   for (const s of senses) {
     if (typeof s.pos !== 'string' || !Array.isArray(s.en) || s.en.length === 0) throw new Error(`${id}: sense needs pos and en[]`);
     if (s.sv && (!Array.isArray(s.sv) || s.sv.some((x) => typeof x !== 'string'))) throw new Error(`${id}: sv must be string[]`);
-    if (s.examples && s.examples.some((i) => !Number.isInteger(i) || i < 0 || i > 2)) throw new Error(`${id}: example index out of range`);
+    if (s.examples && s.examples.some((i) => (typeof i === 'object' ? !i?.text?.trim() : !Number.isInteger(i) || i < 0 || i > 2))) throw new Error(`${id}: example index out of range`);
   }
 }
 export function validateAid(a: MemoryAidEntry) {
@@ -156,20 +177,29 @@ export function validateAid(a: MemoryAidEntry) {
 }
 
 export async function seedLexicon(c: Client) {
-  const ids = new Set((await c.execute('SELECT id FROM vocabulary')).rows.map((r) => String(r.id)));
+  // The current meanings, to write only rows that differ (every row written is billed on a metered remote database).
+  const stored = new Map((await c.execute('SELECT id, pos, reading, translations, senses FROM vocabulary')).rows.map((r) => [String(r.id), r]));
+  const ids = new Set(stored.keys());
   const stmts: InStatement[] = [];
-  let senses = 0, aids = 0, examples = 0;
+  let meanings = 0, aids = 0, examples = 0;
   const pruneLangs: [string, string[]][] = [];
   for (const lang of LANG_CODES) {
-    const ov = overridesFor(lang);
-    for (const [vid, o] of Object.entries(ov)) {
-      if (vid.startsWith('_') || !ids.has(vid)) continue;
-      if (o.reading) stmts.push({ sql: 'UPDATE vocabulary SET reading = ? WHERE id = ?', args: [o.reading, vid] });
-      if (o.translations) stmts.push({ sql: 'UPDATE vocabulary SET translations = ? WHERE id = ?', args: [JSON.stringify(o.translations), vid] });
-      if (!o.senses) continue;
-      validateSenses(vid, o.senses);
-      stmts.push({ sql: 'UPDATE vocabulary SET senses = ? WHERE id = ?', args: [JSON.stringify(o.senses), vid] });
-      senses++;
+    for (const raw of read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []) {
+      const row = stored.get(raw.id);
+      if (!row) continue; // a language or word this database has not been seeded with (npm run db:seed adds it)
+      const v = finalEntry(raw);
+      if (v.senses) validateSenses(v.id, v.senses);
+      const want = [v.pos, v.reading ?? null, JSON.stringify(v.translations), v.senses ? JSON.stringify(v.senses) : null] as const;
+      if (row.pos !== want[0] || row.reading !== want[1] || row.translations !== want[2] || row.senses !== want[3]) {
+        stmts.push({ sql: 'UPDATE vocabulary SET pos = ?, reading = ?, translations = ?, senses = ? WHERE id = ?', args: [...want, v.id] });
+        meanings++;
+      }
+      if (withSvExample(raw) !== raw || overridesFor(lang)[raw.id]?.keepExamples) {
+        // Extra Swedish example or a corrected example list: exactly what a full seed would write.
+        const example = JSON.stringify({ ...(v.example as object), examples: v.examples ?? [] });
+        stmts.push({ sql: 'UPDATE vocabulary SET example = ? WHERE id = ? AND example IS NOT ?', args: [example, v.id, example] });
+        examples++;
+      }
     }
     // Only data/memory/<lang>.json is read (per language code); data/memory/relations.json is a different format and is skipped.
     const memoryFile = read<MemoryAidEntry[]>(join(DATA, 'memory', `${lang}.json`));
@@ -187,17 +217,6 @@ export async function seedLexicon(c: Client) {
       aids++;
     }
   }
-  // Extra Swedish examples on an existing database: rewrite only the example column of the affected entries, to
-  // exactly what a full seed would write (the data file + the override).
-  for (const lang of LANG_CODES) {
-    const vocab = read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? [];
-    for (const v of vocab) {
-      const w = withSvExample(v);
-      if (w === v || !ids.has(v.id)) continue;
-      stmts.push({ sql: 'UPDATE vocabulary SET example = ? WHERE id = ?', args: [JSON.stringify({ ...(w.example as object), examples: w.examples ?? [] }), v.id] });
-      examples++;
-    }
-  }
   // Prune seeded aids whose ids were removed from the JSON files. Seeded rows only: a row created by a user (a user/owner
   // column, if a later migration adds one) is never touched, nor are saved_memory_aids / word_notes.
   const cols = await columnsOf(c, 'memory_aids');
@@ -208,7 +227,7 @@ export async function seedLexicon(c: Client) {
       args: [lang, `${lang}-%`, JSON.stringify(keep)],
     });
   await chunked(c, stmts);
-  return { senses, aids, examples };
+  return { meanings, aids, examples };
 }
 
 /**

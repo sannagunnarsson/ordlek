@@ -96,12 +96,31 @@ export function uniqLimit(arr, max = 6) {
 }
 export const norm = (s) => s.normalize('NFC');
 
+/** Removes bracketed notes, innermost first, so a nested note ("not (used with ne (or alone))") leaves nothing behind. */
+export function stripNotes(raw) {
+  let s = String(raw), prev;
+  do { prev = s; s = s.replace(/\([^()]*\)|\[[^[\]]*\]/g, ' '); } while (s !== prev);
+  return s;
+}
+// Function words that are complete translations on their own. The jargon filter below looks for words such as "when",
+// "which" and "some" because they usually start a grammar note, but quand = "when", que = "which", des = "some". Without
+// this list the core meaning of common words was dropped and only a marginal one ("whenever") or a fragment survived.
+export const FUNCTION_GLOSS = new Set(`when which some certain that who whom whose what where why how if whether not no yes of to in on at by for from with
+  and or but as than because so the a an this these those it its he him his she her they them their we us our you your i me my
+  than then there here such used`.split(/\s+/));
+
 /** Strict filter for glosses from Wiktionary-style data: short, noun-like/verb-like translations, no grammar notes. */
 export function goodWiktGloss(raw) {
-  const open = (raw.match(/\(/g) || []).length, close = (raw.match(/\)/g) || []).length;
-  if (open !== close) return '';
-  const parts = raw.replace(/\([^)]*\)/g, ' ').split(/[;,]\s*/).filter((x) => !/^\s*-/.test(x)).map((x) => cleanGloss(x.replace(/^(a|an|the) /i, ''))).filter(Boolean);
-  return parts.filter((c) => c.length > 0 && c.split(/\s+/).length <= 5 && !/(pronoun|noun|verb|adjective|adverb|interrogative|relative|subject)\b/i.test(c) && !/(introduces|variously|forms? a|reflexive verbs|following|\bused\b|impersonal|auxiliary|denote|indicat|\bform of\b|\bof the\b|\bwhen\b|\bwhich\b|\bsome\b|\bcertain\b)/i.test(c) && !/^[A-Z]{2,}/.test(c) && !isOffensiveGloss(c));
+  const text = stripNotes(raw);
+  if (/[()[\]]/.test(text)) return []; // unbalanced: the source text is broken
+  // A clause such as "not; used with ne, don't, doesn't, etc" is a translation followed by a usage note. Each semicolon
+  // part is judged as a whole first; a part that is a note is dropped entirely, never cut into pieces at its commas.
+  const parts = text.split(/;\s*/).filter((c) => !/\b(used|indicat\w*|introduces?|expresse?s?|emphasi[sz]es?|denot\w*|followed by|mostly with|functions? (as|similarly))\b[^,]*,/i.test(c))
+    .flatMap((c) => c.split(/,\s*/)).filter((x) => !/^\s*-/.test(x)).map((x) => {
+      const bare = x.trim().toLowerCase();
+      return FUNCTION_GLOSS.has(bare) && bare !== 'used' ? bare : cleanGloss(x.replace(/^(a|an|the) /i, ''));
+    }).filter(Boolean);
+  return parts.filter((c) => FUNCTION_GLOSS.has(c) || (c.split(/\s+/).length <= 5 && !glossIssue(c) && !/(pronoun|noun|verb|adjective|adverb|interrogative|relative|subject)\b/i.test(c) && !/(introduces|variously|forms? a|reflexive verbs|following|\bused\b|impersonal|auxiliary|denote|indicat|\bform of\b|\bof the\b|\bwhen\b|\bwhich\b|\bsome\b|\bcertain\b)/i.test(c) && !/^[A-Z]{2,}/.test(c) && !isOffensiveGloss(c)));
 }
 
 // ---------- generic gloss hygiene (iteration 4) ----------

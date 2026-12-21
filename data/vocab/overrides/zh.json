@@ -1127,5 +1127,1183 @@
         ]
       }
     ]
+  },
+  "zh:这:pronoun": {
+    "translations": {
+      "en": [
+        "this",
+        "these"
+      ],
+      "sv": [
+        "den här",
+        "det här",
+        "detta"
+      ]
+    }
+  },
+  "zh:很:adverb": {
+    "translations": {
+      "en": [
+        "very",
+        "quite"
+      ],
+      "sv": [
+        "mycket",
+        "väldigt"
+      ]
+    }
+  },
+  "zh:什么:pronoun": {
+    "translations": {
+      "en": [
+        "what"
+      ],
+      "sv": [
+        "vad"
+      ]
+    }
+  },
+  "zh:点:noun": {
+    "translations": {
+      "en": [
+        "o'clock",
+        "a little",
+        "point"
+      ],
+      "sv": [
+        "klockan",
+        "lite",
+        "punkt"
+      ]
+    }
+  },
+  "zh:没:adverb": {
+    "translations": {
+      "en": [
+        "have not",
+        "not"
+      ],
+      "sv": [
+        "har inte",
+        "inte"
+      ]
+    }
+  },
+  "zh:中:noun": {
+    "translations": {
+      "en": [
+        "in",
+        "middle"
+      ],
+      "sv": [
+        "i",
+        "mitt"
+      ]
+    }
+  },
+  "zh:两:numeral": {
+    "translations": {
+      "en": [
+        "two"
+      ],
+      "sv": [
+        "två"
+      ]
+    }
+  },
+  "zh:等:verb": {
+    "translations": {
+      "en": [
+        "to wait",
+        "to wait for"
+      ],
+      "sv": [
+        "vänta",
+        "vänta på"
+      ]
+    }
+  },
+  "zh:天:noun": {
+    "translations": {
+      "en": [
+        "day",
+        "sky"
+      ],
+      "sv": [
+        "dag",
+        "himmel"
+      ]
+    }
+  },
+  "zh:太:adverb": {
+    "translations": {
+      "en": [
+        "too",
+        "very"
+      ],
+      "sv": [
+        "för",
+        "alltför"
+      ]
+    }
+  },
+  "zh:次:adjective": {
+    "pos": "classifier",
+    "translations": {
+      "en": [
+        "time (occurrence)"
+      ],
+      "sv": [
+        "gång"
+      ]
+    }
+  },
+  "zh:时候:noun": {
+    "translations": {
+      "en": [
+        "time",
+        "moment",
+        "when"
+      ],
+      "sv": [
+        "tid",
+        "när"
+      ]
+    }
+  },
+  "zh:走:verb": {
+    "translations": {
+      "en": [
+        "to walk",
+        "to go",
+        "to leave"
+      ],
+      "sv": [
+        "gå"
+      ]
+    }
+  },
+  "zh:前:noun": {
+    "translations": {
+      "en": [
+        "front",
+        "before",
+        "ago"
+      ],
+      "sv": [
+        "framför",
+        "före",
+        "för ... sedan"
+      ]
+    }
+  },
+  "zh:比:preposition": {
+    "translations": {
+      "en": [
+        "than (comparison)",
+        "to compare"
+      ],
+      "sv": [
+        "än",
+        "jämföra"
+      ]
+    }
+  },
+  "zh:话:noun": {
+    "translations": {
+      "en": [
+        "words",
+        "speech"
+      ],
+      "sv": [
+        "ord",
+        "tal"
+      ]
+    }
+  },
+  "zh:还是:conjunction": {
+    "translations": {
+      "en": [
+        "or (in questions)",
+        "still"
+      ],
+      "sv": [
+        "eller",
+        "fortfarande"
+      ]
+    }
+  },
+  "zh:觉得:verb": {
+    "translations": {
+      "en": [
+        "to think",
+        "to feel"
+      ],
+      "sv": [
+        "tycka",
+        "känna"
+      ]
+    }
+  },
+  "zh:月:noun": {
+    "translations": {
+      "en": [
+        "month",
+        "moon"
+      ],
+      "sv": [
+        "månad",
+        "måne"
+      ]
+    }
+  },
+  "zh:一起:noun": {
+    "pos": "adverb",
+    "translations": {
+      "en": [
+        "together"
+      ],
+      "sv": [
+        "tillsammans"
+      ]
+    }
+  },
+  "zh:起:verb": {
+    "translations": {
+      "en": [
+        "to get up",
+        "to rise"
+      ],
+      "sv": [
+        "gå upp",
+        "resa sig"
+      ]
+    }
+  },
+  "zh:几:numeral": {
+    "translations": {
+      "en": [
+        "how many",
+        "several"
+      ],
+      "sv": [
+        "hur många",
+        "några"
+      ]
+    }
+  },
+  "zh:见:verb": {
+    "translations": {
+      "en": [
+        "to see",
+        "to meet"
+      ],
+      "sv": [
+        "se",
+        "träffa"
+      ]
+    }
+  },
+  "zh:一些:other": {
+    "translations": {
+      "en": [
+        "some",
+        "a few"
+      ],
+      "sv": [
+        "några",
+        "lite"
+      ]
+    }
+  },
+  "zh:叫:verb": {
+    "translations": {
+      "en": [
+        "to be called",
+        "to call",
+        "to shout"
+      ],
+      "sv": [
+        "heta",
+        "kalla",
+        "ropa"
+      ]
+    }
+  },
+  "zh:请:verb": {
+    "translations": {
+      "en": [
+        "please",
+        "to ask",
+        "to invite"
+      ],
+      "sv": [
+        "snälla",
+        "be",
+        "bjuda"
+      ]
+    }
+  },
+  "zh:本:pronoun": {
+    "pos": "classifier",
+    "translations": {
+      "en": [
+        "(measure word for books)"
+      ],
+      "sv": [
+        "(måttord för böcker)"
+      ]
+    }
+  },
+  "zh:回:verb": {
+    "translations": {
+      "en": [
+        "to go back",
+        "to return"
+      ],
+      "sv": [
+        "återvända",
+        "gå tillbaka"
+      ]
+    }
+  },
+  "zh:最后:noun": {
+    "translations": {
+      "en": [
+        "finally",
+        "last"
+      ],
+      "sv": [
+        "till slut",
+        "sist"
+      ]
+    }
+  },
+  "zh:行:verb": {
+    "translations": {
+      "en": [
+        "OK",
+        "all right",
+        "to work"
+      ],
+      "sv": [
+        "okej",
+        "det går"
+      ]
+    }
+  },
+  "zh:号:classifier": {
+    "translations": {
+      "en": [
+        "number",
+        "date (day of the month)"
+      ],
+      "sv": [
+        "nummer",
+        "datum"
+      ]
+    }
+  },
+  "zh:正:adverb": {
+    "translations": {
+      "en": [
+        "just",
+        "right"
+      ],
+      "sv": [
+        "just",
+        "precis"
+      ]
+    }
+  },
+  "zh:先:adverb": {
+    "translations": {
+      "en": [
+        "first"
+      ],
+      "sv": [
+        "först"
+      ]
+    }
+  },
+  "zh:您:pronoun": {
+    "translations": {
+      "en": [
+        "you (polite)"
+      ],
+      "sv": [
+        "ni",
+        "du (artigt)"
+      ]
+    }
+  },
+  "zh:分:noun": {
+    "translations": {
+      "en": [
+        "minute",
+        "point",
+        "to divide"
+      ],
+      "sv": [
+        "minut",
+        "poäng",
+        "dela"
+      ]
+    }
+  },
+  "zh:正在:adverb": {
+    "translations": {
+      "en": [
+        "in the process of (doing)"
+      ],
+      "sv": [
+        "håller på att"
+      ]
+    }
+  },
+  "zh:站:verb": {
+    "translations": {
+      "en": [
+        "to stand",
+        "station"
+      ],
+      "sv": [
+        "stå",
+        "station"
+      ]
+    }
+  },
+  "zh:身上:noun": {
+    "translations": {
+      "en": [
+        "on the body",
+        "with (someone)"
+      ],
+      "sv": [
+        "på kroppen",
+        "på sig"
+      ]
+    }
+  },
+  "zh:块:classifier": {
+    "translations": {
+      "en": [
+        "piece",
+        "yuan (money)"
+      ],
+      "sv": [
+        "bit",
+        "yuan"
+      ]
+    }
+  },
+  "zh:哪:pronoun": {
+    "translations": {
+      "en": [
+        "which"
+      ],
+      "sv": [
+        "vilken"
+      ]
+    }
+  },
+  "zh:哪里:pronoun": {
+    "translations": {
+      "en": [
+        "where"
+      ],
+      "sv": [
+        "var"
+      ]
+    }
+  },
+  "zh:先生:noun": {
+    "translations": {
+      "en": [
+        "Mr",
+        "gentleman",
+        "husband"
+      ],
+      "sv": [
+        "herr",
+        "herre",
+        "man"
+      ]
+    }
+  },
+  "zh:难:adverb": {
+    "pos": "adjective",
+    "translations": {
+      "en": [
+        "difficult",
+        "hard"
+      ],
+      "sv": [
+        "svår"
+      ]
+    }
+  },
+  "zh:间:classifier": {
+    "translations": {
+      "en": [
+        "(measure word for rooms)",
+        "between"
+      ],
+      "sv": [
+        "(måttord för rum)",
+        "mellan"
+      ]
+    }
+  },
+  "zh:口:classifier": {
+    "translations": {
+      "en": [
+        "mouth",
+        "(measure word for family members)"
+      ],
+      "sv": [
+        "mun",
+        "(måttord för familjemedlemmar)"
+      ]
+    }
+  },
+  "zh:男:adjective": {
+    "translations": {
+      "en": [
+        "male"
+      ],
+      "sv": [
+        "manlig"
+      ]
+    }
+  },
+  "zh:儿子:noun": {
+    "translations": {
+      "en": [
+        "son"
+      ],
+      "sv": [
+        "son"
+      ]
+    }
+  },
+  "zh:子:classifier": {
+    "pos": "noun",
+    "translations": {
+      "en": [
+        "child",
+        "son"
+      ],
+      "sv": [
+        "barn",
+        "son"
+      ]
+    }
+  },
+  "zh:明白:verb": {
+    "translations": {
+      "en": [
+        "to understand",
+        "clear"
+      ],
+      "sv": [
+        "förstå",
+        "klar"
+      ]
+    }
+  },
+  "zh:杯:classifier": {
+    "translations": {
+      "en": [
+        "cup",
+        "glass"
+      ],
+      "sv": [
+        "kopp",
+        "glas"
+      ]
+    }
+  },
+  "zh:元:classifier": {
+    "translations": {
+      "en": [
+        "yuan (currency)"
+      ],
+      "sv": [
+        "yuan"
+      ]
+    }
+  },
+  "zh:热:adjective": {
+    "translations": {
+      "en": [
+        "hot",
+        "warm"
+      ],
+      "sv": [
+        "het",
+        "varm"
+      ]
+    }
+  },
+  "zh:第:numeral": {
+    "translations": {
+      "en": [
+        "(makes ordinal numbers: 第一 first)"
+      ],
+      "sv": [
+        "(bildar ordningstal: 第一 första)"
+      ]
+    }
+  },
+  "zh:差:adjective": {
+    "translations": {
+      "en": [
+        "bad",
+        "poor",
+        "to lack"
+      ],
+      "sv": [
+        "dålig",
+        "sakna"
+      ]
+    }
+  },
+  "zh:不用:adverb": {
+    "translations": {
+      "en": [
+        "no need to",
+        "don't have to"
+      ],
+      "sv": [
+        "behöver inte"
+      ]
+    }
+  },
+  "zh:读:verb": {
+    "translations": {
+      "en": [
+        "to read",
+        "to read aloud",
+        "to study"
+      ],
+      "sv": [
+        "läsa",
+        "läsa högt"
+      ]
+    }
+  },
+  "zh:认真:adjective": {
+    "translations": {
+      "en": [
+        "serious",
+        "careful"
+      ],
+      "sv": [
+        "seriös",
+        "noggrann"
+      ]
+    }
+  },
+  "zh:记:verb": {
+    "translations": {
+      "en": [
+        "to remember",
+        "to write down"
+      ],
+      "sv": [
+        "komma ihåg",
+        "skriva ner"
+      ]
+    }
+  },
+  "zh:一边:adverb": {
+    "translations": {
+      "en": [
+        "while",
+        "at the same time"
+      ],
+      "sv": [
+        "medan",
+        "samtidigt"
+      ]
+    }
+  },
+  "zh:有的:pronoun": {
+    "translations": {
+      "en": [
+        "some"
+      ],
+      "sv": [
+        "några",
+        "en del"
+      ]
+    }
+  },
+  "zh:饭:noun": {
+    "translations": {
+      "en": [
+        "meal",
+        "cooked rice"
+      ],
+      "sv": [
+        "mat",
+        "måltid",
+        "ris"
+      ]
+    }
+  },
+  "zh:七:numeral": {
+    "translations": {
+      "en": [
+        "seven"
+      ],
+      "sv": [
+        "sju"
+      ]
+    }
+  },
+  "zh:家人:noun": {
+    "translations": {
+      "en": [
+        "family",
+        "family member"
+      ],
+      "sv": [
+        "familj"
+      ]
+    }
+  },
+  "zh:没什么:verb": {
+    "translations": {
+      "en": [
+        "it's nothing",
+        "never mind"
+      ],
+      "sv": [
+        "det är inget",
+        "ingen fara"
+      ]
+    }
+  },
+  "zh:同学:noun": {
+    "translations": {
+      "en": [
+        "classmate"
+      ],
+      "sv": [
+        "klasskamrat"
+      ]
+    }
+  },
+  "zh:好看:adjective": {
+    "translations": {
+      "en": [
+        "good-looking",
+        "nice"
+      ],
+      "sv": [
+        "snygg",
+        "fin"
+      ]
+    }
+  },
+  "zh:车上:noun": {
+    "translations": {
+      "en": [
+        "in the car",
+        "on the bus"
+      ],
+      "sv": [
+        "i bilen",
+        "på bussen"
+      ]
+    }
+  },
+  "zh:考:verb": {
+    "translations": {
+      "en": [
+        "to take an exam",
+        "to test"
+      ],
+      "sv": [
+        "göra prov",
+        "testa"
+      ]
+    }
+  },
+  "zh:贵:adjective": {
+    "translations": {
+      "en": [
+        "expensive"
+      ],
+      "sv": [
+        "dyr"
+      ]
+    }
+  },
+  "zh:在家:verb": {
+    "translations": {
+      "en": [
+        "to be at home"
+      ],
+      "sv": [
+        "vara hemma"
+      ]
+    }
+  },
+  "zh:再见:verb": {
+    "translations": {
+      "en": [
+        "goodbye"
+      ],
+      "sv": [
+        "hej då",
+        "adjö"
+      ]
+    }
+  },
+  "zh:奶:noun": {
+    "translations": {
+      "en": [
+        "milk"
+      ],
+      "sv": [
+        "mjölk"
+      ]
+    }
+  },
+  "zh:奶奶:noun": {
+    "translations": {
+      "en": [
+        "grandmother (father's mother)"
+      ],
+      "sv": [
+        "farmor"
+      ]
+    }
+  },
+  "zh:爱好:noun": {
+    "translations": {
+      "en": [
+        "hobby",
+        "interest"
+      ],
+      "sv": [
+        "hobby",
+        "intresse"
+      ]
+    }
+  },
+  "zh:楼上:noun": {
+    "translations": {
+      "en": [
+        "upstairs"
+      ],
+      "sv": [
+        "på övervåningen"
+      ]
+    }
+  },
+  "zh:后天:noun": {
+    "translations": {
+      "en": [
+        "the day after tomorrow"
+      ],
+      "sv": [
+        "i övermorgon"
+      ]
+    }
+  },
+  "zh:一块儿:adverb": {
+    "translations": {
+      "en": [
+        "together"
+      ],
+      "sv": [
+        "tillsammans"
+      ]
+    }
+  },
+  "zh:后边:noun": {
+    "translations": {
+      "en": [
+        "behind",
+        "the back"
+      ],
+      "sv": [
+        "bakom",
+        "baksida"
+      ]
+    }
+  },
+  "zh:上边:noun": {
+    "translations": {
+      "en": [
+        "above",
+        "the top"
+      ],
+      "sv": [
+        "ovanför",
+        "ovansida"
+      ]
+    }
+  },
+  "zh:下边:noun": {
+    "translations": {
+      "en": [
+        "below",
+        "under"
+      ],
+      "sv": [
+        "under",
+        "nedanför"
+      ]
+    }
+  },
+  "zh:前边:noun": {
+    "translations": {
+      "en": [
+        "in front",
+        "the front"
+      ],
+      "sv": [
+        "framför"
+      ]
+    }
+  },
+  "zh:旁边:noun": {
+    "translations": {
+      "en": [
+        "beside",
+        "next to"
+      ],
+      "sv": [
+        "bredvid"
+      ]
+    }
+  },
+  "zh:包子:noun": {
+    "translations": {
+      "en": [
+        "steamed stuffed bun"
+      ],
+      "sv": [
+        "ångad fylld bulle"
+      ]
+    }
+  },
+  "zh:汉字:noun": {
+    "translations": {
+      "en": [
+        "Chinese character"
+      ],
+      "sv": [
+        "kinesiskt tecken"
+      ]
+    }
+  },
+  "zh:请进:other": {
+    "translations": {
+      "en": [
+        "please come in"
+      ],
+      "sv": [
+        "varsågod och kom in"
+      ]
+    }
+  },
+  "zh:不客气:other": {
+    "translations": {
+      "en": [
+        "you're welcome"
+      ],
+      "sv": [
+        "varsågod",
+        "ingen orsak"
+      ]
+    }
+  },
+  "zh:没事儿:verb": {
+    "translations": {
+      "en": [
+        "it's nothing",
+        "it doesn't matter"
+      ],
+      "sv": [
+        "det gör inget"
+      ]
+    }
+  },
+  "zh:一下儿:other": {
+    "translations": {
+      "en": [
+        "a bit",
+        "once"
+      ],
+      "sv": [
+        "lite",
+        "en gång"
+      ]
+    }
+  },
+  "zh:工作:verb": {
+    "translations": {
+      "en": [
+        "to work",
+        "job"
+      ],
+      "sv": [
+        "arbeta",
+        "jobb"
+      ]
+    }
+  },
+  "zh:学习:verb": {
+    "translations": {
+      "en": [
+        "to study",
+        "to learn"
+      ],
+      "sv": [
+        "studera",
+        "lära sig"
+      ]
+    }
+  },
+  "zh:电影:noun": {
+    "translations": {
+      "en": [
+        "film",
+        "movie"
+      ],
+      "sv": [
+        "film"
+      ]
+    }
+  },
+  "zh:小姐:noun": {
+    "translations": {
+      "en": [
+        "Miss",
+        "young lady"
+      ],
+      "sv": [
+        "fröken"
+      ]
+    }
+  },
+  "zh:动:verb": {
+    "translations": {
+      "en": [
+        "to move"
+      ],
+      "sv": [
+        "röra sig",
+        "flytta"
+      ]
+    }
+  },
+  "zh:别人:pronoun": {
+    "translations": {
+      "en": [
+        "other people",
+        "others"
+      ],
+      "sv": [
+        "andra"
+      ]
+    }
+  },
+  "zh:没有:verb": {
+    "translations": {
+      "en": [
+        "to not have",
+        "there is not"
+      ],
+      "sv": [
+        "inte ha",
+        "finns inte"
+      ]
+    }
+  },
+  "zh:女人:noun": {
+    "translations": {
+      "en": [
+        "woman"
+      ],
+      "sv": [
+        "kvinna"
+      ]
+    }
+  },
+  "zh:男人:noun": {
+    "translations": {
+      "en": [
+        "man"
+      ],
+      "sv": [
+        "man"
+      ]
+    }
+  },
+  "zh:身体:noun": {
+    "translations": {
+      "en": [
+        "body",
+        "health"
+      ],
+      "sv": [
+        "kropp",
+        "hälsa"
+      ]
+    }
+  },
+  "zh:路上:noun": {
+    "translations": {
+      "en": [
+        "on the road",
+        "on the way"
+      ],
+      "sv": [
+        "på vägen"
+      ]
+    }
+  },
+  "zh:中间:noun": {
+    "translations": {
+      "en": [
+        "middle",
+        "between"
+      ],
+      "sv": [
+        "mitt",
+        "mellan"
+      ]
+    }
+  },
+  "zh:地上:noun": {
+    "translations": {
+      "en": [
+        "on the ground",
+        "on the floor"
+      ],
+      "sv": [
+        "på marken",
+        "på golvet"
+      ]
+    }
+  },
+  "zh:咱们:pronoun": {
+    "translations": {
+      "en": [
+        "we",
+        "us (including you)"
+      ],
+      "sv": [
+        "vi",
+        "oss (inklusive dig)"
+      ]
+    }
   }
 }

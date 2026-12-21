@@ -1,0 +1,534 @@
+{
+  "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
+  "ja:痛い:adjective": {
+    "translations": {
+      "en": [
+        "painful",
+        "sore"
+      ],
+      "sv": [
+        "ont",
+        "smärtsam"
+      ]
+    }
+  },
+  "ja:余り:adjective": {
+    "pos": "adverb",
+    "translations": {
+      "en": [
+        "not very (with negative)",
+        "too much"
+      ],
+      "sv": [
+        "inte särskilt",
+        "för mycket"
+      ]
+    }
+  },
+  "ja:五日:noun": {
+    "translations": {
+      "en": [
+        "the 5th (of the month)",
+        "five days"
+      ],
+      "sv": [
+        "den femte",
+        "fem dagar"
+      ]
+    }
+  },
+  "ja:一緒:noun": {
+    "translations": {
+      "en": [
+        "together"
+      ],
+      "sv": [
+        "tillsammans"
+      ]
+    }
+  },
+  "ja:五つ:numeral": {
+    "translations": {
+      "en": [
+        "five"
+      ],
+      "sv": [
+        "fem"
+      ]
+    }
+  },
+  "ja:犬:noun": {
+    "translations": {
+      "en": [
+        "dog"
+      ],
+      "sv": [
+        "hund"
+      ]
+    }
+  },
+  "ja:寒い:adjective": {
+    "translations": {
+      "en": [
+        "cold"
+      ],
+      "sv": [
+        "kall"
+      ]
+    }
+  },
+  "ja:先:noun": {
+    "translations": {
+      "en": [
+        "ahead",
+        "earlier",
+        "tip"
+      ],
+      "sv": [
+        "före",
+        "tidigare",
+        "spets"
+      ]
+    }
+  },
+  "ja:どうして:adverb": {
+    "translations": {
+      "en": [
+        "why"
+      ],
+      "sv": [
+        "varför"
+      ]
+    }
+  },
+  "ja:大丈夫:adjective": {
+    "translations": {
+      "en": [
+        "all right",
+        "OK",
+        "fine"
+      ],
+      "sv": [
+        "okej",
+        "ingen fara"
+      ]
+    }
+  },
+  "ja:大変:adverb": {
+    "pos": "adjective",
+    "translations": {
+      "en": [
+        "hard",
+        "tough",
+        "very"
+      ],
+      "sv": [
+        "jobbig",
+        "svår",
+        "väldigt"
+      ]
+    }
+  },
+  "ja:なる:verb": {
+    "translations": {
+      "en": [
+        "to become"
+      ],
+      "sv": [
+        "bli"
+      ]
+    }
+  },
+  "ja:できる:verb": {
+    "translations": {
+      "en": [
+        "to be able to",
+        "can"
+      ],
+      "sv": [
+        "kunna"
+      ]
+    }
+  },
+  "ja:かける:verb": {
+    "translations": {
+      "en": [
+        "to hang",
+        "to make (a call)",
+        "to put on (glasses)"
+      ],
+      "sv": [
+        "hänga",
+        "ringa",
+        "ta på sig"
+      ]
+    }
+  },
+  "ja:かかる:verb": {
+    "translations": {
+      "en": [
+        "to take (time, money)",
+        "to hang"
+      ],
+      "sv": [
+        "ta (tid)",
+        "kosta",
+        "hänga"
+      ]
+    }
+  },
+  "ja:つける:verb": {
+    "translations": {
+      "en": [
+        "to turn on",
+        "to attach"
+      ],
+      "sv": [
+        "sätta på",
+        "fästa"
+      ]
+    }
+  },
+  "ja:結構:adjective": {
+    "translations": {
+      "en": [
+        "fine",
+        "no thank you",
+        "quite"
+      ],
+      "sv": [
+        "bra",
+        "nej tack",
+        "ganska"
+      ]
+    }
+  },
+  "ja:下手:adjective": {
+    "translations": {
+      "en": [
+        "bad at",
+        "unskilled"
+      ],
+      "sv": [
+        "dålig på",
+        "oskicklig"
+      ]
+    }
+  },
+  "ja:上手:adjective": {
+    "translations": {
+      "en": [
+        "good at",
+        "skilled"
+      ],
+      "sv": [
+        "duktig",
+        "bra på"
+      ]
+    }
+  },
+  "ja:好き:adjective": {
+    "translations": {
+      "en": [
+        "to like",
+        "liked"
+      ],
+      "sv": [
+        "tycka om",
+        "gilla"
+      ]
+    }
+  },
+  "ja:嫌い:adjective": {
+    "translations": {
+      "en": [
+        "to dislike",
+        "hated"
+      ],
+      "sv": [
+        "inte tycka om",
+        "ogilla"
+      ]
+    }
+  },
+  "ja:嫌:adjective": {
+    "translations": {
+      "en": [
+        "unpleasant",
+        "don't want"
+      ],
+      "sv": [
+        "otrevlig",
+        "vill inte"
+      ]
+    }
+  },
+  "ja:九つ:numeral": {
+    "translations": {
+      "en": [
+        "nine"
+      ],
+      "sv": [
+        "nio"
+      ]
+    }
+  },
+  "ja:七つ:numeral": {
+    "translations": {
+      "en": [
+        "seven"
+      ],
+      "sv": [
+        "sju"
+      ]
+    }
+  },
+  "ja:方:noun": {
+    "translations": {
+      "en": [
+        "direction",
+        "way",
+        "person (polite)"
+      ],
+      "sv": [
+        "håll",
+        "sätt",
+        "person"
+      ]
+    }
+  },
+  "ja:そば:noun": {
+    "translations": {
+      "en": [
+        "side",
+        "near",
+        "soba noodles"
+      ],
+      "sv": [
+        "bredvid",
+        "nära",
+        "sobanudlar"
+      ]
+    }
+  },
+  "ja:どうぞ:adverb": {
+    "translations": {
+      "en": [
+        "please",
+        "go ahead",
+        "here you are"
+      ],
+      "sv": [
+        "varsågod"
+      ]
+    }
+  },
+  "ja:どうも:interjection": {
+    "translations": {
+      "en": [
+        "thanks",
+        "hello"
+      ],
+      "sv": [
+        "tack",
+        "hej"
+      ]
+    }
+  },
+  "ja:下さい:other": {
+    "translations": {
+      "en": [
+        "please",
+        "please give me"
+      ],
+      "sv": [
+        "snälla",
+        "jag skulle vilja ha"
+      ]
+    }
+  },
+  "ja:一日:adverb": {
+    "translations": {
+      "en": [
+        "one day",
+        "all day"
+      ],
+      "sv": [
+        "en dag",
+        "hela dagen"
+      ]
+    }
+  },
+  "ja:初めて:adjective": {
+    "pos": "adverb",
+    "translations": {
+      "en": [
+        "for the first time"
+      ],
+      "sv": [
+        "för första gången"
+      ]
+    }
+  },
+  "ja:貸す:verb": {
+    "translations": {
+      "en": [
+        "to lend"
+      ],
+      "sv": [
+        "låna ut"
+      ]
+    }
+  },
+  "ja:借りる:verb": {
+    "translations": {
+      "en": [
+        "to borrow",
+        "to rent"
+      ],
+      "sv": [
+        "låna",
+        "hyra"
+      ]
+    }
+  },
+  "ja:差す:verb": {
+    "translations": {
+      "en": [
+        "to put up (an umbrella)",
+        "to shine"
+      ],
+      "sv": [
+        "fälla upp (paraply)",
+        "lysa"
+      ]
+    }
+  },
+  "ja:撮る:verb": {
+    "translations": {
+      "en": [
+        "to take (a photo)",
+        "to film"
+      ],
+      "sv": [
+        "fotografera",
+        "ta (bild)"
+      ]
+    }
+  },
+  "ja:弾く:verb": {
+    "translations": {
+      "en": [
+        "to play (an instrument)"
+      ],
+      "sv": [
+        "spela (instrument)"
+      ]
+    }
+  },
+  "ja:着く:verb": {
+    "translations": {
+      "en": [
+        "to arrive"
+      ],
+      "sv": [
+        "anlända",
+        "komma fram"
+      ]
+    }
+  },
+  "ja:作文:noun": {
+    "translations": {
+      "en": [
+        "essay",
+        "composition"
+      ],
+      "sv": [
+        "uppsats"
+      ]
+    }
+  },
+  "ja:出す:verb": {
+    "translations": {
+      "en": [
+        "to take out",
+        "to hand in",
+        "to send"
+      ],
+      "sv": [
+        "ta fram",
+        "lämna in",
+        "skicka"
+      ]
+    }
+  },
+  "ja:覚える:verb": {
+    "translations": {
+      "en": [
+        "to memorize",
+        "to remember"
+      ],
+      "sv": [
+        "lära sig utantill",
+        "minnas"
+      ]
+    }
+  },
+  "ja:浴びる:verb": {
+    "translations": {
+      "en": [
+        "to take (a shower)",
+        "to bathe in"
+      ],
+      "sv": [
+        "duscha",
+        "bada"
+      ]
+    }
+  },
+  "ja:鳴く:verb": {
+    "translations": {
+      "en": [
+        "to cry (animals)",
+        "to sing (birds)"
+      ],
+      "sv": [
+        "låta (djur)",
+        "sjunga (fåglar)"
+      ]
+    }
+  },
+  "ja:封筒:noun": {
+    "translations": {
+      "en": [
+        "envelope"
+      ],
+      "sv": [
+        "kuvert"
+      ]
+    }
+  },
+  "ja:無くす:verb": {
+    "translations": {
+      "en": [
+        "to lose"
+      ],
+      "sv": [
+        "tappa",
+        "förlora"
+      ]
+    }
+  },
+  "ja:飛ぶ:verb": {
+    "translations": {
+      "en": [
+        "to fly",
+        "to jump"
+      ],
+      "sv": [
+        "flyga",
+        "hoppa"
+      ]
+    }
+  }
+}
