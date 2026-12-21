@@ -33,6 +33,9 @@ Enter the secret values in the Render Dashboard only. Never put them in the repo
 | `TRUST_PROXY` | `1` |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` |
 | `ORDLEK_ADMINS` | optional: usernames that review abuse reports. Register those accounts first. |
+| `VAPID_PUBLIC_KEY` | optional: turns on Web Push, together with the private key (`npm run push:keys`) |
+| `VAPID_PRIVATE_KEY` | secret: the other half of the pair. Never commit it. |
+| `VAPID_SUBJECT` | optional contact for push services, an `https:` or `mailto:` URL. Default: the service's own URL (`RENDER_EXTERNAL_URL`). |
 | `LOG_SLOW_MS` | optional, default `1500`: requests slower than this (ms) are logged as `slow_request` |
 | `LOG_SUMMARY_MINUTES` | optional, default `15`: interval for the `summary` log line (per-route counts, p50/p95, 5xx, memory); `0` turns it off |
 
@@ -64,6 +67,33 @@ Render sets `PORT` and `RENDER=true` itself. In production the server binds `0.0
 2. In the Render logs, confirm the line `Database: turso (<host>)`.
 3. Check that rate limits are per visitor. Register from two different networks (for example Wi-Fi and mobile data); both should work. If sign-ups from different people start failing with "too many attempts", the client address header isn't reaching the app. Report it before inviting more users.
 4. Sign in with an existing account and check Today, a group and the chat.
+
+## Web Push
+
+Push goes from this server straight to the browser makers' own push services (Google, Mozilla, Microsoft, Apple), which are
+free. No third-party service or extra dependency is used. Without the VAPID keys push is off; the bell and the notification
+centre still work.
+
+1. Run `npm run push:keys` in a terminal of your own. It prints a new pair and stores nothing.
+2. Render → the service → **Environment** → add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+3. Deploy. Under **Me → Notifications**, turn on push and press **Send a test**.
+
+Keep the pair for good. A new pair disconnects every device until its owner turns push on again.
+On iPhone and iPad push works only from the Home Screen app (iOS 16.4 or later); the app explains the steps.
+
+A free Render instance sleeps after 15 minutes without traffic. That does not lose notifications: every notification is
+caused by a request, which has already woken the server. Scheduled reminders would need something to wake it, which is one
+reason they are not built yet.
+
+## Deploying iteration 6
+
+- **Migration `010_notifications.sql`** runs by itself at startup. It adds three tables (`notifications`, `push_subscriptions`,
+  `notification_settings`) and their indexes, and changes no existing table or row.
+- **Corrected word meanings** are also written at the first start: about 1,100 vocabulary rows, reference data only. Later starts
+  write nothing until the data files change.
+- **Sentences** ship with the app (`data/sentences`), not in the database.
+- **Rollback:** redeploy the previous commit. It ignores the new tables. On its first start it writes only its own older
+  overrides, so most corrected meanings stay, which is harmless.
 
 ## Local production run
 
