@@ -3,11 +3,12 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGUAGES, type LangCode } from '../../shared/languages.ts';
-import { makeLexicon, type LevelLexicon } from '../../shared/difficulty.ts';
+import { grammarWords, makeLexicon, type LevelLexicon } from '../../shared/difficulty.ts';
+import { verbFormLevels } from '../../shared/sentence-grammar.ts';
 
 const DATA = join(import.meta.dirname, '..', '..', 'data');
 
-interface VocabEntry { lemma: string; traditional?: string; reading?: string; level: string; forms?: string[] }
+interface VocabEntry { pos: string; grammar?: Record<string, unknown>; lemma: string; traditional?: string; reading?: string; level: string; forms?: string[] }
 
 export function loadLexicon(lang: LangCode): LevelLexicon {
   const levels = LANGUAGES[lang].levels;
@@ -22,5 +23,8 @@ export function loadLexicon(lang: LangCode): LevelLexicon {
   }
   const ext = join(DATA, 'levels', `${lang}.json`);
   if (existsSync(ext)) for (const [f, lv] of (JSON.parse(readFileSync(ext, 'utf8')) as { forms: [string, number][] }).forms) pairs.push([f, lv]);
-  return makeLexicon(lang, pairs);
+  // Everyday words that subtitle and news frequency rank too late (data/levels/starter.json explains it).
+  const starter = JSON.parse(readFileSync(join(DATA, 'levels', 'starter.json'), 'utf8')) as Record<string, string[]>;
+  for (const f of starter[lang] ?? []) pairs.push([f, 0]);
+  return { ...makeLexicon(lang, pairs), verbForms: verbFormLevels(lang, vocab, grammarWords(lang)) };
 }

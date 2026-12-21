@@ -220,6 +220,140 @@
           "It's the sixth day."
         ]
       }
+    },
+    {
+      "id": "ordlek:sv:26",
+      "target": "familj",
+      "text": "Min familj är stor.",
+      "translations": {
+        "en": [
+          "My family is big."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:27",
+      "target": "te",
+      "text": "Vill du ha te?",
+      "translations": {
+        "en": [
+          "Do you want tea?",
+          "Would you like some tea?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:28",
+      "target": "barn",
+      "text": "Barnen leker ute.",
+      "translations": {
+        "en": [
+          "The children are playing outside."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:29",
+      "target": "bil",
+      "text": "Hennes bil är röd.",
+      "translations": {
+        "en": [
+          "Her car is red."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:30",
+      "target": "hus",
+      "text": "De bor i ett litet hus.",
+      "translations": {
+        "en": [
+          "They live in a small house."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:31",
+      "target": "heta",
+      "text": "Vad heter du?",
+      "translations": {
+        "en": [
+          "What is your name?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:32",
+      "target": "förstå",
+      "text": "Jag förstår inte.",
+      "translations": {
+        "en": [
+          "I don't understand."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:33",
+      "target": "musik",
+      "text": "Jag tycker om musik.",
+      "translations": {
+        "en": [
+          "I like music."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:34",
+      "target": "köpa",
+      "text": "Jag köper bröd och mjölk.",
+      "translations": {
+        "en": [
+          "I buy bread and milk.",
+          "I am buying bread and milk."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:35",
+      "target": "skola",
+      "text": "Barnen går till skolan.",
+      "translations": {
+        "en": [
+          "The children go to school.",
+          "The children are walking to school."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:36",
+      "target": "prata",
+      "text": "Pratar du svenska?",
+      "translations": {
+        "en": [
+          "Do you speak Swedish?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:37",
+      "target": "vänta",
+      "text": "Jag väntar på bussen.",
+      "translations": {
+        "en": [
+          "I am waiting for the bus."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:38",
+      "target": "dag",
+      "text": "Ha en bra dag!",
+      "translations": {
+        "en": [
+          "Have a nice day!",
+          "Have a good day!"
+        ]
+      }
     }
   ]
 }

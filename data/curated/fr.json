@@ -1,0 +1,805 @@
+{
+ "about": "Ordlek curated beginner sentences (original, CC0). Everyday French for A1: present tense, common words, natural phrasing. Drafted with AI assistance; checked by scripts/vocab/grade-sentences.ts (level, grammar, unknown words, length). Not yet reviewed by a native speaker: status 'draft'.",
+ "sentences": [
+  {
+   "id": "ordlek:fr:1",
+   "target": "être",
+   "text": "Je suis fatigué.",
+   "translations": {
+    "en": [
+     "I am tired.",
+     "I'm tired."
+    ],
+    "sv": [
+     "Jag är trött."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:2",
+   "target": "famille",
+   "text": "Ma famille est grande.",
+   "translations": {
+    "en": [
+     "My family is big."
+    ],
+    "sv": [
+     "Min familj är stor."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:3",
+   "target": "ville",
+   "text": "J'aime cette ville.",
+   "translations": {
+    "en": [
+     "I like this town.",
+     "I like this city."
+    ],
+    "sv": [
+     "Jag tycker om den här staden.",
+     "Jag gillar den här staden."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:4",
+   "target": "café",
+   "text": "Je voudrais un café.",
+   "translations": {
+    "en": [
+     "I would like a coffee.",
+     "I'd like a coffee."
+    ],
+    "sv": [
+     "Jag skulle vilja ha en kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:5",
+   "target": "eau",
+   "text": "Je bois de l'eau.",
+   "translations": {
+    "en": [
+     "I drink water.",
+     "I am drinking water."
+    ],
+    "sv": [
+     "Jag dricker vatten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:6",
+   "target": "manger",
+   "text": "Nous mangeons à midi.",
+   "translations": {
+    "en": [
+     "We eat at noon."
+    ],
+    "sv": [
+     "Vi äter klockan tolv.",
+     "Vi äter mitt på dagen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:7",
+   "target": "maison",
+   "text": "Elle est à la maison.",
+   "translations": {
+    "en": [
+     "She is at home."
+    ],
+    "sv": [
+     "Hon är hemma."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:8",
+   "target": "travailler",
+   "text": "Je travaille ici.",
+   "translations": {
+    "en": [
+     "I work here."
+    ],
+    "sv": [
+     "Jag arbetar här.",
+     "Jag jobbar här."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:9",
+   "target": "école",
+   "text": "Les enfants vont à l'école.",
+   "translations": {
+    "en": [
+     "The children go to school."
+    ],
+    "sv": [
+     "Barnen går till skolan.",
+     "Barnen går i skolan."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:10",
+   "target": "livre",
+   "text": "Tu lis un livre ?",
+   "translations": {
+    "en": [
+     "Are you reading a book?"
+    ],
+    "sv": [
+     "Läser du en bok?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:11",
+   "target": "chien",
+   "text": "Mon chien est petit.",
+   "translations": {
+    "en": [
+     "My dog is small."
+    ],
+    "sv": [
+     "Min hund är liten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:12",
+   "target": "ami",
+   "text": "C'est mon ami.",
+   "translations": {
+    "en": [
+     "He is my friend.",
+     "This is my friend."
+    ],
+    "sv": [
+     "Det är min vän."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:13",
+   "target": "mère",
+   "text": "Ma mère parle français.",
+   "translations": {
+    "en": [
+     "My mother speaks French."
+    ],
+    "sv": [
+     "Min mamma talar franska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:14",
+   "target": "père",
+   "text": "Mon père est à la maison.",
+   "translations": {
+    "en": [
+     "My father is at home."
+    ],
+    "sv": [
+     "Min pappa är hemma."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:15",
+   "target": "nom",
+   "text": "Quel est ton nom ?",
+   "translations": {
+    "en": [
+     "What is your name?"
+    ],
+    "sv": [
+     "Vad heter du?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:16",
+   "target": "heure",
+   "text": "Quelle heure est-il ?",
+   "translations": {
+    "en": [
+     "What time is it?"
+    ],
+    "sv": [
+     "Vad är klockan?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:17",
+   "target": "aujourd'hui",
+   "text": "Je travaille aujourd'hui.",
+   "translations": {
+    "en": [
+     "I am working today.",
+     "I work today."
+    ],
+    "sv": [
+     "Jag jobbar idag.",
+     "Jag arbetar idag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:18",
+   "target": "demain",
+   "text": "À demain !",
+   "translations": {
+    "en": [
+     "See you tomorrow!"
+    ],
+    "sv": [
+     "Vi ses imorgon!"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:19",
+   "target": "merci",
+   "text": "Merci beaucoup !",
+   "translations": {
+    "en": [
+     "Thank you very much!",
+     "Thanks a lot!"
+    ],
+    "sv": [
+     "Tack så mycket!"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:20",
+   "target": "comprendre",
+   "text": "Je ne comprends pas.",
+   "translations": {
+    "en": [
+     "I don't understand."
+    ],
+    "sv": [
+     "Jag förstår inte."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:21",
+   "target": "savoir",
+   "text": "Je ne sais pas.",
+   "translations": {
+    "en": [
+     "I don't know."
+    ],
+    "sv": [
+     "Jag vet inte."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:22",
+   "target": "train",
+   "text": "Le train arrive à dix heures.",
+   "translations": {
+    "en": [
+     "The train arrives at ten o'clock."
+    ],
+    "sv": [
+     "Tåget kommer klockan tio."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:23",
+   "target": "voiture",
+   "text": "Sa voiture est rouge.",
+   "translations": {
+    "en": [
+     "His car is red.",
+     "Her car is red."
+    ],
+    "sv": [
+     "Hans bil är röd.",
+     "Hennes bil är röd."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:24",
+   "target": "aimer",
+   "text": "J'aime beaucoup la musique.",
+   "translations": {
+    "en": [
+     "I like music a lot."
+    ],
+    "sv": [
+     "Jag tycker mycket om musik."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:25",
+   "target": "dormir",
+   "text": "Le petit garçon dort.",
+   "translations": {
+    "en": [
+     "The little boy is sleeping."
+    ],
+    "sv": [
+     "Den lilla pojken sover."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:26",
+   "target": "froid",
+   "text": "L'eau est froide.",
+   "translations": {
+    "en": [
+     "The water is cold."
+    ],
+    "sv": [
+     "Vattnet är kallt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:27",
+   "target": "fille",
+   "text": "Ils ont une fille.",
+   "translations": {
+    "en": [
+     "They have a daughter.",
+     "They have a girl."
+    ],
+    "sv": [
+     "De har en dotter.",
+     "De har en flicka."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:28",
+   "target": "vouloir",
+   "text": "Tu veux du café ?",
+   "translations": {
+    "en": [
+     "Do you want coffee?",
+     "Do you want some coffee?"
+    ],
+    "sv": [
+     "Vill du ha kaffe?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:29",
+   "target": "table",
+   "text": "Le livre est sur la table.",
+   "translations": {
+    "en": [
+     "The book is on the table."
+    ],
+    "sv": [
+     "Boken ligger på bordet.",
+     "Boken är på bordet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:30",
+   "target": "bureau",
+   "text": "Il est au bureau.",
+   "translations": {
+    "en": [
+     "He is at the office."
+    ],
+    "sv": [
+     "Han är på kontoret."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:31",
+   "target": "argent",
+   "text": "Je n'ai pas d'argent.",
+   "translations": {
+    "en": [
+     "I have no money.",
+     "I don't have any money."
+    ],
+    "sv": [
+     "Jag har inga pengar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:32",
+   "target": "temps",
+   "text": "Je n'ai pas le temps.",
+   "translations": {
+    "en": [
+     "I don't have time."
+    ],
+    "sv": [
+     "Jag har inte tid."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:33",
+   "target": "matin",
+   "text": "Je mange le matin.",
+   "translations": {
+    "en": [
+     "I eat in the morning."
+    ],
+    "sv": [
+     "Jag äter på morgonen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:34",
+   "target": "soir",
+   "text": "Le soir, je lis.",
+   "translations": {
+    "en": [
+     "In the evening, I read.",
+     "I read in the evening."
+    ],
+    "sv": [
+     "På kvällen läser jag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:35",
+   "target": "nuit",
+   "text": "Bonne nuit !",
+   "translations": {
+    "en": [
+     "Good night!"
+    ],
+    "sv": [
+     "God natt!"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:36",
+   "target": "semaine",
+   "text": "Bonne semaine !",
+   "translations": {
+    "en": [
+     "Have a good week!"
+    ],
+    "sv": [
+     "Ha en bra vecka!"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:37",
+   "target": "petit",
+   "text": "Le jardin est petit.",
+   "translations": {
+    "en": [
+     "The garden is small."
+    ],
+    "sv": [
+     "Trädgården är liten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:38",
+   "target": "fenêtre",
+   "text": "La fenêtre est ouverte.",
+   "translations": {
+    "en": [
+     "The window is open."
+    ],
+    "sv": [
+     "Fönstret är öppet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:39",
+   "target": "fermer",
+   "text": "Tu fermes la porte ?",
+   "translations": {
+    "en": [
+     "Are you closing the door?",
+     "Will you close the door?"
+    ],
+    "sv": [
+     "Stänger du dörren?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:40",
+   "target": "parler",
+   "text": "Vous parlez français ?",
+   "translations": {
+    "en": [
+     "Do you speak French?"
+    ],
+    "sv": [
+     "Talar ni franska?",
+     "Pratar ni franska?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:41",
+   "target": "pays",
+   "text": "C'est un beau pays.",
+   "translations": {
+    "en": [
+     "It is a beautiful country."
+    ],
+    "sv": [
+     "Det är ett vackert land."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:42",
+   "target": "frère",
+   "text": "Mon frère a un vélo.",
+   "translations": {
+    "en": [
+     "My brother has a bike."
+    ],
+    "sv": [
+     "Min bror har en cykel."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:43",
+   "target": "attendre",
+   "text": "J'attends mon ami.",
+   "translations": {
+    "en": [
+     "I am waiting for my friend."
+    ],
+    "sv": [
+     "Jag väntar på min vän."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:44",
+   "target": "aller",
+   "text": "Je vais à la mer.",
+   "translations": {
+    "en": [
+     "I am going to the sea."
+    ],
+    "sv": [
+     "Jag åker till havet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:45",
+   "target": "venir",
+   "text": "Tu viens avec moi ?",
+   "translations": {
+    "en": [
+     "Are you coming with me?"
+    ],
+    "sv": [
+     "Kommer du med mig?",
+     "Följer du med mig?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:46",
+   "target": "prendre",
+   "text": "Je prends le train.",
+   "translations": {
+    "en": [
+     "I take the train.",
+     "I am taking the train."
+    ],
+    "sv": [
+     "Jag tar tåget."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:47",
+   "target": "difficile",
+   "text": "C'est trop difficile.",
+   "translations": {
+    "en": [
+     "It is too difficult.",
+     "It's too hard."
+    ],
+    "sv": [
+     "Det är för svårt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:48",
+   "target": "vieux",
+   "text": "Mon chien est vieux.",
+   "translations": {
+    "en": [
+     "My dog is old."
+    ],
+    "sv": [
+     "Min hund är gammal."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:49",
+   "target": "nouveau",
+   "text": "J'ai un nouveau livre.",
+   "translations": {
+    "en": [
+     "I have a new book."
+    ],
+    "sv": [
+     "Jag har en ny bok."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:50",
+   "target": "hier",
+   "text": "Hier, j'ai travaillé.",
+   "translations": {
+    "en": [
+     "Yesterday I worked."
+    ],
+    "sv": [
+     "Igår arbetade jag.",
+     "Igår jobbade jag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:51",
+   "target": "chambre",
+   "text": "Ma chambre est petite.",
+   "translations": {
+    "en": [
+     "My room is small.",
+     "My bedroom is small."
+    ],
+    "sv": [
+     "Mitt rum är litet.",
+     "Mitt sovrum är litet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:52",
+   "target": "content",
+   "text": "Elle est très contente.",
+   "translations": {
+    "en": [
+     "She is very happy."
+    ],
+    "sv": [
+     "Hon är mycket glad.",
+     "Hon är väldigt glad."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:53",
+   "target": "cher",
+   "text": "Ce livre est cher.",
+   "translations": {
+    "en": [
+     "This book is expensive."
+    ],
+    "sv": [
+     "Den här boken är dyr."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:54",
+   "target": "acheter",
+   "text": "J'achète un journal.",
+   "translations": {
+    "en": [
+     "I am buying a newspaper.",
+     "I buy a newspaper."
+    ],
+    "sv": [
+     "Jag köper en tidning."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:55",
+   "target": "avec",
+   "text": "Je mange avec mes amis.",
+   "translations": {
+    "en": [
+     "I eat with my friends."
+    ],
+    "sv": [
+     "Jag äter med mina vänner."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:56",
+   "target": "voir",
+   "text": "Tu vois le bateau ?",
+   "translations": {
+    "en": [
+     "Do you see the boat?"
+    ],
+    "sv": [
+     "Ser du båten?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:57",
+   "target": "faire",
+   "text": "Qu'est-ce que tu fais ?",
+   "translations": {
+    "en": [
+     "What are you doing?"
+    ],
+    "sv": [
+     "Vad gör du?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:58",
+   "target": "mal",
+   "text": "J'ai mal à la tête.",
+   "translations": {
+    "en": [
+     "I have a headache.",
+     "My head hurts."
+    ],
+    "sv": [
+     "Jag har ont i huvudet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:59",
+   "target": "qui",
+   "text": "Qui est cette femme ?",
+   "translations": {
+    "en": [
+     "Who is this woman?",
+     "Who is that woman?"
+    ],
+    "sv": [
+     "Vem är den här kvinnan?",
+     "Vem är den där kvinnan?"
+    ]
+   }
+  }
+ ]
+}

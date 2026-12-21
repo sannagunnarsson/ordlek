@@ -455,6 +455,215 @@
           "Jag går över bron."
         ]
       }
+    },
+    {
+      "id": "ordlek:ja:36",
+      "target": "学生",
+      "text": "{私|わたし}は{学生|がくせい}です。",
+      "translations": {
+        "en": [
+          "I am a student."
+        ],
+        "sv": [
+          "Jag är student.",
+          "Jag är elev."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:37",
+      "target": "飲む",
+      "text": "お{茶|ちゃ}を{飲|の}みます。",
+      "translations": {
+        "en": [
+          "I drink tea.",
+          "I'm going to drink tea."
+        ],
+        "sv": [
+          "Jag dricker te."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:38",
+      "target": "今日",
+      "text": "{今日|きょう}は{暑|あつ}いです。",
+      "translations": {
+        "en": [
+          "It is hot today."
+        ],
+        "sv": [
+          "Det är varmt idag."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:39",
+      "target": "好き",
+      "text": "{音楽|おんがく}が{好|す}きです。",
+      "translations": {
+        "en": [
+          "I like music."
+        ],
+        "sv": [
+          "Jag tycker om musik.",
+          "Jag gillar musik."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:40",
+      "target": "母",
+      "text": "{母|はは}は{家|いえ}にいます。",
+      "translations": {
+        "en": [
+          "My mother is at home."
+        ],
+        "sv": [
+          "Min mamma är hemma."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:41",
+      "target": "友達",
+      "text": "{友達|ともだち}と{映画|えいが}を{見|み}ます。",
+      "translations": {
+        "en": [
+          "I watch a movie with a friend.",
+          "I'm going to see a film with a friend."
+        ],
+        "sv": [
+          "Jag ser en film med en vän."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:42",
+      "target": "駅",
+      "text": "{駅|えき}はどこですか。",
+      "translations": {
+        "en": [
+          "Where is the station?"
+        ],
+        "sv": [
+          "Var ligger stationen?",
+          "Var är stationen?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:43",
+      "target": "果物",
+      "text": "{果物|くだもの}を{買|か}います。",
+      "translations": {
+        "en": [
+          "I buy fruit.",
+          "I'm going to buy fruit."
+        ],
+        "sv": [
+          "Jag köper frukt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:44",
+      "target": "先生",
+      "text": "{山田|やまだ}さんは{先生|せんせい}です。",
+      "translations": {
+        "en": [
+          "Mr Yamada is a teacher.",
+          "Ms Yamada is a teacher."
+        ],
+        "sv": [
+          "Yamada är lärare."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:45",
+      "target": "名前",
+      "text": "お{名前|なまえ}は{何|なん}ですか。",
+      "translations": {
+        "en": [
+          "What is your name?"
+        ],
+        "sv": [
+          "Vad heter du?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:46",
+      "target": "本",
+      "text": "{本|ほん}を{読|よ}みます。",
+      "translations": {
+        "en": [
+          "I read a book.",
+          "I read books."
+        ],
+        "sv": [
+          "Jag läser en bok.",
+          "Jag läser böcker."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:47",
+      "target": "犬",
+      "text": "{犬|いぬ}が{二匹|にひき}います。",
+      "translations": {
+        "en": [
+          "There are two dogs.",
+          "I have two dogs."
+        ],
+        "sv": [
+          "Det finns två hundar.",
+          "Jag har två hundar."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:48",
+      "target": "学校",
+      "text": "{学校|がっこう}へ{行|い}きます。",
+      "translations": {
+        "en": [
+          "I go to school.",
+          "I'm going to school."
+        ],
+        "sv": [
+          "Jag går till skolan."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:49",
+      "target": "部屋",
+      "text": "この{部屋|へや}は{広|ひろ}いです。",
+      "translations": {
+        "en": [
+          "This room is spacious.",
+          "This room is big."
+        ],
+        "sv": [
+          "Det här rummet är stort.",
+          "Det här rummet är rymligt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:50",
+      "target": "朝",
+      "text": "{朝|あさ}、パンを{食|た}べます。",
+      "translations": {
+        "en": [
+          "I eat bread in the morning."
+        ],
+        "sv": [
+          "Jag äter bröd på morgonen."
+        ]
+      }
     }
   ]
 }

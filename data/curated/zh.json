@@ -588,6 +588,196 @@
           "Vänta på mig vid korsningen."
         ]
       }
+    },
+    {
+      "id": "ordlek:zh:43",
+      "target": "学生",
+      "text": "我是学生。",
+      "pinyin": "Wǒ shì xuésheng.",
+      "translations": {
+        "en": [
+          "I am a student."
+        ],
+        "sv": [
+          "Jag är student.",
+          "Jag är elev."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:44",
+      "target": "茶",
+      "text": "你喝茶吗？",
+      "pinyin": "Nǐ hē chá ma?",
+      "translations": {
+        "en": [
+          "Do you drink tea?"
+        ],
+        "sv": [
+          "Dricker du te?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:45",
+      "target": "今天",
+      "text": "今天很热。",
+      "pinyin": "Jīntiān hěn rè.",
+      "translations": {
+        "en": [
+          "It is very hot today."
+        ],
+        "sv": [
+          "Det är väldigt varmt idag."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:46",
+      "target": "喜欢",
+      "text": "我喜欢看书。",
+      "pinyin": "Wǒ xǐhuan kàn shū.",
+      "translations": {
+        "en": [
+          "I like reading.",
+          "I like to read books."
+        ],
+        "sv": [
+          "Jag tycker om att läsa."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:47",
+      "target": "妈妈",
+      "text": "妈妈在家。",
+      "pinyin": "Māma zài jiā.",
+      "translations": {
+        "en": [
+          "Mum is at home.",
+          "Mom is at home."
+        ],
+        "sv": [
+          "Mamma är hemma."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:48",
+      "target": "朋友",
+      "text": "他是我的好朋友。",
+      "pinyin": "Tā shì wǒ de hǎo péngyou.",
+      "translations": {
+        "en": [
+          "He is my good friend."
+        ],
+        "sv": [
+          "Han är min goda vän."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:49",
+      "target": "饭店",
+      "text": "饭店在哪儿？",
+      "pinyin": "Fàndiàn zài nǎr?",
+      "translations": {
+        "en": [
+          "Where is the restaurant?"
+        ],
+        "sv": [
+          "Var ligger restaurangen?",
+          "Var är restaurangen?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:50",
+      "target": "水果",
+      "text": "我想买水果。",
+      "pinyin": "Wǒ xiǎng mǎi shuǐguǒ.",
+      "translations": {
+        "en": [
+          "I want to buy fruit."
+        ],
+        "sv": [
+          "Jag vill köpa frukt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:51",
+      "target": "老师",
+      "text": "她是我们的老师。",
+      "pinyin": "Tā shì wǒmen de lǎoshī.",
+      "translations": {
+        "en": [
+          "She is our teacher."
+        ],
+        "sv": [
+          "Hon är vår lärare."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:52",
+      "target": "学习",
+      "text": "我在学习汉语。",
+      "pinyin": "Wǒ zài xuéxí Hànyǔ.",
+      "translations": {
+        "en": [
+          "I am learning Chinese.",
+          "I am studying Chinese."
+        ],
+        "sv": [
+          "Jag lär mig kinesiska.",
+          "Jag studerar kinesiska."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:53",
+      "target": "见",
+      "text": "明天见！",
+      "pinyin": "Míngtiān jiàn!",
+      "translations": {
+        "en": [
+          "See you tomorrow!"
+        ],
+        "sv": [
+          "Vi ses imorgon!"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:54",
+      "target": "儿子",
+      "text": "他有两个儿子。",
+      "pinyin": "Tā yǒu liǎng ge érzi.",
+      "translations": {
+        "en": [
+          "He has two sons."
+        ],
+        "sv": [
+          "Han har två söner."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:55",
+      "target": "医院",
+      "text": "医院在前边。",
+      "pinyin": "Yīyuàn zài qiánbian.",
+      "translations": {
+        "en": [
+          "The hospital is ahead.",
+          "The hospital is in front."
+        ],
+        "sv": [
+          "Sjukhuset ligger framför.",
+          "Sjukhuset ligger där framme."
+        ]
+      }
     }
   ]
 }

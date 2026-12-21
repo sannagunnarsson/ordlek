@@ -11,7 +11,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGUAGES, type LangCode } from '../../shared/languages.ts';
-import { gradeSentence, fitsLevel, type Grade } from '../../shared/difficulty.ts';
+import { gradeSentence, fitsLevel, grammarWords, type Grade } from '../../shared/difficulty.ts';
+import { isMarked } from '../../shared/sentence-grammar.ts';
 import { findWordInSentence } from '../../shared/text.ts';
 import { loadLexicon } from './levels.ts';
 // @ts-expect-error plain JS module without types for this helper
@@ -23,13 +24,13 @@ const CHECK = process.argv.includes('--check');
 const LANGS: LangCode[] = ['fr', 'sv', 'zh', 'ja', 'es', 'it'];
 
 type Ruby = [string, string | null][];
-interface BankEntry { id: string; text: string; translations: Record<string, string[]>; pinyin?: string; ruby?: Ruby; words?: string[]; length?: number; level?: string; grade?: Grade; source?: string; status?: string }
+interface BankEntry { id: string; text: string; translations: Record<string, string[]>; pinyin?: string; ruby?: Ruby; words?: string[]; length?: number; level?: string; grade?: Grade; rare?: string[]; source?: string; status?: string }
 interface Example { text: string; translations?: Record<string, string>; pinyin?: string; ruby?: Ruby; source?: string }
 interface VocabEntry { id: string; lemma: string; level: string; forms?: string[]; traditional?: string; reading?: string; pos: string; examples?: Example[] }
 interface Curated { id: string; target: string; text: string; pinyin?: string; translations: Record<string, string[]> }
 
 const read = <T,>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
-const g4 = (g: Grade) => [g.lv, g.unknown, g.len, g.clauses] as const;
+const packed = (g: Grade) => [g.lv, g.unknown, g.len, g.clauses, g.gram ?? 0, g.marked ?? 0] as const;
 
 /** `{漢字|かんじ}です` → text + ruby segments (Ordlek's furigana shape: [text, reading | null][]). */
 export function parseRuby(markup: string): { text: string; ruby: Ruby | null } {
@@ -47,6 +48,9 @@ export function parseRuby(markup: string): { text: string; ruby: Ruby | null } {
   return { text: plain, ruby: ruby.some(([, r]) => r) ? ruby : null };
 }
 
+/** Lemmas taken as familiar to every learner after the first lessons (être, aller, bon, …). */
+const COMMON_WORDS = 120;
+
 const problems: string[] = [];
 const audit: string[] = [];
 const norm = (s: string) => s.normalize('NFKC').replace(/[\s\p{P}]/gu, '').toLowerCase();
@@ -58,6 +62,10 @@ for (const lang of LANGS) {
   const vocabPath = join(DATA, 'vocab', `${lang}.json`);
   const bank = read<BankEntry[]>(bankPath).filter((s) => !s.id.startsWith('ordlek:'));
   const vocab = read<VocabEntry[]>(vocabPath);
+  const grade = (text: string, en: string[], unk?: string[]): Grade => {
+    const g = gradeSentence(lex, text, unk);
+    return { ...g, ...(isMarked(lang, text, en) ? { marked: 1 } : {}) };
+  };
   const byLemma = new Map<string, VocabEntry[]>();
   for (const v of vocab) byLemma.set(v.lemma, [...(byLemma.get(v.lemma) ?? []), v]);
 
@@ -65,8 +73,8 @@ for (const lang of LANGS) {
   const seen = new Map<string, string>();
   let dupes = 0, noEn = 0, noSv = 0, blocked = 0, unknownAny = 0;
   for (const s of bank) {
-    s.grade = gradeSentence(lex, s.text);
-    s.level = levels[s.grade.lv];
+    s.grade = grade(s.text, s.translations?.en ?? []);
+    s.level = levels[Math.max(s.grade.lv, Math.min(s.grade.gram ?? 0, levels.length - 1))];
     if (s.grade.unknown) unknownAny++;
     const k = norm(s.text);
     if (seen.has(k)) dupes++;
@@ -98,9 +106,9 @@ for (const lang of LANGS) {
     if (isBlocked(text, lang)) problems.push(`${where}: contains a blocked word`);
     if (seen.has(norm(text))) problems.push(`${where}: duplicates ${seen.get(norm(text))}`);
     const unk: string[] = [];
-    const g = gradeSentence(lex, text, unk);
+    const g = grade(text, c.translations?.en ?? [], unk);
     const L = levels.indexOf(t.level);
-    if (!fitsLevel(lang, L, g)) problems.push(`${where}: does not fit ${t.level} (level ${levels[g.lv]}, unknown ${g.unknown}${unk.length ? ` [${unk.join(', ')}]` : ''}, length ${g.len}, clauses ${g.clauses})`);
+    if (!fitsLevel(lang, L, g)) problems.push(`${where}: does not fit ${t.level} (level ${levels[g.lv]}, unknown ${g.unknown}${unk.length ? ` [${unk.join(', ')}]` : ''}, length ${g.len}, clauses ${g.clauses}, grammar ${levels[g.gram ?? 0]}${g.marked ? ', slang/theme' : ''})`);
     else curatedOk++;
     const entry: BankEntry = {
       id: c.id, text, translations: c.translations, ...(c.pinyin ? { pinyin: c.pinyin } : {}), ...(ruby ? { ruby } : {}),
@@ -116,6 +124,32 @@ for (const lang of LANGS) {
     }
   }
 
+  // ---- content words of beginner sentences, so the server can prefer sentences made of words the learner has met
+  // `rare`: one item per word that is neither a grammar word nor among the language's most common words. A written form
+  // that several lemmas share is one item with all of them ("lucha|luchar"): knowing either is enough.
+  // Commonness = in how many sentences of this bank a lemma occurs.
+  const lemmaOf = (id: string) => id.split(':')[1];
+  const formsOf = new Map(vocab.map((v) => [v.id, new Set([v.lemma, ...(v.forms ?? [])].map((f) => f.toLowerCase()))]));
+  const wordsIn = (s: BankEntry): string[][] => {
+    if (lang === 'zh' || lang === 'ja') return [...new Set((s.words ?? []).map(lemmaOf))].map((l) => [l]);
+    const out = new Map<string, string[]>();
+    for (const m of s.text.toLowerCase().matchAll(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu)) {
+      const ls = [...new Set((s.words ?? []).filter((id) => formsOf.get(id)?.has(m[0])).map(lemmaOf))].sort();
+      if (ls.length) out.set(ls.join('|'), ls);
+    }
+    return [...out.values()];
+  };
+  const uses = new Map<string, number>();
+  for (const s of bank) for (const l of new Set(wordsIn(s).flat())) uses.set(l, (uses.get(l) ?? 0) + 1);
+  const common = new Set([...uses].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, COMMON_WORDS).map(([l]) => l));
+  for (const l of grammarWords(lang)) common.add(l);
+  for (const s of bank) {
+    delete s.rare;
+    if (!fitsLevel(lang, 1, s.grade)) continue;
+    const rare = wordsIn(s).filter((ls) => !ls.some((l) => common.has(l))).map((ls) => ls.join('|'));
+    if (rare.length) s.rare = rare;
+  }
+
   // ---- word examples
   const grades: Record<string, readonly number[]> = {};
   const exampleFit = levels.map(() => ({ words: 0, withExample: 0, fitting: 0 }));
@@ -123,10 +157,10 @@ for (const lang of LANGS) {
     const L = levels.indexOf(v.level);
     if (L < 0) continue;
     const exs = [...(v.examples ?? []), ...(curatedExamples[v.id] ?? [])];
-    for (const e of exs) grades[e.text] ??= g4(gradeSentence(lex, e.text));
+    for (const e of exs) grades[e.text] ??= packed(grade(e.text, e.translations?.en ? [e.translations.en] : []));
     exampleFit[L].words++;
     if (exs.length) exampleFit[L].withExample++;
-    if (exs.some((e) => { const [lv, unknown, len, clauses] = grades[e.text]; return fitsLevel(lang, L, { lv, unknown, len, clauses }); })) exampleFit[L].fitting++;
+    if (exs.some((e) => { const [lv, unknown, len, clauses, gram, marked] = grades[e.text]; return fitsLevel(lang, L, { lv, unknown, len, clauses, gram, marked }); })) exampleFit[L].fitting++;
   }
 
   // ---- audit
@@ -159,8 +193,10 @@ if (!CHECK) {
     'Generated by `npm run sentences:grade` (scripts/vocab/grade-sentences.ts). Do not edit by hand.', '',
     'A sentence is *suitable* for a learner at level L when (shared/difficulty.ts `fitsLevel`): no word is above L; words in no',
     'level list (rare words; names and numbers excluded) are at most 0 (first two levels), 1 (next two) or 2; length is at most',
-    '8 + 3L characters (zh), 10 + 4L (ja) or 6 + 2L words; and clause markers plus clause punctuation are at most 1, 2 or 4.',
-    'Level lists: the app vocabulary, HSK 3.0 (zh), JLPT/Waller (ja), Kelly (sv), plus closed-class grammar words.', '',
+    '8 + 3L characters (zh), 12 + 4L (ja) or 6 + 2L words; clause markers plus clause punctuation are at most 1, 2 or 4; the',
+    'hardest tense, mood or construction is taught by L (shared/sentence-grammar.ts); and slang, fixed idioms and heavy themes',
+    '(violence, drugs, insults) are left out below the fourth level.',
+    'Level lists: the app vocabulary, HSK 3.0 (zh), JLPT/Waller (ja), Kelly (sv), everyday starter words (data/levels/starter.json), plus closed-class grammar words.', '',
     'Licensing: Tatoeba sentences CC BY 2.0 FR (attribution per sentence id); curated sentences are original Ordlek content (CC0),',
     'drafted with AI assistance and marked `status: "draft"` until a native speaker reviews them. Nothing here claims human review.', '',
     ...audit,
