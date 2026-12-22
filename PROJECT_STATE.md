@@ -40,7 +40,7 @@ All seven phases are built. Nothing has been committed, deployed or published. R
 - Deployment to Turso or a Node host.
 
 ### Known limitations / next steps
-- Reminders are local notifications that fire only while the app is open. (Web Push for duels and invitations: iteration 6 below.)
+- Daily reminders need push keys, `CRON_SECRET` and a scheduler (iteration 6, docs/DEPLOY.md).
 - No email verification or password reset.
 - In a two-person group without AI, a disputed appeal can only end by concession; otherwise the original verdict stands.
 - Gloss quality depends on the sources. There are no Swedish glosses for fr/zh (self-assessment covers this). Japanese conjugation of rare irregular verbs is unverified.
@@ -252,5 +252,8 @@ Runbook: `docs/TURSO.md`. Backup before changes: `~/ordlek-backups/20261220-1327
 - **Meanings:** import rules fixed (root causes in docs/DATASETS.md), about 950 entries corrected in six languages through `data/vocab/overrides/*.json`, applied at startup by `seedLexicon` (writes only rows that differ).
 - **Sentences:** grade now includes grammar and register (`shared/sentence-grammar.ts`); starter word list; curated beginner sentences for all six languages; beginners get at most one new word whenever possible; never a harder level as fallback.
 - **Notifications:** `shared/notifications.ts` (kinds, texts, links), `server/services/notifications.ts` (create, dedupe, deliver after the event is saved, never throws), `server/services/webpush.ts` (VAPID + RFC 8291 on node:crypto, host allow-list), `server/routes/notifications.ts`, migration 010. UI: bell in `Shell`, `/notifications`, Me → Notifications. No polling: the counter is read on open, at most once a minute on navigation or return, and at once when a push arrives.
-- **Reminders later:** `PLANNED_KINDS` in shared/notifications.ts. Needs a scheduler that also wakes a sleeping Render instance; no migration.
+- **Answers:** `shared/evaluate.ts` + `shared/near-miss.ts`: correct, correct alternative, small slip, near miss (explained, not accepted), incorrect. Shown and accepted translations are separate. No AI.
+- **Reports:** `/api/content-reports` (six categories), review under Groups → Reports for `ORDLEK_ADMINS`; approved corrections live in `vocab_corrections` and survive every import. Migration 011.
+- **Daily reminders:** `server/services/reminders.ts`, started by `POST /api/cron/reminders` (`CRON_SECRET`, `.github/workflows/reminders.yml`) and every 5 minutes while awake. One claim per user and day in `reminder_log`. `PLANNED_KINDS` lists what could use the same job.
+- **Phone:** `src/lib/platform.ts`, `src/components/Install.tsx` (banner after the first finished session, 14-day dismissal, guide under Me, push offer after installing). Manifest `id` must stay `/today`.
 - **Limits:** curated meanings and sentences are not reviewed by native speakers. Push was tested end to end in desktop Chrome only, not on a real iPhone or Android phone.
