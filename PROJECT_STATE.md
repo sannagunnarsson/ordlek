@@ -257,3 +257,15 @@ Runbook: `docs/TURSO.md`. Backup before changes: `~/ordlek-backups/20261220-1327
 - **Daily reminders:** `server/services/reminders.ts`, started by `POST /api/cron/reminders` (`CRON_SECRET`, `.github/workflows/reminders.yml`) and every 5 minutes while awake. One claim per user and day in `reminder_log`. `PLANNED_KINDS` lists what could use the same job.
 - **Phone:** `src/lib/platform.ts`, `src/components/Install.tsx` (banner after the first finished session, 14-day dismissal, guide under Me, push offer after installing). Manifest `id` must stay `/today`.
 - **Limits:** curated meanings and sentences are not reviewed by native speakers. Push was tested end to end in desktop Chrome only, not on a real iPhone or Android phone.
+
+## Iteration 7 (2026-12-22, branch `iteration-7`, not pushed, not deployed)
+
+Redesign of the whole interface; no changes to rules, scoring, learning algorithms or the database. Audit, decisions, measurements: `docs/UX_AUDIT.md`. Design rules: `docs/DESIGN.md`.
+
+- **Today:** `src/pages/Today.tsx` (ticket, duels, week) and `src/components/today/Lesson.tsx` (`?step=learn`, `?step=write`, full screen). The three daily practice sentences moved to `/practice?view=sentences`.
+- **Duels:** `src/lib/round.ts` decides whose turn it is; `src/components/duel.tsx` draws the conversation in the group's Duel tab. The server now sends `lang` with each exchange (the only server change).
+- **Language:** one switcher in the header (`LangSwitch`); Practice no longer remembers its own language.
+- **Settings:** `/me/:section`; `/me#notifications` and `/me#install` redirect. Group settings: `/groups/:id?tab=settings`.
+- **Drafts:** `src/lib/draft.ts`, three days, cleared on logout. **Keyboard:** `src/lib/viewport.ts` hides the tab bar.
+- **Tests:** new `tests/unit/{round,draft}.test.ts`, `tests/e2e/journeys.spec.ts`. The browser tests run with `TRUST_PROXY=1` so each account has its own address (sign-up limit).
+- **Not verified:** physical phones, screen readers, real users.

@@ -4,8 +4,8 @@ import { useT } from '../lib/i18n';
 import { api } from '../lib/api';
 import { useApi } from '../lib/session';
 import { useUnread } from '../lib/notifications';
-import { Mascot } from '../components/art';
-import { ErrorNote, PageTitle, Shell, Spinner } from '../components/ui';
+import { Icon as Gear } from '../components/kit';
+import { ErrorNote, Shell, Spinner } from '../components/ui';
 import { EmptyState, fill, relTime } from '../components/groups/shared';
 import type { NotificationKind } from '../../shared/notifications';
 
@@ -32,19 +32,18 @@ export default function Notifications() {
   }
 
   return (
-    <Shell>
-      <PageTitle art={<Mascot mood="wave" size={72} />}>{t('ntTitle')}</PageTitle>
+    <Shell title={t('ntTitle')} end={<Link to="/me/notifications" className="btn-icon" aria-label={t('ntSettingsLink')}><Gear name="sliders" /></Link>}>
       {error && <ErrorNote code={error.code} onRetry={reload} />}
       {!data && !error && <Spinner />}
       {data && (
         <div className="space-y-8">
           {data.pending.length > 0 && (
             <section aria-labelledby="nt-pending">
-              <h2 id="nt-pending" className="mb-3 text-xl font-bold">{t('ntPending')}</h2>
+              <h2 id="nt-pending" className="h2 mb-2">{t('ntPending')}</h2>
               <ul className="space-y-3">
                 {data.pending.map((p) => (
                   <li key={p.matchId + p.author}>
-                    <Link to={p.url} className="flex items-center gap-4 rounded-[24px] bg-ink p-4 text-white">
+                    <Link to={p.url} className="on-ink flex items-center gap-4 rounded-[1.375rem] bg-ink p-4 text-white">
                       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink"><Icon kind="challenge" /></span>
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <span className="block text-lg font-bold leading-snug">{fill(t('ntPendingLine'), { name: p.author })}</span>
@@ -58,17 +57,17 @@ export default function Notifications() {
           )}
           <section aria-labelledby="nt-recent">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="nt-recent" className="text-xl font-bold">{t('ntRecent')}</h2>
+              <h2 id="nt-recent" className="h2">{t('ntRecent')}</h2>
               {data.items.some((i) => !i.read) && <button className="btn-quiet text-sm" onClick={() => void read('all')}>{t('ntMarkAll')}</button>}
             </div>
-            {data.items.length === 0 ? <EmptyState title={t('ntEmptyTitle')}>{t('ntEmptyBody')}</EmptyState> : (
-              <ul className="divide-y divide-line">
+            {data.items.length === 0 ? (data.pending.length > 0 ? null : <EmptyState title={t('ntEmptyTitle')}>{t('ntEmptyBody')}</EmptyState>) : (
+              <ul className="surface divide-y divide-line px-2">
                 {data.items.map((i) => (
                   <li key={i.id} className="flex items-start gap-1 py-1">
-                    <button className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl p-2 text-left hover:bg-paper-deep" onClick={() => { if (!i.read) void read([i.id]); nav(i.url); }}>
-                      <span className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-full ${i.read ? 'ring-1 ring-ink/25' : 'bg-accent text-accent-ink ring-2 ring-ink'}`}><Icon kind={i.kind} /></span>
+                    <button className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl p-2 text-left hover:bg-paper" onClick={() => { if (!i.read) void read([i.id]); nav(i.url); }}>
+                      <span className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-full ${i.read ? 'bg-paper' : 'bg-accent text-accent-ink'}`}><Icon kind={i.kind} /></span>
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <span className={`block leading-snug ${i.read ? 'font-medium' : 'font-bold'}`}>{i.title}{!i.read && <span className="sr-only"> ({t('ntNew')})</span>}</span>
+                        <span className={`block leading-snug ${i.read ? '' : 'font-bold'}`}>{i.title}{!i.read && <span className="sr-only"> ({t('ntNew')})</span>}</span>
                         <span className="block text-sm text-ink-soft">{i.body}</span>
                         <span className="block text-xs text-ink-soft">{relTime(i.at, ui, ui === 'sv' ? 'nyss' : 'just now')}</span>
                       </span>
@@ -83,7 +82,6 @@ export default function Notifications() {
               </ul>
             )}
           </section>
-          <p><Link className="font-semibold underline underline-offset-4" to="/me#notifications">{t('ntSettingsLink')}</Link></p>
         </div>
       )}
     </Shell>

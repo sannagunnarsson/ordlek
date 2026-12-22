@@ -74,13 +74,13 @@ describe('service worker: what is kept', () => {
     let r = () => new Response('app', { headers: { 'x-frame-options': 'SAMEORIGIN' } });
     const sw = withCaches(() => r());
     await sw.get('/today', 'navigate');
-    expect(await sw.stores.get('ordlek-shell-v2')!.get('/')!.text()).toBe('app');
-    sw.stores.get('ordlek-shell-v2')!.clear();
+    expect(await sw.stores.get('ordlek-shell-v3')!.get('/')!.text()).toBe('app');
+    sw.stores.get('ordlek-shell-v3')!.clear();
     r = () => new Response('Service waking up');
     await sw.get('/today', 'navigate');
     r = () => new Response('bad gateway', { status: 502, headers: { 'x-frame-options': 'SAMEORIGIN' } });
     await sw.get('/today', 'navigate');
-    expect(sw.stores.get('ordlek-shell-v2')!.size).toBe(0);
+    expect(sw.stores.get('ordlek-shell-v3')!.size).toBe(0);
   });
   it('never touches other people’s content, and forgets the account’s data at log out', async () => {
     const sw = withCaches(() => Response.json({ secret: 1 }));

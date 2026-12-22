@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useT } from '../../lib/i18n';
 import { en as gEn, sv as gSv } from '../../lib/i18n/groups';
 import { api, ApiError } from '../../lib/api';
 import { LANGUAGES, type LangCode } from '../../../shared/languages';
 
-export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+export { fill } from '../../lib/fill';
+import { fill } from '../../lib/fill';
 
 /** Error text for a server code: group-specific message first, then the app-wide one. */
 export function useGerr() {
@@ -68,28 +69,17 @@ export function GroupCard({ g, onJoined, onRequested }: { g: PublicGroup; onJoin
       setBusy(false);
     }
   }
-  const pct = Math.min(100, Math.round((g.members / g.maxMembers) * 100));
   return (
-    <li data-lang={g.lang} className="flex flex-col rounded-[28px] bg-white p-5 ring-2 ring-ink">
-      <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-        <span className="rounded-full bg-accent px-3 py-1 text-accent-ink">{langName(g.lang, ui)}</span>
-        <span>{levelText(g.levelMin, g.levelMax, t('gAllLevels'))}</span>
-      </p>
-      <h3 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{g.name}</h3>
-      {g.description && <p className="mt-1 line-clamp-2 text-ink-soft [overflow-wrap:anywhere]">{g.description}</p>}
-      <div className="mt-4">
-        <p className="flex items-baseline justify-between text-sm">
-          <span className="font-semibold">{fill(t('gMembersOf'), { n: g.members, max: g.maxMembers })}</span>
-          <span className="text-ink-soft">{g.joinPolicy === 'open' ? t('gOpen') : t('gByRequest')}</span>
-        </p>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-deep" aria-hidden="true"><div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} /></div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">{activity}</p>
+    <li data-lang={g.lang} className="surface flex flex-col p-5">
+      <h3 className="h2 [overflow-wrap:anywhere]">{g.name}</h3>
+      <p className="meta">{langName(g.lang, ui)}, {g.levelMin ? levelText(g.levelMin, g.levelMax, '') : t('gAllLevels').toLowerCase()}</p>
+      {g.description && <p className="mt-2 line-clamp-2 [overflow-wrap:anywhere]">{g.description}</p>}
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
+        <p className="meta">{fill(t('gMembersOf'), { n: g.members, max: g.maxMembers })}<br />{activity}</p>
         {g.state === 'member' ? <span className="chip">{t('gYouAreIn')}</span>
           : g.state === 'requested' ? <span className="chip">{t('gRequested')}</span>
           : full ? <span className="chip">{t('gFull')}</span>
-          : <button className="btn-ink" onClick={act} disabled={busy}>{g.joinPolicy === 'open' ? t('join') : t('gRequestBtn')}</button>}
+          : <button className="btn-ghost max-w-full" onClick={act} disabled={busy} aria-label={`${g.joinPolicy === 'open' ? t('join') : t('gRequestBtn')}: ${g.name}`}>{g.joinPolicy === 'open' ? t('join') : t('gRequestBtn')}</button>}
       </div>
       {fail && <p role="alert" className="mt-2 text-sm text-bad">{gerr(fail)}</p>}
     </li>
@@ -98,23 +88,17 @@ export function GroupCard({ g, onJoined, onRequested }: { g: PublicGroup; onJoin
 
 export function EmptyState({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="rounded-[28px] bg-white/70 p-6 ring-1 ring-line">
-      <h3 className="text-xl font-extrabold">{title}</h3>
+    <div className="surface p-6">
+      <h3 className="h2">{title}</h3>
       <p className="mt-1 max-w-[60ch] text-ink-soft">{children}</p>
       {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
+/** Views of one page. All tabs share the row, so none is ever cut off or hidden behind a scroll (checked at 320px). */
 export function TabBar<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; badge?: number; badgeLabel?: string }[]; label: string }) {
-  // Up to three tabs share the row equally and may wrap onto two lines, so none is ever clipped (320 px). Longer tab
-  // lists scroll sideways; the selected tab is scrolled into view and the edges fade to show there is more.
-  const fit = tabs.length <= 3;
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (fit) return;
-    ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [value, fit]);
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.findIndex((x) => x.value === value);
     const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
@@ -124,13 +108,12 @@ export function TabBar<T extends string>({ value, onChange, tabs, label }: { val
     requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
   };
   return (
-    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey}
-      className={fit ? 'mb-6 grid auto-cols-fr grid-flow-col gap-1' : 'scroll-fade -mx-1 mb-6 flex gap-1 overflow-x-auto px-1 pb-1'}>
+    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey} className="mb-5 flex flex-wrap gap-1 rounded-[1.5rem] bg-paper-deep p-1 sm:max-w-lg">
       {tabs.map((tb) => (
-        <button key={tb.value} role="tab" aria-selected={value === tb.value} tabIndex={value === tb.value ? 0 : -1} onClick={() => onChange(tb.value)}
-          className={`relative min-h-11 rounded-full px-3 py-2 text-[15px] font-semibold leading-tight transition-colors sm:px-5 sm:py-2.5 sm:text-base ${fit ? 'text-center' : 'shrink-0'} ${value === tb.value ? 'bg-ink text-white' : 'bg-white/70 ring-1 ring-line hover:bg-paper-deep'}`}>
+        <button key={tb.value} type="button" role="tab" aria-selected={value === tb.value} tabIndex={value === tb.value ? 0 : -1} onClick={() => onChange(tb.value)}
+          className={`relative flex min-h-10 flex-auto items-center justify-center rounded-full px-1.5 text-[0.9rem] font-semibold leading-tight transition-colors min-[360px]:px-2.5 sm:text-base ${value === tb.value ? 'bg-ink text-white' : 'hover:bg-white/70'}`}>
           {tb.label}
-          {!!tb.badge && <span aria-label={tb.badgeLabel} className="ml-2 inline-grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-extrabold text-accent-ink">{tb.badge > 99 ? '99+' : tb.badge}</span>}
+          {!!tb.badge && <span aria-label={tb.badgeLabel} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-extrabold text-accent-ink">{tb.badge > 99 ? '99+' : tb.badge}</span>}
         </button>
       ))}
     </div>

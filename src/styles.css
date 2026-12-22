@@ -132,7 +132,7 @@ html {
 }
 body {
   min-height: 100dvh;
-  font-size: 16px;
+  font-size: 1rem; /* follows the reader's own text size */
   line-height: 1.5;
 }
 ::selection {
@@ -147,55 +147,101 @@ body {
   font-family: var(--font-cjk);
 }
 ruby rt {
-  font-size: 0.42em;
+  font-size: max(0.42em, 0.8rem);
   font-weight: 500;
   letter-spacing: 0.02em;
 }
 
 /* Focus that is always visible on paper and on ink */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--accent);
-  border-radius: 12px;
+  outline-offset: 2px;
+}
+.on-ink :where(a, button, input, select, summary):focus-visible {
+  outline-color: var(--accent);
+}
+@media (pointer: coarse) {
+  * { -webkit-tap-highlight-color: transparent; }
 }
 
+/* Three buttons, in order of weight: btn-ink (the one primary action), btn-ghost (a real alternative), btn-quiet (everything
+   else). btn-accent is the primary action on the ink ticket. All are at least 44px high. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   border-radius: 9999px;
-  padding: 0.75rem 1.25rem;
-  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
   user-select: none;
-  transition: transform 120ms ease, background-color 120ms ease;
-  &:disabled { cursor: not-allowed; opacity: 0.4; }
+  touch-action: manipulation;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  &:disabled { cursor: not-allowed; opacity: 0.45; }
   &:active:not(:disabled) { transform: scale(0.97); }
 }
 @utility btn-ink {
-  @apply btn bg-ink text-paper;
+  @apply btn bg-ink text-paper hover:bg-ink/88;
 }
 @utility btn-accent {
-  @apply btn bg-accent text-accent-ink ring-2 ring-ink;
+  @apply btn bg-accent text-accent-ink hover:brightness-105;
 }
 @utility btn-ghost {
-  @apply btn ring-2 ring-ink/80 hover:bg-paper-deep;
+  @apply btn bg-white text-ink ring-1 ring-ink/30 hover:ring-ink;
 }
 @utility btn-quiet {
-  @apply btn px-3 py-2 underline decoration-2 underline-offset-4 hover:decoration-accent;
+  @apply btn px-3 underline decoration-1 decoration-ink/40 underline-offset-4 hover:decoration-ink hover:decoration-2;
 }
+@utility btn-icon {
+  @apply btn size-11 shrink-0 p-0 hover:bg-ink/8;
+}
+/* Inputs carry the only dark outline at rest (3:1 against the paper), so it is clear where to type. */
 @utility field {
-  @apply w-full rounded-2xl border-2 border-ink bg-white/70 px-4 py-3 text-lg placeholder:text-ink-soft/60 focus:bg-white;
+  @apply w-full rounded-2xl border-[1.5px] border-ink/55 bg-white px-4 py-3 text-lg placeholder:text-ink-soft/80 hover:border-ink focus:border-ink;
 }
 @utility label {
   @apply mb-1.5 block font-semibold;
 }
+/* One flat surface level. No outline, no shadow, and never a surface inside a surface: use `well` or a hairline there. */
+@utility surface {
+  @apply rounded-[1.375rem] bg-white;
+}
+@utility well {
+  @apply rounded-2xl bg-paper;
+}
 @utility panel {
-  @apply rounded-[var(--radius-chunk)] bg-white/60 ring-1 ring-line;
+  @apply surface;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ring-1 ring-ink/25;
+  @apply inline-flex items-center gap-1 rounded-full bg-paper-deep px-2.5 py-0.5 text-sm font-medium;
+}
+/* Choices that stay selected (word to write with, filter, language). */
+@utility pick {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-ink/20 transition-colors hover:ring-ink;
+}
+@utility pick-on {
+  @apply bg-ink text-white ring-ink;
+}
+/* Type scale: h1 28-36, h2 20, body 16, meta 14, tiny 12 or more. */
+@utility h1 {
+  font-size: min(clamp(1.75rem, 1.35rem + 1.7vw, 2.375rem), 12vw);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@utility h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+@utility meta {
+  @apply text-sm text-ink-soft;
 }
 
 /* The "word ticket": ink card with a notch, the one loud element */
@@ -204,13 +250,13 @@ ruby rt {
   background: var(--color-ink);
   color: #fbfaf5;
   border-radius: var(--radius-chunk);
-  --notch: 18px;
+  --notch: 13px;
   -webkit-mask:
-    radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle var(--notch) at 0 var(--notch-y, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
   mask:
-    radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+    radial-gradient(circle var(--notch) at 0 var(--notch-y, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
 }
 
 .wave-divider {
@@ -278,7 +324,41 @@ ruby rt {
 }
 .scroll-fade::-webkit-scrollbar { display: none; }
 
-/* keep focused fields and anchored sections clear of the floating bottom nav on phones */
+/* Sheets: from the bottom on phones, centred on larger screens (a native <dialog>, so focus and Escape are handled) */
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes step-in { from { transform: translateX(14px); opacity: 0; } }
+.sheet {
+  width: 100%;
+  max-width: 34rem;
+  max-height: calc(100dvh - 2rem);
+  margin: auto auto 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--paper);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+}
+.sheet[open] { animation: sheet-up 200ms ease-out; }
+.sheet::backdrop { background: rgb(29 29 27 / 0.45); animation: fade 200ms ease-out; }
+.sheet-full { background: #fff; max-width: none; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+@media (min-width: 640px) {
+  .sheet:not(.sheet-full) { margin: auto; border-radius: 1.75rem; }
+}
+.anim-step { animation: step-in 200ms ease-out both; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+/* The arrow of a disclosure follows its own <details>, not one around it. */
+.chev { transition: transform 150ms ease; }
+details[open] > summary .chev { transform: rotate(180deg); }
+
+/* While the on-screen keyboard is open (src/lib/viewport.ts) the tab bar steps aside. */
+[data-keyboard] .tabbar { display: none; }
+/* The chat fills what is left between the header and the tab bar, or the keyboard. */
+.chat { height: calc(var(--vvh, 100dvh) - 15.25rem - env(safe-area-inset-bottom)); min-height: 15rem; }
+[data-keyboard] .chat { height: calc(var(--vvh, 100dvh) - 9.5rem); }
+@media (min-width: 1024px) { .chat { height: calc(100dvh - 13rem); } }
+
+/* keep focused fields and anchored sections clear of the bottom tab bar on phones */
 @media (max-width: 1023.98px) {
-  html { scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom)); scroll-padding-top: 1rem; }
+  html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); scroll-padding-top: 1rem; }
 }

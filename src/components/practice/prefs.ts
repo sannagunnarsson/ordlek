@@ -1,7 +1,7 @@
 // Remembers the last choices made under "Anpassa träningspass" on this device (nothing sensitive, so localStorage is enough).
 import type { Direction, Mode, Source } from './types';
 
-export interface Prefs { lang?: string; mode?: Mode; source?: Source; size?: number; direction?: Direction | 'mixed'; level?: string; pos?: string }
+export interface Prefs { /** the exercise chosen last, per language */ last?: Record<string, string>; mode?: Mode; source?: Source; size?: number; direction?: Direction | 'mixed'; level?: string; pos?: string }
 const KEY = 'ordlek:practice-prefs:v1';
 
 export function loadPrefs(): Prefs {

@@ -66,7 +66,7 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
   }
   const nameLen = [...v.name.trim()].length;
   return (
-    <form onSubmit={submit} className="space-y-6 rounded-[28px] bg-white p-5 ring-2 ring-ink sm:p-6">
+    <form onSubmit={submit} className="surface space-y-6 p-5 sm:p-6">
       <div>
         <label className="label" htmlFor="gname">{t('gcName')}</label>
         <input id="gname" className="field" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} maxLength={60} required aria-describedby="gname-h" />
@@ -81,7 +81,7 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
         <legend className="label">{t('gcVisibility')}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {(['private', 'public'] as const).map((k) => (
-            <label key={k} className={`flex cursor-pointer gap-3 rounded-2xl p-4 ring-2 ${v.visibility === k ? 'bg-accent/30 ring-ink' : 'ring-line hover:ring-ink'}`}>
+            <label key={k} className={`flex cursor-pointer gap-3 rounded-2xl p-4 ${v.visibility === k ? 'bg-accent/30 ring-2 ring-ink' : 'ring-1 ring-ink/25 hover:ring-ink'}`}>
               <input type="radio" name="vis" className="mt-1 h-5 w-5 accent-ink" checked={v.visibility === k} onChange={() => setV({ ...v, visibility: k, lang: k === 'public' ? v.lang : v.lang })} />
               <span><span className="block font-bold">{k === 'public' ? t('gcPublic') : t('gcPrivate')}</span>
                 <span className="text-sm text-ink-soft">{k === 'public' ? t('gcPublicHelp') : t('gcPrivateHelp')}</span></span>
@@ -161,7 +161,7 @@ export function GroupSettingsForm({ initial, submitLabel, onSubmit, onCancel, mi
       {fail && <p role="alert" className="text-bad">{gerr(fail)}</p>}
       <div className="flex gap-3">
         {onCancel && <button type="button" className="btn-ghost" onClick={onCancel}>{t('back')}</button>}
-        <button className="btn-ink" disabled={busy || nameLen < 3 || sharedLevelMissing || needsPubOk || (needsLang && !v.lang)}>{submitLabel}</button>
+        <button className="btn-ink min-h-13 flex-1 sm:flex-none" disabled={busy || nameLen < 3 || sharedLevelMissing || needsPubOk || (needsLang && !v.lang)}>{submitLabel}</button>
       </div>
     </form>
   );

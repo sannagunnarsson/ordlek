@@ -6,7 +6,7 @@
 // - Everything else under /api (auth, chat, matches, groups): network only, never cached.
 // - On logout the page posts {type:'logout'} and all API caches are dropped.
 // Raise a number to throw that cache away at the next visit.
-const SHELL = 'ordlek-shell-v2';
+const SHELL = 'ordlek-shell-v3';
 const ASSETS = 'ordlek-assets-v1';
 const MAX_ASSETS = 150; // files of old versions go once there are more than this
 const DATA = 'ordlek-data-v1';

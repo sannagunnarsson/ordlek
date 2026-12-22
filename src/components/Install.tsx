@@ -65,12 +65,10 @@ export function InstallGuide() {
       <Segmented label={t('inTitle')} value={os} onChange={setOs} options={[{ value: 'ios', label: 'iPhone / iPad' }, { value: 'android', label: 'Android' }]} />
       <ol className="space-y-3">
         {installSteps(p).map((s, i) => (
-          <li key={s.text} className="flex items-start gap-3">
-            <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-accent">
-              {ICON[s.icon]}
-              <span className="absolute -left-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-accent text-sm font-bold text-accent-ink ring-2 ring-ink">{i + 1}</span>
-            </span>
-            <span className="min-w-0 flex-1 pt-1">
+          <li key={s.text} className="flex items-start gap-[min(0.75rem,3vw)]">
+            <span className="w-5 shrink-0 pt-2.5 text-right font-bold tabular-nums">{i + 1}</span>
+            <span className="grid size-[min(2.75rem,14vw)] shrink-0 place-items-center rounded-full bg-paper">{ICON[s.icon]}</span>
+            <span className="min-w-0 flex-1 pt-1 [overflow-wrap:anywhere]">
               <span className="block font-semibold">{t(s.text)}</span>
               {s.help && <span className="block text-sm text-ink-soft">{t(s.help)}</span>}
             </span>
@@ -83,8 +81,8 @@ export function InstallGuide() {
 }
 
 const Card = ({ title, body, labelId, children }: { title: string; body: string; labelId: string; children: ReactNode }) => (
-  <section aria-labelledby={labelId} className="mb-5 rounded-[24px] bg-white p-4 ring-2 ring-ink sm:p-5">
-    <h2 id={labelId} className="text-lg font-bold leading-snug">{title}</h2>
+  <section aria-labelledby={labelId} className="surface p-5">
+    <h2 id={labelId} className="h2">{title}</h2>
     <p className="mt-1 text-ink-soft">{body}</p>
     <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>
   </section>
@@ -98,7 +96,7 @@ export function InstallBanner({ ready }: { ready: boolean }) {
   const [gone, setGone] = useState(false);
   if (!ready || gone || !shouldOfferInstall()) return null;
   // The browser's own question where there is one, otherwise the guide.
-  const add = async () => { if (!install.available) nav('/me#install'); else if (!(await install.prompt())) { dismissInstall(); setGone(true); } };
+  const add = async () => { if (!install.available) nav('/me/install'); else if (!(await install.prompt())) { dismissInstall(); setGone(true); } };
   return (
     <Card labelId="install-banner" title={t('inBannerTitle')} body={t('inBannerBody')}>
       <button type="button" className="btn-ink" onClick={() => void add()}>{t('inButton')}</button>
@@ -128,7 +126,7 @@ export function PushInvite({ reason }: { reason: 'installed' | 'waiting' }) {
   if (state === 'on') return (
     <Card labelId="push-invite" title={t('ntPushOn')} body={t(test === 'ok' ? 'ntTest_accepted' : test === 'bad' ? 'ntTestFailed' : 'inPushDone')}>
       <button type="button" className="btn-ghost" disabled={test === 'busy'} onClick={() => { setTest('busy'); testPush().then((r) => setTest(r === 'accepted' ? 'ok' : 'bad'), () => setTest('bad')); }}>{t('ntPushTest')}</button>
-      <Link className="btn-quiet min-h-11" to="/me#notifications">{t('ntSettingsLink')}</Link>
+      <Link className="btn-quiet min-h-11" to="/me/notifications">{t('ntSettingsLink')}</Link>
     </Card>
   );
   return (

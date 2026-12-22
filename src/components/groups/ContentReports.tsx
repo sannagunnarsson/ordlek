@@ -60,7 +60,7 @@ function ReportCard({ r, onDone }: { r: Row; onDone: () => void }) {
     }
   };
   return (
-    <div className="rounded-[22px] bg-white p-4 ring-1 ring-line [overflow-wrap:anywhere]">
+    <div className="surface p-4 [overflow-wrap:anywhere]">
       <p className="text-sm text-ink-soft"><span className="chip mr-2">{t(`rpCat_${r.category}` as Key)}</span>{langName(r.lang, ui)} {r.level} · <time dateTime={r.at}>{timeAgo(r.at, ui)}</time> · {fill(t('grBy'), { name: r.reporter })}</p>
       {r.lemma && <p className="mt-2 text-xl font-bold" lang={r.lang}>{r.lemma}</p>}
       {r.sentence && <p className="mt-2 text-lg font-semibold" lang={r.lang}>{r.sentence}</p>}

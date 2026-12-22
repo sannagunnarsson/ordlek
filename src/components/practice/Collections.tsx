@@ -35,8 +35,8 @@ export function Collections({ lang, collections, reload }: { lang: string; colle
   const remove = async (id: string, vid: string) => { await api(`/practice/collections/${id}/items/${encodeURIComponent(vid)}`, { method: 'DELETE', body: {} }); await load(id); reload(); };
 
   return (
-    <details className="panel p-4">
-      <summary className="cursor-pointer font-semibold">{t('prCollections')} · {collections.length}</summary>
+    <details className="border-t border-line pt-2">
+      <summary className="flex min-h-11 items-center font-semibold">{t('prCollections')} · {collections.length}</summary>
       <p className="mt-2 text-sm text-ink-soft">{t('prCollectionsHelp')}</p>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void create(); }}>
         <input className="field !py-2 text-base" value={name} maxLength={40} aria-label={t('prNewCollection')} placeholder={t('prNewCollection')} onChange={(e) => setName(e.target.value)}
@@ -45,7 +45,7 @@ export function Collections({ lang, collections, reload }: { lang: string; colle
       </form>
       <ul className="mt-3 space-y-2">
         {collections.map((c) => (
-          <li key={c.id} className="rounded-2xl bg-white/70 p-3 ring-1 ring-line">
+          <li key={c.id} className="well p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="min-w-0 break-words font-bold">{c.name} <span className="font-normal text-ink-soft">· {n(c.n, 'word')}</span></p>
               <div className="flex shrink-0 gap-1">
@@ -73,7 +73,7 @@ export function Collections({ lang, collections, reload }: { lang: string; colle
                     {found.filter((w) => !words.some((x) => x.id === w.id)).map((w) => (
                       <li key={w.id} className="flex items-center justify-between gap-2">
                         <Headword lemma={w.lemma} reading={w.reading} lang={w.lang} className="font-bold" />
-                        <button type="button" className="btn-ghost min-h-9 px-3 py-1" onClick={() => void add(c.id, w.id)}>{t('prAddWords')}</button>
+                        <button type="button" className="btn-ghost px-3" onClick={() => void add(c.id, w.id)}>{t('prAddWords')}</button>
                       </li>
                     ))}
                   </ul>

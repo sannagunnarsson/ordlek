@@ -6,48 +6,38 @@ const addDays = (d: string, n: number) => {
   return x.toISOString().slice(0, 10);
 };
 
-/** GitHub-style activity grid, ~26 weeks, Monday-first columns. Colour plus a pattern, so it isn't colour-only. */
-export function ActivityCalendar({ from, today, started, completed, active }: { from: string; today: string; started: string; completed: string[]; active: string[] }) {
+/** The last weeks, one column each, Monday first, the current one to the right. Finished days are filled, practised days outlined. */
+export function ActivityCalendar({ from, today, started, completed, active, weeks: count }: { from: string; today: string; started: string; completed: string[]; active: string[]; weeks: number }) {
   const { t, lang, n } = useT();
+  const locale = lang === 'sv' ? 'sv-SE' : 'en-GB';
   const done = new Set(completed);
   const act = new Set(active);
-  const startDow = (new Date(`${from}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const first = addDays(from, -startDow);
-  const days: string[] = [];
-  for (let d = first; d <= today; d = addDays(d, 1)) days.push(d);
-  const weeks: string[][] = [];
-  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
-  const fmt = new Intl.DateTimeFormat(lang === 'sv' ? 'sv-SE' : 'en-GB', { day: 'numeric', month: 'short' });
-  const monthFmt = new Intl.DateTimeFormat(lang === 'sv' ? 'sv-SE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
-  const state = (d: string) => (done.has(d) ? 'completedDay' : act.has(d) ? 'activeDay' : d >= started && d < today ? 'missedDay' : null);
+  const monday = addDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const weeks = Array.from({ length: count }, (_, i) => { const w = addDays(monday, (i - count + 1) * 7); return Array.from({ length: 7 }, (_, d) => addDays(w, d)); });
+  const fmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+  const state = (d: string) => (d < from || d > today ? null : done.has(d) ? 'completedDay' : act.has(d) ? 'activeDay' : d >= started && d < today ? 'missedDay' : null);
+  const shown = weeks.flat().filter((d) => done.has(d)).length;
   return (
     <div>
-      <div className="overflow-x-auto pb-2">
-      <div className="mb-1 flex gap-[3px] text-xs text-ink-soft" aria-hidden="true">
+      <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }} role="img" aria-label={`${t('calendar')}: ${n(shown, 'day')} ${t('completedDay').toLowerCase()}`}>
         {weeks.map((w, i) => {
-          const firstOfMonth = w.find((d) => d.endsWith('-01'));
-          const label = i === 0 ? w[w.length - 1] : firstOfMonth;
-          return <span key={w[0]} className="w-3.5 shrink-0 overflow-visible whitespace-nowrap">{label ? monthFmt.format(new Date(`${label}T12:00:00Z`)) : ''}</span>;
+          const first = w.find((d) => d.endsWith('-01'));
+          return (
+            <div key={w[0]} className="flex min-w-0 flex-col gap-[3px]">
+              <span className="h-4 whitespace-nowrap text-xs leading-4 text-ink-soft">{first && i < count - 1 ? month.format(new Date(`${first}T12:00:00Z`)) : ''}</span>
+              {w.map((d) => {
+                const s = state(d);
+                return <span key={d} title={`${fmt.format(new Date(`${d}T12:00:00Z`))}${s ? `, ${t(s)}` : ''}`}
+                  className={`aspect-square w-full rounded-[4px] ${s === 'completedDay' ? 'bg-accent' : s === 'activeDay' ? 'ring-2 ring-inset ring-accent' : d > today ? '' : 'bg-paper'} ${d === today ? 'outline outline-2 outline-ink' : ''}`} />;
+              })}
+            </div>
+          );
         })}
       </div>
-      <div className="flex gap-[3px]" role="img" aria-label={`${t('calendar')}: ${n(completed.length, 'day')} ${t('completedDay').toLowerCase()}`}>
-        {weeks.map((w) => (
-          <div key={w[0]} className="flex flex-col gap-[3px]">
-            {w.map((d) => {
-              const s = d < from ? null : state(d);
-              return (
-                <span key={d} title={`${fmt.format(new Date(`${d}T12:00:00Z`))}${s ? ` · ${t(s)}` : ''}`}
-                  className={`h-3.5 w-3.5 rounded-[4px] ${s === 'completedDay' ? 'bg-ink' : s === 'activeDay' ? 'bg-accent ring-1 ring-ink/40' : s === 'missedDay' ? 'bg-paper-deep' : 'bg-white/50'} ${d === today ? 'outline outline-2 outline-offset-1 outline-ink' : ''}`} />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
-        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px] bg-ink" />{t('completedDay')}</span>
-        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px] bg-accent ring-1 ring-ink/40" />{t('activeDay')}</span>
-        <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px] bg-paper-deep" />{t('missedDay')}</span>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft first-letter:uppercase">
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-accent" />{t('completedDay')}</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] ring-2 ring-inset ring-accent" />{t('activeDay')}</span>
       </div>
     </div>
   );

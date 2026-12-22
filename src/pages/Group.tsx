@@ -4,8 +4,10 @@ import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi, useSession } from '../lib/session';
 import { Avatar } from '../components/art';
-import { ErrorNote, PageTitle, Shell, Spinner, timeAgo } from '../components/ui';
-import { ExchangeCard, REACTIONS, type Exchange } from '../components/play';
+import { DuelRound, Thread } from '../components/duel';
+import { Fold, Icon, Rows, Sheet } from '../components/kit';
+import { ErrorNote, Shell, Spinner, timeAgo } from '../components/ui';
+import { REACTIONS, type Exchange } from '../components/play';
 import { GroupSettingsForm, valueFromGroup } from '../components/groups/SettingsForm';
 import { ReportsList } from '../components/groups/Reports';
 import { EmptyState, TabBar, fill, langName, levelText, useGerr } from '../components/groups/shared';
@@ -19,38 +21,44 @@ interface GroupData {
   lang: string | null; level: string | null; visibility: 'public' | 'private'; joinPolicy: 'open' | 'request'; maxMembers: number; levelMin: string | null; levelMax: string | null;
   pendingRequests: number; unread: number; timezone: string; myRole: 'owner' | 'admin' | 'member'; today: string; week: string; members: Member[];
 }
-type Tab = 'chat' | 'duel' | 'board' | 'members';
+type Tab = 'chat' | 'duel' | 'board' | 'members' | 'settings';
+const TABS = ['chat', 'duel', 'board', 'members', 'settings'] as const;
 
 export default function GroupPage() {
   const { id = '' } = useParams();
   const { t, n, lang: ui } = useT();
   const [params, setParams] = useSearchParams();
   const { data: g, error, reload, setData } = useApi<GroupData>(`/groups/${id}`, [id]);
-  const asked = (['chat', 'duel', 'board', 'members'] as const).find((x) => x === params.get('tab'));
+  const asked = TABS.find((x) => x === params.get('tab'));
   const tab: Tab = asked ?? (g && g.unread > 0 ? 'chat' : 'duel');
   const setTab = (x: Tab) => setParams({ tab: x }, { replace: true });
-  if (error) return <Shell><ErrorNote code={error.code} onRetry={reload} /></Shell>;
-  if (!g) return <Shell><Spinner /></Shell>;
+  const groups = { to: '/groups', label: t('groups') };
+  if (error && !g) return <Shell back={groups}><ErrorNote code={error.code} onRetry={reload} /></Shell>;
+  if (!g) return <Shell back={groups}><Spinner /></Shell>;
   const isMod = g.myRole !== 'member';
+  const what = `${g.lang ? langName(g.lang, ui) : ui === 'sv' ? 'Blandade språk' : 'Mixed languages'}, ${n(g.members.length, 'member')}`;
+  if (tab === 'settings') return (
+    <Shell title={<h1 className="h2">{t('gvSettings')}</h1>} back={{ to: `/groups/${g.id}?tab=members`, label: g.name }}>
+      <GroupSettings g={g} isMod={isMod} onChange={setData} />
+    </Shell>
+  );
   return (
-    <Shell>
+    <Shell back={groups} title={<div className="py-1"><h1 className="text-xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere] lg:text-3xl">{g.name}</h1><p className="meta">{what}</p></div>}
+      end={<Link to={`/groups/${g.id}?tab=settings`} className="btn-icon" aria-label={t('gvSettings')}><Icon name="sliders" /></Link>}>
       <div data-lang={g.lang ?? undefined}>
-        <PageTitle sub={<>
-          {g.lang ? `${langName(g.lang, ui)} · ${levelText(g.levelMin, g.levelMax, t('gAllLevels'))}` : ui === 'sv' ? 'Blandade språk' : 'Mixed languages'} · {fill(t('gMembersOf'), { n: g.members.length, max: g.maxMembers })} · {g.visibility === 'public' ? t('gcPublic') : t('gcPrivate')}
-          {g.description && <span className="mt-1 block max-w-[60ch] whitespace-pre-wrap">{g.description}</span>}
-        </>}>{g.name}</PageTitle>
         <TabBar label={g.name} value={tab} onChange={setTab} tabs={[
           { value: 'chat', label: t('gtChat'), badge: tab === 'chat' ? 0 : g.unread, badgeLabel: fill(t('gUnreadLabel'), { n: g.unread }) },
-          { value: 'duel', label: t('gtDuel') },
-          { value: 'board', label: t('gtBoard') },
+          { value: 'duel', label: t('gvDuel') },
+          { value: 'board', label: t('gvRank') },
           { value: 'members', label: t('gtMembers'), badge: isMod ? g.pendingRequests : 0, badgeLabel: t('gmRequests') },
         ]} />
-        {tab === 'chat' && <Chat g={g} isMod={isMod} />}
-        {tab === 'duel' && <Duel g={g} isMod={isMod} onTab={setTab} />}
-        {tab === 'board' && <Board gid={g.id} tz={g.timezone} />}
-        {tab === 'members' && <Members g={g} isMod={isMod} onChange={setData} reload={reload} />}
+        <div role="tabpanel" aria-label={t(({ chat: 'gtChat', duel: 'gvDuel', board: 'gvRank', members: 'gtMembers' } as const)[tab])}>
+          {tab === 'chat' && <Chat g={g} isMod={isMod} />}
+          {tab === 'duel' && <Duel g={g} isMod={isMod} onTab={setTab} />}
+          {tab === 'board' && <Board gid={g.id} tz={g.timezone} />}
+          {tab === 'members' && <Members g={g} isMod={isMod} onChange={setData} reload={reload} />}
+        </div>
       </div>
-      <span className="sr-only">{n(g.members.length, 'member')}</span>
     </Shell>
   );
 }
@@ -78,6 +86,8 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
   const endRef = useRef<HTMLDivElement>(null);
   const firstLoad = useRef(true);
   const markRead = useRef('');
+  const field = useRef<HTMLInputElement>(null);
+  const [openMsg, setOpenMsg] = useState<string | null>(null);
   const quiet = useRef(0); // polls in a row that brought nothing new
   const lastSeen = useRef('');
 
@@ -168,46 +178,41 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
   };
   let dividerShown = false;
   return (
-    <div className="flex h-[clamp(22rem,calc(100dvh-24rem),43rem)] flex-col rounded-[28px] bg-white ring-2 ring-ink">
-      <ol className="flex-1 space-y-4 overflow-y-auto p-4" aria-label={t('gtChat')}>
+    <div className="chat surface flex flex-col overflow-hidden">
+      <ol className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5" aria-label={t('gtChat')}>
         {more && <li className="text-center"><button className="btn-quiet text-sm" onClick={earlier}>{t('gMsgEarlier')}</button></li>}
-        {msgs && msgs.length === 0 && (
-          <li className="py-10 text-center"><p className="font-bold">{t('gMsgEmptyTitle')}</p><p className="text-ink-soft">{t('gMsgEmptyBody')}</p></li>
-        )}
-        {msgs?.map((m) => {
+        {msgs && msgs.length === 0 && <li className="px-4 py-10 text-center"><p className="h2">{t('gMsgEmptyTitle')}</p><p className="text-ink-soft">{t('gMsgEmptyBody')}</p></li>}
+        {msgs?.map((m, i) => {
           const mine = m.userId === me?.id;
           const showDivider = !dividerShown && dividerAt && !mine && m.at > dividerAt;
           if (showDivider) dividerShown = true;
+          // Messages in a row from one person within five minutes read as one: the name and face are shown once.
+          const prev = msgs[i - 1];
+          const follows = !showDivider && prev && prev.userId === m.userId && Date.parse(m.at) - Date.parse(prev.at) < 300_000;
+          const open = openMsg === m.id;
           return (
-            <li key={m.id} className={mine ? 'flex flex-col items-end' : ''}>
-              {showDivider && <p className="mb-3 flex w-full items-center gap-3 text-xs font-bold text-ink-soft"><span className="h-px flex-1 bg-ink/30" />{t('gMsgNew')}<span className="h-px flex-1 bg-ink/30" /></p>}
-              <div className={`flex w-full gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
-                {m.user && <Avatar avatar={m.user.avatar} color={m.user.avatarColor} size={32} title="" className="shrink-0" />}
-                <div className={`flex min-w-0 max-w-[80%] flex-col ${mine ? 'items-end' : ''}`}>
-                  <p className="text-xs text-ink-soft">{m.user?.displayName ?? '—'} · <time dateTime={m.at}>{timeAgo(m.at, lang)}</time></p>
-                  {m.replyTo && (
-                    <p className="mt-0.5 max-w-full truncate rounded-xl border-l-4 border-ink/40 bg-paper px-3 py-1 text-xs text-ink-soft">
-                      <strong>{m.replyTo.name ?? '—'}</strong> {m.replyTo.body ?? t('gMsgDeleted')}
-                    </p>
+            <li key={m.id} className={follows ? 'mt-1' : 'mt-4 first:mt-0'}>
+              {showDivider && <p className="mb-3 flex w-full items-center gap-3 text-sm font-semibold"><span className="h-px flex-1 bg-ink/25" />{t('gMsgNew')}<span className="h-px flex-1 bg-ink/25" /></p>}
+              <div className={`flex gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
+                {!mine && (follows || !m.user ? <span className="w-8 shrink-0" /> : <Avatar avatar={m.user.avatar} color={m.user.avatarColor} size={32} title="" className="mt-5 shrink-0" />)}
+                <div className={`flex min-w-0 max-w-[82%] flex-col ${mine ? 'items-end' : 'items-start'}`}>
+                  {!follows && <p className="px-1 text-xs text-ink-soft">{!mine && <b className="font-semibold">{m.user?.displayName ?? '—'} </b>}<time dateTime={m.at}>{when(m.at, lang)}</time></p>}
+                  {m.replyTo && <p className="mt-1 max-w-full truncate border-l-2 border-ink/40 pl-2 text-sm text-ink-soft"><b>{m.replyTo.name ?? '—'}</b> {m.replyTo.body ?? t('gMsgDeleted')}</p>}
+                  <div className={`flex items-center gap-0.5 ${mine ? 'flex-row-reverse' : ''}`}>
+                    <p className={`mt-0.5 whitespace-pre-wrap rounded-[1.25rem] px-4 py-2 text-left [overflow-wrap:anywhere] ${m.deleted ? 'italic text-ink-soft' : mine ? 'bg-ink text-white' : 'bg-paper'}`}>{m.deleted ? t('gMsgDeleted') : m.body}</p>
+                    {!m.deleted && <button type="button" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-paper" aria-expanded={open} aria-label={`${t('gvMsgMore')}: ${m.body?.slice(0, 40) ?? ''}`} onClick={() => setOpenMsg(open ? null : m.id)}><Icon name="dots" size={18} /></button>}
+                  </div>
+                  {!m.deleted && !open && m.reactions.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {m.reactions.map((r) => <button key={r.emoji} type="button" aria-pressed={r.mine} onClick={() => act(`/messages/${m.id}/reactions`, { body: { emoji: r.emoji } })} className={`min-h-8 rounded-full px-2.5 text-sm ${r.mine ? 'bg-accent text-accent-ink' : 'bg-paper'}`}>{r.emoji} {r.count}</button>)}
+                    </div>
                   )}
-                  <p className={`mt-0.5 whitespace-pre-wrap rounded-[20px] px-4 py-2 text-left [overflow-wrap:anywhere] ${m.deleted ? 'italic text-ink-soft' : mine ? 'bg-ink text-white' : 'bg-paper'}`}>
-                    {m.deleted ? t('gMsgDeleted') : m.body}
-                  </p>
-                  {!m.deleted && (
-                    <div className={`mt-1 flex flex-wrap items-center gap-1 ${mine ? 'justify-end' : ''}`}>
-                      {m.reactions.map((r) => (
-                        <button key={r.emoji} aria-pressed={r.mine} onClick={() => act(`/messages/${m.id}/reactions`, { body: { emoji: r.emoji } })}
-                          className={`rounded-full px-2 py-0.5 text-sm ring-1 ${r.mine ? 'bg-accent ring-ink' : 'bg-white ring-line'}`}>{r.emoji} {r.count}</button>
-                      ))}
-                      <details className="relative">
-                        <summary className="min-h-7 cursor-pointer list-none rounded-full px-2.5 py-0.5 text-sm text-ink-soft ring-1 ring-line hover:text-ink focus-visible:text-ink" aria-label={t('gMsgReact')}>+</summary>
-                        <div className={`absolute z-10 mt-1 flex gap-1 rounded-full bg-white p-1 shadow-lg ring-1 ring-line ${mine ? 'right-0' : ''}`}>
-                          {REACTIONS.map((e) => <button key={e} className="rounded-full px-1.5 py-1 hover:bg-paper" onClick={(ev) => { (ev.currentTarget.closest('details') as HTMLDetailsElement).open = false; void act(`/messages/${m.id}/reactions`, { body: { emoji: e } }); }}>{e}</button>)}
-                        </div>
-                      </details>
-                      <button className="px-1 py-1 text-xs text-ink-soft underline-offset-2 hover:underline" onClick={() => setReplyTo(m)}>{t('gMsgReply')}</button>
-                      {(mine || isMod) && <button className="px-1 py-1 text-xs text-ink-soft underline-offset-2 hover:underline" onClick={() => act(`/messages/${m.id}`, { method: 'DELETE' })}>{t('delete')}</button>}
-                      {!mine && <button className="px-1 py-1 text-xs text-ink-soft underline-offset-2 hover:underline" onClick={() => act(`/messages/${m.id}/report`, { body: {} }, t('gReportSent'))}>{t('report')}</button>}
+                  {open && (
+                    <div className={`mt-1 flex flex-wrap items-center ${mine ? 'justify-end' : ''}`}>
+                      {REACTIONS.map((e) => <button key={e} type="button" className="grid size-10 place-items-center rounded-full text-lg hover:bg-paper" aria-label={`${t('gMsgReact')} ${e}`} onClick={() => { setOpenMsg(null); void act(`/messages/${m.id}/reactions`, { body: { emoji: e } }); }}>{e}</button>)}
+                      <button type="button" className="btn-quiet text-sm" onClick={() => { setReplyTo(m); setOpenMsg(null); field.current?.focus(); }}>{t('gMsgReply')}</button>
+                      {(mine || isMod) && <button type="button" className="btn-quiet text-sm" onClick={() => { setOpenMsg(null); void act(`/messages/${m.id}`, { method: 'DELETE' }); }}>{t('delete')}</button>}
+                      {!mine && <button type="button" className="btn-quiet text-sm" onClick={() => { setOpenMsg(null); void act(`/messages/${m.id}/report`, { body: {} }, t('gReportSent')); }}>{t('report')}</button>}
                     </div>
                   )}
                 </div>
@@ -220,18 +225,24 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
       {note && <p role="status" className="px-4 pb-1 text-sm font-semibold">{note}</p>}
       {fail && <p role="alert" className="px-4 pb-1 text-bad">{gerr(fail)}</p>}
       {replyTo && (
-        <p className="mx-3 flex items-center gap-2 rounded-xl bg-paper px-3 py-1 text-sm">
+        <p className="mx-3 flex items-center gap-2 rounded-xl bg-paper pl-3 text-sm">
           <span className="min-w-0 flex-1 truncate">{fill(t('gMsgReplyingTo'), { name: replyTo.user?.displayName ?? '—' })}: {replyTo.body}</span>
-          <button type="button" className="shrink-0 font-bold" aria-label={t('gMsgCancelReply')} onClick={() => setReplyTo(null)}>×</button>
+          <button type="button" className="btn-icon" aria-label={t('gMsgCancelReply')} onClick={() => setReplyTo(null)}><Icon name="close" size={16} /></button>
         </p>
       )}
       <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
         <label htmlFor="msg" className="sr-only">{t('messagePlaceholder')}</label>
-        <input id="msg" className="field py-2 text-base" placeholder={t('messagePlaceholder')} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} autoComplete="off" />
+        <input ref={field} id="msg" className="field !py-2 !text-base" placeholder={t('messagePlaceholder')} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} autoComplete="off" enterKeyHint="send" />
         <button className="btn-ink shrink-0" disabled={!body.trim()}>{t('send')}</button>
       </form>
     </div>
   );
+}
+
+/** "12:59" today, "21 Dec, 12:59" before that. */
+function when(iso: string, lang: 'en' | 'sv') {
+  const d = new Date(iso);
+  return d.toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat(lang === 'sv' ? 'sv-SE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(d) : timeAgo(iso, lang);
 }
 
 // ---------------------------------------------------------------------------
@@ -240,73 +251,40 @@ function Chat({ g, isMod }: { g: GroupData; isMod: boolean }) {
 interface DayData { day: string; today: string; viewerFinished: boolean; exchanges: Exchange[]; unmatched: { userId: string; reason: string }[]; msLeft: number; eligiblePlayers: number }
 
 function Duel({ g, isMod, onTab }: { g: GroupData; isMod: boolean; onTab: (t: Tab) => void }) {
-  const { t, n, lang: ui } = useT();
+  const { t, lang: ui } = useT();
   const { me } = useSession();
   // A notification about an earlier duel links to its day (?day=2026-12-20); without it, today's round is shown.
   const [params] = useSearchParams();
   const asked = /^\d{4}-\d{2}-\d{2}$/.exec(params.get('day') ?? '')?.[0];
   const { data, reload, error } = useApi<DayData>(`/groups/${g.id}/day${asked ? `?day=${asked}` : ''}`);
-  if (error) return <ErrorNote code={error.code} onRetry={reload} />;
+  if (error && !data) return <ErrorNote code={error.code} onRetry={reload} />;
   if (!data) return <Spinner />;
   const langOf = (uid: string) => g.lang ?? g.members.find((m) => m.id === uid)?.activeLang ?? undefined;
   const mine = data.exchanges.filter((e) => e.role !== 'spectator');
   const others = data.exchanges.filter((e) => e.role === 'spectator');
-  const toTranslate = mine.find((e) => e.role === 'translator');
-  const myOwn = mine.find((e) => e.role === 'author');
-  const h = Math.floor(data.msLeft / 3_600_000);
-  const m = Math.floor((data.msLeft % 3_600_000) / 60_000);
   const past = data.day !== data.today;
-  const myUnmatched = data.unmatched.find((u) => u.userId === me?.id);
+  const unmatched = data.unmatched.find((u) => u.userId === me?.id);
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {past && (
-        <p className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-white/60 p-4 ring-1 ring-line">
+        <p className="flex flex-wrap items-center justify-between gap-x-3">
           <span className="font-semibold">{fill(t('gdPastDay'), { day: new Intl.DateTimeFormat(ui === 'sv' ? 'sv-SE' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${data.day}T12:00:00Z`)) })}</span>
-          <button className="btn-quiet text-sm" onClick={() => onTab('duel')}>{t('gdToToday')}</button>
+          <button className="btn-quiet -ml-3 text-sm" onClick={() => onTab('duel')}>{t('gdToToday')}</button>
         </p>
       )}
-      {mine.length === 0 ? (!past && (
-        <EmptyState title={t('gdNoOppTitle')} actions={g.members.length < g.maxMembers || isMod ? <button className="btn-ink" onClick={() => onTab('members')}>{t('invite')}</button> : undefined}>
-          {data.eligiblePlayers < 2 ? t('gdNeedMore') : myUnmatched?.reason === 'no_partner_same_language' ? `${t('noPartner')}` : myUnmatched ? t('gdNoMatch') : t('reasonLate')}
+      {mine.length > 0 ? <DuelRound exchanges={mine} msLeft={past ? undefined : data.msLeft} langOf={langOf} isAdmin={isMod} onChange={reload} /> : !past && (
+        <EmptyState title={t('gdNoOppTitle')} actions={g.members.length < 2 || data.eligiblePlayers < 2 ? <button className="btn-ink" onClick={() => onTab('members')}>{t('inviteFriend')}</button> : <Link to="/practice" className="btn-ghost">{t('hbPractise')}</Link>}>
+          {data.eligiblePlayers < 2 ? t('gdNeedMore') : unmatched?.reason === 'no_partner_same_language' ? t('noPartner') : unmatched ? t('gdNoMatch') : t('gdLate')}
         </EmptyState>
-      )) : (
-        <section className="rounded-[28px] bg-ink p-5 text-white" aria-labelledby="g-opp">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-white/65">
-            <h2 id="g-opp" className="font-semibold">{t('gdOpponent')}</h2>
-            {!past && <span>{fill(t('gdTimeLeft'), { h, m })}</span>}
-          </div>
-          <ul className="mt-3 grid gap-4 sm:grid-cols-2">
-            {toTranslate && <Opponent ex={toTranslate} role={t('gdRoleWrites')} who={toTranslate.author} sentence={toTranslate.sentenceReady} translation={Boolean(toTranslate.translation)} />}
-            {myOwn && <Opponent ex={myOwn} role={t('gdRoleTranslates')} who={myOwn.translator} sentence={myOwn.sentenceReady} translation={Boolean(myOwn.translation)} />}
-          </ul>
-          <p className="mt-3 text-sm text-white/65">{fill(t('gdActivePlayers'), { n: data.eligiblePlayers })}</p>
+      )}
+      {others.length > 0 && (
+        <section aria-labelledby="g-else" className="border-t border-line pt-6">
+          <h2 id="g-else" className="h2 mb-4">{t('duElse')}</h2>
+          {!data.viewerFinished ? <p className="text-ink-soft">{t('duElseHidden')}</p>
+            : <div className="space-y-8">{others.map((ex) => <Thread key={ex.matchId + ex.author.id} ex={ex} lang={langOf(ex.author.id)} isAdmin={isMod} onChange={reload} />)}</div>}
         </section>
       )}
-      {!data.viewerFinished && others.length > 0 && <p className="rounded-[20px] bg-white/60 p-4 text-ink-soft ring-1 ring-line">{t('spoilerHidden')}</p>}
-      {mine.map((ex) => <ExchangeCard key={ex.matchId + ex.author.id} ex={ex} lang={langOf(ex.author.id)} groupId={g.id} isAdmin={isMod} onChange={reload} />)}
-      <section aria-labelledby="g-res">
-        <h2 id="g-res" className="mb-3 text-xl font-bold">{t('gdResults')}</h2>
-        {others.length === 0 && <p className="text-ink-soft"><strong className="block text-ink">{t('gdNoResults')}</strong>{t('gdNoResultsBody')}</p>}
-        <div className="space-y-4">
-          {others.map((ex) => <ExchangeCard key={ex.matchId + ex.author.id} ex={ex} lang={langOf(ex.author.id)} groupId={g.id} isAdmin={isMod} onChange={reload} />)}
-        </div>
-      </section>
-      <p className="text-sm text-ink-soft">{n(g.members.length, 'member')}</p>
     </div>
-  );
-}
-
-function Opponent({ who, role, sentence, translation }: { ex: Exchange; who: Exchange['author']; role: string; sentence: boolean; translation: boolean }) {
-  const { t } = useT();
-  return (
-    <li className="flex items-center gap-3">
-      <Avatar avatar={who.avatar} color={who.avatarColor} size={48} title="" className="shrink-0" />
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-white/60">{role}</p>
-        <Link to={`/u/${who.username}`} className="block truncate text-lg font-bold hover:underline">{who.displayName || who.username}</Link>
-        <p className="text-sm text-white/75">{t('gdSentence')}: {sentence ? t('gdWritten') : t('gdNotWritten')} · {t('gdTranslation')}: {translation ? t('gdTranslated') : t('gdWaiting')}</p>
-      </div>
-    </li>
   );
 }
 
@@ -318,48 +296,40 @@ interface Week { week: string; winners: { userId: string; displayName: string; p
 
 function Board({ gid, tz }: { gid: string; tz: string }) {
   const { t, week, n } = useT();
+  const { me } = useSession();
   const { data } = useApi<{ week: string; standings: Standing[]; history: Week[] }>(`/groups/${gid}/standings`);
   if (!data) return <Spinner />;
   const top = data.standings[0]?.points ?? 0;
   const tied = data.standings.filter((s) => s.winner).length > 1;
   return (
     <div className="space-y-8">
-      <section>
-        <p className="mb-1 font-semibold">{week(data.week)}</p>
-        <p className="mb-3 text-sm text-ink-soft">{fill(t('gbWeekResets'), { tz })}</p>
-        {top === 0 ? <EmptyState title={t('noStandings')}>{t('gbTop')}</EmptyState> : tied && <p className="mb-3 font-semibold">{t('gbTied')}</p>}
-        <ol className="space-y-2">
+      <section aria-labelledby="g-week">
+        <h2 id="g-week" className="h2">{week(data.week)}</h2>
+        <p className="meta mb-3">{top === 0 ? t('noStandings') : tied ? t('gbTied') : t('gvRankHelp')}</p>
+        <ol className="surface divide-y divide-line overflow-hidden">
           {data.standings.map((s) => (
-            <li key={s.userId} className={`flex items-center gap-3 rounded-[22px] p-3 pr-5 ${s.winner ? 'bg-ink text-white' : 'bg-white ring-1 ring-line'}`}>
-              <span className={`w-8 text-center text-2xl font-extrabold ${s.winner ? 'text-accent' : ''}`}>{s.rank}</span>
+            <li key={s.userId} className={`flex min-h-16 items-center gap-3 py-2 pl-3 pr-5 ${s.userId === me?.id ? 'bg-accent/25' : ''}`}>
+              <span className={`grid size-9 shrink-0 place-items-center rounded-full text-lg font-extrabold ${s.winner && top > 0 ? 'bg-ink text-accent' : ''}`}>{s.rank}</span>
               <Avatar avatar={s.user.avatar} color={s.user.avatarColor} size={36} title="" />
-              <Link to={`/u/${s.user.username}`} className="min-w-0 flex-1 truncate font-semibold hover:underline">{s.user.displayName}</Link>
-              <span className="text-sm opacity-70">{n(s.matches, 'match')}</span>
+              <Link to={`/u/${s.user.username}`} className="min-w-0 flex-1 py-2 font-semibold hover:underline"><span className="block truncate">{s.user.displayName}</span><span className="meta block font-normal">{n(s.matches, 'match')}</span></Link>
               <span className="text-2xl font-extrabold tabular-nums">{s.points}</span>
             </li>
           ))}
         </ol>
+        <p className="meta mt-3">{fill(t('gbWeekResets'), { tz: tz.replaceAll('_', ' ') })}</p>
       </section>
-      <section>
-        <h2 className="mb-3 text-xl font-bold">{t('gbPrevWinners')}</h2>
-        {data.history.length === 0 && <p className="text-ink-soft">{t('gbNoHistory')}</p>}
-        <ul className="space-y-2">
-          {data.history.map((w) => (
-            <li key={w.week} className="rounded-[20px] bg-white/60 p-3 ring-1 ring-line">
-              <details>
-                <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3">
-                  <span className="w-28 text-sm text-ink-soft">{week(w.week)}</span>
-                  <span className="min-w-0 flex-1 font-semibold">{w.winners.length ? w.winners.map((x) => x.displayName).join(' & ') : '—'}</span>
-                  {w.winners[0] && <span className="text-sm">{n(w.winners[0].points, 'point')}</span>}
-                </summary>
-                <ol className="mt-2 space-y-1 text-sm">
-                  {w.standings.map((s) => <li key={s.userId} className="flex gap-3"><span className="w-6 text-right text-ink-soft">{s.rank}</span><span className="flex-1">{s.displayName}</span><span className="tabular-nums">{s.points}</span></li>)}
-                </ol>
-              </details>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {data.history.length > 0 && (
+        <section aria-labelledby="g-hist">
+          <h2 id="g-hist" className="h2 mb-2">{t('gbPrevWinners')}</h2>
+          <div className="surface divide-y divide-line px-4">
+            {data.history.map((w) => (
+              <Fold key={w.week} title={w.winners.length ? w.winners.map((x) => x.displayName).join(' & ') : '—'} sub={`${week(w.week)}${w.winners[0] ? `, ${n(w.winners[0].points, 'point')}` : ''}`}>
+                <ol className="space-y-1">{w.standings.map((s) => <li key={s.userId} className="flex gap-3"><span className="w-6 text-right text-ink-soft">{s.rank}</span><span className="flex-1">{s.displayName}</span><span className="tabular-nums">{s.points}</span></li>)}</ol>
+              </Fold>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -374,7 +344,6 @@ function Members({ g, isMod, onChange, reload }: { g: GroupData; isMod: boolean;
   const { t, lang: ui } = useT();
   const gerr = useGerr();
   const { me } = useSession();
-  const nav = useNavigate();
   const isOwner = g.myRole === 'owner';
   const [note, setNote] = useState<string | null>(null);
   const [fail, setFail] = useState<string | null>(null);
@@ -390,94 +359,94 @@ function Members({ g, isMod, onChange, reload }: { g: GroupData; isMod: boolean;
     }
   };
   const label = (a: Member['activity']) => (a === 'today' ? t('gmActiveToday') : a === 'week' ? t('gmActiveWeek') : a === 'inactive' ? t('gmAway') : '');
+  const [menu, setMenu] = useState<Member | null>(null);
   const post = (m: Member, action: string) => act(() => api(`/groups/${g.id}/members/${m.id}`, { body: { action } }));
+  const alone = g.members.length === 1;
+  const manage = (m: Member) => isMod && m.role !== 'owner' && !(g.myRole === 'admin' && m.role === 'admin');
+  const item = (text: string, fn: () => void, bad = false) => <button type="button" className={`flex min-h-12 w-full items-center px-4 text-left font-semibold hover:bg-ink/5 ${bad ? 'text-bad' : ''}`} onClick={() => { setMenu(null); fn(); }}>{text}</button>;
+  const invite = <Invite g={g} isMod={isMod} act={act} />;
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {isMod && <Requests g={g} reload={reload} />}
-      <Invite g={g} isMod={isMod} act={act} />
+      {alone && invite}
       {note && <p role="status" className="font-semibold">{note}</p>}
       {fail && <p role="alert" className="text-bad">{gerr(fail)}</p>}
-
-      <section>
-        <h2 className="mb-3 text-xl font-bold">{t('gtMembers')} <span className="text-base font-normal text-ink-soft">{g.members.length}/{g.maxMembers}</span></h2>
-        <ul className="space-y-2">
-          {g.members.map((m) => {
-            const self = m.id === me?.id;
-            const canManage = isMod && !self && m.role !== 'owner' && !(g.myRole === 'admin' && m.role === 'admin');
-            const lvl = m.languages.filter((l) => !g.lang || l.lang === g.lang).map((l) => `${langName(l.lang, ui)} ${l.level}`).join(' · ');
-            return (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-[22px] bg-white p-3 ring-1 ring-line">
-                <Avatar avatar={m.avatar} color={m.avatarColor} size={40} title="" />
-                <div className="min-w-0 flex-1">
-                  <Link to={`/u/${m.username}`} className="font-semibold hover:underline [overflow-wrap:anywhere]">{m.displayName}</Link>
-                  {self && <span className="ml-1 text-sm text-ink-soft">({t('you')})</span>}
-                  {m.role !== 'member' && <span className="chip ml-2 text-xs">{m.role === 'owner' ? t('gRoleOwner') : t('gRoleMod')}</span>}
-                  <p className="text-sm text-ink-soft">{[lvl, label(m.activity)].filter(Boolean).join(' · ')}</p>
-                </div>
-                {!self && (
-                  <details className="relative">
-                    <summary className="btn-quiet cursor-pointer list-none text-sm">{t('settings')}</summary>
-                    <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col rounded-2xl bg-white p-1 shadow-lg ring-1 ring-line">
-                      {isOwner && m.role !== 'owner' && (
-                        <>
-                          {m.role === 'member' ? <MenuBtn onClick={() => post(m, 'promote')}>{t('gmPromote')}</MenuBtn> : <MenuBtn onClick={() => post(m, 'demote')}>{t('gmDemote')}</MenuBtn>}
-                          <MenuBtn onClick={() => confirm(fill(t('gmTransferConfirm'), { name: m.displayName })) && act(() => api(`/groups/${g.id}/transfer`, { body: { userId: m.id } }))}>{t('gmTransfer')}</MenuBtn>
-                        </>
-                      )}
-                      {canManage && <>
-                        <MenuBtn onClick={() => post(m, 'mute')}>{t('mute')}</MenuBtn>
-                        <MenuBtn onClick={() => post(m, 'unmute')}>{t('unmute')}</MenuBtn>
-                        <MenuBtn bad onClick={() => confirm(fill(t('gmRemoveConfirm'), { name: m.displayName })) && post(m, 'remove')}>{t('removeMember')}</MenuBtn>
-                      </>}
-                      {isOwner && <MenuBtn bad onClick={() => confirm(fill(t('gmBanConfirm'), { name: m.displayName })) && act(() => api(`/groups/${g.id}/bans`, { body: { userId: m.id } }).then(reload))}>{t('gmBan')}</MenuBtn>}
-                      <MenuBtn onClick={() => act(() => api(`/users/${m.username}/block`, { body: {} }), t('gBlocked'))}>{t('gBlockUser')}</MenuBtn>
-                      <MenuBtn onClick={() => act(() => api(`/groups/${g.id}/reports`, { body: { type: 'user', userId: m.id } }), t('gReportSent'))}>{t('gmReportUser')}</MenuBtn>
-                    </div>
-                  </details>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {isMod && <Bans g={g} isOwner={isOwner} />}
-      {isMod && (
-        <section>
-          <h2 className="mb-3 text-xl font-bold">{t('gmReportsTitle')}</h2>
-          <ReportsList path={`/groups/${g.id}/reports`} />
-        </section>
-      )}
-
-      <section>
-        <h2 className="mb-3 text-xl font-bold">{t('settings')}</h2>
-        {isOwner ? (
-          <GroupSettingsForm
-            initial={valueFromGroup(g)} submitLabel={t('gcSave')} minMembers={g.members.length}
-            onSubmit={async (body) => {
-              onChange(await api<GroupData>(`/groups/${g.id}`, { method: 'PATCH', body }));
-              setNote(t('saved'));
-            }}
-          />
-        ) : <p className="text-ink-soft">{t('gsOwnerOnly')}</p>}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">{t('gsDanger')}</h2>
-        <div className="flex flex-wrap gap-2">
-          {isOwner && g.members.length > 1
-            ? <p className="text-ink-soft">{t('gsOwnerLeaveHint')}</p>
-            : <button className="btn-quiet text-bad" onClick={() => confirm(`${t('leaveGroup')}?`) && act(async () => (await api(`/groups/${g.id}/leave`, { body: {} }), nav('/groups')))}>{t('leaveGroup')}</button>}
-          {g.visibility === 'public' && <button className="btn-quiet" onClick={() => act(() => api(`/groups/${g.id}/reports`, { body: { type: 'group' } }), t('gReportSent'))}>{t('gsReportGroup')}</button>}
-        </div>
-        {isOwner && <DeleteGroup g={g} onDone={() => nav('/groups')} />}
-      </section>
+      <Rows label={t('gtMembers')}>
+        {g.members.map((m) => {
+          const self = m.id === me?.id;
+          const lvl = m.languages.filter((l) => !g.lang || l.lang === g.lang).map((l) => (g.lang ? l.level : `${langName(l.lang, ui)} ${l.level}`)).join(', ');
+          return (
+            <div key={m.id} className="flex min-h-16 items-center gap-3 py-2 pl-4 pr-2">
+              <Avatar avatar={m.avatar} color={m.avatarColor} size={40} title="" />
+              <Link to={`/u/${m.username}`} className="min-w-0 flex-1 py-1 hover:underline">
+                <span className="block font-semibold [overflow-wrap:anywhere]">{m.displayName}{self ? ` (${t('you')})` : ''}</span>
+                <span className="meta block">{[m.role === 'owner' ? t('gRoleOwner') : m.role === 'admin' ? t('gRoleMod') : '', lvl, label(m.activity)].filter(Boolean).join(', ')}</span>
+              </Link>
+              {!self && <button type="button" className="btn-icon" aria-label={fill(t('gvMember'), { name: m.displayName })} onClick={() => setMenu(m)}><Icon name="dots" /></button>}
+            </div>
+          );
+        })}
+      </Rows>
+      {!alone && invite}
+      <Sheet open={Boolean(menu)} onClose={() => setMenu(null)} title={menu?.displayName}>
+        {menu && (
+          <div className="surface divide-y divide-line overflow-hidden">
+            {isOwner && menu.role !== 'owner' && (menu.role === 'member' ? item(t('gmPromote'), () => void post(menu, 'promote')) : item(t('gmDemote'), () => void post(menu, 'demote')))}
+            {isOwner && menu.role !== 'owner' && item(t('gmTransfer'), () => { if (confirm(fill(t('gmTransferConfirm'), { name: menu.displayName }))) void act(() => api(`/groups/${g.id}/transfer`, { body: { userId: menu.id } })); })}
+            {manage(menu) && item(t('mute'), () => void post(menu, 'mute'))}
+            {manage(menu) && item(t('unmute'), () => void post(menu, 'unmute'))}
+            {item(t('gBlockUser'), () => void act(() => api(`/users/${menu.username}/block`, { body: {} }), t('gBlocked')))}
+            {item(t('gmReportUser'), () => void act(() => api(`/groups/${g.id}/reports`, { body: { type: 'user', userId: menu.id } }), t('gReportSent')))}
+            {manage(menu) && item(t('removeMember'), () => { if (confirm(fill(t('gmRemoveConfirm'), { name: menu.displayName }))) void post(menu, 'remove'); }, true)}
+            {isOwner && item(t('gmBan'), () => { if (confirm(fill(t('gmBanConfirm'), { name: menu.displayName }))) void act(() => api(`/groups/${g.id}/bans`, { body: { userId: menu.id } }).then(reload)); }, true)}
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }
 
-function MenuBtn({ children, onClick, bad }: { children: React.ReactNode; onClick: () => void; bad?: boolean }) {
-  return <button className={`rounded-xl px-3 py-2 text-left hover:bg-paper ${bad ? 'text-bad' : ''}`} onClick={onClick}>{children}</button>;
+function GroupSettings({ g, isMod, onChange }: { g: GroupData; isMod: boolean; onChange: (g: GroupData) => void }) {
+  const { t, lang: ui } = useT();
+  const gerr = useGerr();
+  const nav = useNavigate();
+  const isOwner = g.myRole === 'owner';
+  const [note, setNote] = useState<string | null>(null);
+  const [fail, setFail] = useState<string | null>(null);
+  const act = async (fn: () => Promise<unknown>, ok?: string) => {
+    setFail(null);
+    try { await fn(); if (ok) setNote(ok); } catch (e) { setFail((e as ApiError).code); }
+  };
+  return (
+    <div className="space-y-8">
+      {isOwner ? (
+        <GroupSettingsForm initial={valueFromGroup(g)} submitLabel={t('gcSave')} minMembers={g.members.length}
+          onSubmit={async (body) => { onChange(await api<GroupData>(`/groups/${g.id}`, { method: 'PATCH', body })); setNote(t('saved')); }} />
+      ) : (
+        <section className="surface p-5">
+          <h2 className="h2">{g.name}</h2>
+          {g.description && <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{g.description}</p>}
+          <p className="meta mt-2">{[g.lang ? `${langName(g.lang, ui)}, ${g.levelMin ? levelText(g.levelMin, g.levelMax, '') : t('gAllLevels').toLowerCase()}` : '', g.visibility === 'public' ? t('gcPublic') : t('gcPrivate'), fill(t('gMembersOf'), { n: g.members.length, max: g.maxMembers }), g.wordMode === 'shared' ? t('wordModeShared') : t('wordModeIndividual')].filter(Boolean).join('. ')}.</p>
+          <p className="meta mt-2">{t('gsOwnerOnly')}</p>
+        </section>
+      )}
+      {note && <p role="status" className="font-semibold">{note}</p>}
+      {fail && <p role="alert" className="text-bad">{gerr(fail)}</p>}
+      {isMod && (
+        <section className="surface divide-y divide-line px-5">
+          <Fold title={t('gmReportsTitle')}><ReportsList path={`/groups/${g.id}/reports`} /></Fold>
+          <Fold title={t('gmBans')}><Bans g={g} isOwner={isOwner} /></Fold>
+        </section>
+      )}
+      <section>
+        <h2 className="h2 mb-2">{t('gsDanger')}</h2>
+        {isOwner && g.members.length > 1 ? <p className="mb-3 text-ink-soft">{t('gsOwnerLeaveHint')}</p>
+          : <button className="btn-ghost mr-2 text-bad" onClick={() => { if (confirm(`${t('leaveGroup')}?`)) void act(async () => { await api(`/groups/${g.id}/leave`, { body: {} }); nav('/groups'); }); }}>{t('leaveGroup')}</button>}
+        {g.visibility === 'public' && <button className="btn-quiet" onClick={() => void act(() => api(`/groups/${g.id}/reports`, { body: { type: 'group' } }), t('gReportSent'))}>{t('gsReportGroup')}</button>}
+        {isOwner && <DeleteGroup g={g} onDone={() => nav('/groups')} />}
+      </section>
+    </div>
+  );
 }
 
 function DeleteGroup({ g, onDone }: { g: GroupData; onDone: () => void }) {
@@ -486,12 +455,12 @@ function DeleteGroup({ g, onDone }: { g: GroupData; onDone: () => void }) {
   const [name, setName] = useState('');
   const [fail, setFail] = useState<string | null>(null);
   return (
-    <details className="rounded-[22px] bg-white/60 p-4 ring-1 ring-line">
-      <summary className="cursor-pointer font-semibold text-bad">{t('gsDelete')}</summary>
+    <details className="surface mt-3 px-5 py-1">
+      <summary className="flex min-h-12 items-center font-semibold text-bad">{t('gsDelete')}</summary>
       <p className="mt-2 text-sm text-ink-soft">{t('gsDeleteHelp')}</p>
       <label className="label mt-3" htmlFor="del-name">{t('gcName')}</label>
       <input id="del-name" className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-      <button className="btn-ink mt-3 bg-bad" disabled={name.trim() !== g.name}
+      <button className="btn my-3 bg-bad text-white" disabled={name.trim() !== g.name}
         onClick={() => api(`/groups/${g.id}`, { method: 'DELETE', body: { confirmName: name } }).then(onDone).catch((e: ApiError) => setFail(e.code))}>{t('gsDeleteConfirm')}</button>
       {fail && <p role="alert" className="mt-2 text-bad">{gerr(fail)}</p>}
     </details>
@@ -510,37 +479,32 @@ function Invite({ g, isMod, act }: { g: GroupData; isMod: boolean; act: (fn: () 
     const tmr = setTimeout(() => api<{ users: typeof results }>(`/users/search?q=${encodeURIComponent(search.trim())}`, { signal: ctl.signal }).then((r) => setResults(r.users)).catch(() => {}), 250);
     return () => (clearTimeout(tmr), ctl.abort());
   }, [search]);
+  const copy = () => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
+  const share = () => (typeof navigator.share === 'function' ? navigator.share({ title: g.name, url: link }).catch(() => null) : copy());
   return (
-    <section className="rounded-[28px] bg-ink p-5 text-white">
-      <h2 className="mb-2 font-bold">{t('invite')}</h2>
+    <section aria-labelledby="g-inv" className="surface p-5">
+      <h2 id="g-inv" className="h2">{fill(t('gvInviteTitle'), { group: g.name })}</h2>
       {g.inviteCode ? (
-        <>
-          <p className="text-sm text-white/70">{t('inviteCode')}</p>
-          <p className="font-mono text-3xl font-bold tracking-[0.2em] text-accent [overflow-wrap:anywhere]">{g.inviteCode}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn-accent" onClick={() => navigator.clipboard?.writeText(link).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}>
-              {copied ? t('copied') : `${t('copy')} ${t('inviteLink').toLowerCase()}`}
-            </button>
-            {isMod && <button className="rounded-full px-4 py-2 text-white/80 ring-1 ring-white/30 hover:text-white" onClick={() => act(() => api(`/groups/${g.id}/regenerate-code`, { body: {} }))}>{t('regenerate')}</button>}
-          </div>
-        </>
-      ) : <p className="text-white/75">{t('gsInviteHidden')}</p>}
-      <div className="relative mt-5">
-        <label htmlFor="usearch" className="text-sm text-white/70">{t('inviteByUsername')}</label>
-        <input id="usearch" className="mt-1 w-full rounded-full bg-white px-4 py-2 text-ink" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="@" autoComplete="off" />
-        {results.length > 0 && (
-          <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-2xl bg-white text-ink shadow-lg">
-            {results.map((u) => (
-              <li key={u.username}>
-                <button className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-paper" onClick={() => (setSearch(''), act(() => api(`/groups/${g.id}/invite`, { body: { username: u.username } }), t('invited')))}>
-                  <Avatar avatar={u.avatar} color={u.avatarColor} size={28} title="" />
-                  <span className="font-semibold">{u.displayName}</span><span className="text-ink-soft">@{u.username}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" className="btn-ink" onClick={share}>{copied ? t('copied') : t('gvShare')}</button>
+          <button type="button" className="btn-quiet font-mono" onClick={copy} aria-label={`${t('copy')}: ${t('inviteLink')}`}>{g.inviteCode}</button>
+          {isMod && <button type="button" className="btn-quiet text-sm" onClick={() => act(() => api(`/groups/${g.id}/regenerate-code`, { body: {} }))}>{t('regenerate')}</button>}
+        </div>
+      ) : <p className="mt-1 text-ink-soft">{t('gsInviteHidden')}</p>}
+      <label htmlFor="usearch" className="label mt-5">{t('gvOrName')}</label>
+      <input id="usearch" className="field !py-2.5" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('username')} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+      {results.length > 0 && (
+        <ul className="well mt-2 overflow-hidden">
+          {results.map((u) => (
+            <li key={u.username}>
+              <button type="button" className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left hover:bg-paper-deep" onClick={() => { setSearch(''); act(() => api(`/groups/${g.id}/invite`, { body: { username: u.username } }), t('invited')); }}>
+                <Avatar avatar={u.avatar} color={u.avatarColor} size={28} title="" />
+                <span className="min-w-0 flex-1 truncate"><b>{u.displayName}</b> <span className="text-ink-soft">@{u.username}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -563,11 +527,11 @@ function Requests({ g, reload }: { g: GroupData; reload: () => void }) {
   };
   return (
     <section aria-labelledby="g-req">
-      <h2 id="g-req" className="mb-3 text-xl font-bold">{t('gmRequests')}</h2>
+      <h2 id="g-req" className="h2 mb-2">{t('gmRequests')}</h2>
       {data.requests.length === 0 && <p className="text-ink-soft">{t('gmNoRequests')}</p>}
       <ul className="space-y-2">
         {data.requests.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-[22px] bg-accent/40 p-3 ring-2 ring-ink">
+          <li key={r.id} className="surface flex flex-wrap items-center gap-3 p-4">
             <Avatar avatar={r.avatar} color={r.avatarColor} size={40} title="" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold [overflow-wrap:anywhere]">{r.displayName} <span className="font-normal text-ink-soft">@{r.username}</span></p>
@@ -587,19 +551,18 @@ function Requests({ g, reload }: { g: GroupData; reload: () => void }) {
 function Bans({ g, isOwner }: { g: GroupData; isOwner: boolean }) {
   const { t } = useT();
   const { data, reload } = useApi<{ bans: Ban[] }>(`/groups/${g.id}/bans`);
-  if (!data || (data.bans.length === 0 && !isOwner)) return null;
+  if (!data) return null;
   return (
-    <section>
-      <h2 className="mb-3 text-xl font-bold">{t('gmBans')}</h2>
+    <div>
       {data.bans.length === 0 && <p className="text-ink-soft">{t('gmNoBans')}</p>}
       <ul className="space-y-2">
         {data.bans.map((b) => (
-          <li key={b.userId} className="flex items-center gap-3 rounded-[22px] bg-white p-3 ring-1 ring-line">
+          <li key={b.userId} className="flex items-center gap-3">
             <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{b.username}</span>
             {isOwner && <button className="btn-quiet" onClick={() => api(`/groups/${g.id}/bans/${b.userId}`, { method: 'DELETE', body: {} }).then(reload)}>{t('gmUnban')}</button>}
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

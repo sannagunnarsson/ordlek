@@ -178,7 +178,7 @@ export function PersonalNote({ vocabId, showMnemonic = true, startEditing = 0 }:
     }
   };
   return (
-    <div className="rounded-2xl bg-white/70 p-3 ring-1 ring-line">
+    <div className="well p-4">
       {!editing ? (
         <>
           {has ? (
@@ -245,12 +245,12 @@ export function MemoryAidsPanel({ vocabId, startEditing = 0 }: { vocabId: string
       {groups.length === 0 && <p className="text-sm text-ink-soft">{t('memoryNoneShort')}</p>}
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`${vocabId}-${g.key}`}>
-          <h3 id={`${vocabId}-${g.key}`} className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">{t(`memCat_${g.key}` as never)}</h3>
+          <h3 id={`${vocabId}-${g.key}`} className="mb-2 font-semibold">{t(`memCat_${g.key}` as never)}</h3>
           <ul className="space-y-2">{g.aids.map((a) => <AidItem key={a.id} aid={a} vocabId={vocabId} onToggle={toggle(a)} />)}</ul>
         </section>
       ))}
       <section aria-labelledby={`${vocabId}-personal`}>
-        <h3 id={`${vocabId}-personal`} className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-soft">{t('memCat_personal')}</h3>
+        <h3 id={`${vocabId}-personal`} className="mb-2 font-semibold">{t('memCat_personal')}</h3>
         <PersonalNote vocabId={vocabId} startEditing={startEditing} />
       </section>
     </div>
@@ -264,7 +264,7 @@ export function MemoryAids({ vocabId, initiallyOpen = false }: { vocabId: string
   if (!data || data.pending) return null;
   const n = data.memoryAids.length;
   return (
-    <details className="group rounded-[24px] bg-white/60 p-4 ring-1 ring-line open:ring-ink/40" open={initiallyOpen}>
+    <details className="group surface p-4" open={initiallyOpen}>
       <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="shrink-0">
           <path d="M12 3c-4 0-7 3-7 6.6 0 2.4 1.3 4 2.8 5.2.6.5.9 1.1.9 1.8V18h6.6v-1.4c0-.7.3-1.3.9-1.8C17.7 13.6 19 12 19 9.6 19 6 16 3 12 3z" fill="var(--accent)" stroke="currentColor" strokeWidth="1.6" />
@@ -272,7 +272,7 @@ export function MemoryAids({ vocabId, initiallyOpen = false }: { vocabId: string
         </svg>
         <span className="flex-1">{t('memoryTitle')}</span>
         {n > 0 && <span className="chip !py-0 text-xs">{n}</span>}
-        <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" className="transition-transform group-open:rotate-180"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" className="chev"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
       </summary>
       <div className="mt-3"><MemoryAidsPanel vocabId={vocabId} /></div>
     </details>
@@ -322,7 +322,7 @@ export function Senses({ senses, examples, lang, translationLang, showTitle = tr
 }
 
 /** Star toggle for favourites. */
-export function FavoriteButton({ vocabId, onChange, className = '' }: { vocabId: string; onChange?: (on: boolean) => void; className?: string }) {
+export function FavoriteButton({ vocabId, onChange, className = '', icon = false }: { vocabId: string; onChange?: (on: boolean) => void; className?: string; /** only the star */ icon?: boolean }) {
   const { t } = useT();
   const { data, patch } = useLexicon(vocabId);
   const [busy, setBusy] = useState(false);
@@ -339,9 +339,9 @@ export function FavoriteButton({ vocabId, onChange, className = '' }: { vocabId:
     }
   };
   return (
-    <button type="button" className={`btn-ghost ${className}`} aria-pressed={on} disabled={busy} onClick={toggle}>
+    <button type="button" className={`${icon ? 'btn-icon bg-paper' : 'btn-ghost'} ${className}`} aria-pressed={on} aria-label={icon ? t('favoriteAdd') : undefined} disabled={busy} onClick={toggle}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z" fill={on ? 'var(--accent)' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
-      {on ? t('favoriteRemove') : t('favoriteAdd')}
+      {!icon && (on ? t('favoriteRemove') : t('favoriteAdd'))}
     </button>
   );
 }

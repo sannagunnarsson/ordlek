@@ -77,7 +77,7 @@ centre still work.
 
 1. Run `npm run push:keys` in a terminal of your own. It prints a new pair and stores nothing.
 2. Render → the service → **Environment** → add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
-3. Deploy. Under **Me → Notifications**, turn on push and press **Send test notification**. It says whether the push service accepted the message;
+3. Deploy. Under **Profile → Notifications**, turn on push and press **Send test notification**. It says whether the push service accepted the message;
    only you can see whether the phone showed it.
 
 Keep the pair for good. A new pair disconnects every device until its owner turns push on again.
@@ -146,10 +146,10 @@ with reminders on: with 100 accounts, some 4 million rows a month.
 Automated tests use a simulated phone and desktop Chrome. Whether a real phone shows the notification has to be tried. You
 need two accounts (A and B) in the same group with the same language, and a phone for A.
 
-**Install.** iPhone: open the site in Safari and follow **Me → Ordlek on your phone**. Open Ordlek from the Home Screen and sign
+**Install.** iPhone: open the site in Safari and follow **Profile → Ordlek on your phone**. Open Ordlek from the Home Screen and sign
 in. Android: the same page in Chrome. Check that the icon looks right and that there is no address bar.
 
-**Turn on.** As A on the phone: **Me → Notifications → Turn on push**, allow, then **Send test notification**.
+**Turn on.** As A on the phone: **Profile → Notifications → Turn on push**, allow, then **Send test notification**.
 
 **Deliver.** For each row, let B (on a computer) write today's sentence or answer A's. Each event is only sent once, so use a
 new event each time: B's sentence, B's translation, the result, an invitation to a new group.
@@ -169,7 +169,7 @@ day: nothing.
 
 **Accounts.** Sign out on the phone, let B create an event for A: nothing should arrive. Sign in as B: only B's arrive.
 
-**Blocked.** Block notifications for Ordlek in the phone's settings. Me → Notifications should say *Blocked* and how to undo it.
+**Blocked.** Block notifications for Ordlek in the phone's settings. Profile → Notifications should say *Blocked* and how to undo it.
 
 ## Local production run
 

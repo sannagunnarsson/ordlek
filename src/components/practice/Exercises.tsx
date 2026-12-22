@@ -5,10 +5,10 @@ import { AnswerField, Feedback, Prompt, SpeakButton, useAnswer, useVoice, type E
 
 const Submit = ({ onClick, disabled, busy }: { onClick: () => void; disabled?: boolean; busy?: boolean }) => {
   const { t } = useT();
-  return <button type="button" className="btn-ink mt-4 w-full min-h-12" disabled={disabled || busy} onClick={onClick}>{t('prSubmit')}</button>;
+  return <button type="button" className="btn-ink mt-4 min-h-13 w-full" disabled={disabled || busy} onClick={onClick}>{t('prSubmit')}</button>;
 };
 
-const Title = ({ children }: { children: string }) => <h2 className="mb-3 text-xl font-extrabold">{children}</h2>;
+const Title = ({ children }: { children: string }) => <h2 className="h2 mb-3">{children}</h2>;
 
 // --- written translation ------------------------------------------------------------------------------------------------
 export function Translate({ item, lang, submit, onNext, last }: ExerciseProps) {
@@ -22,7 +22,7 @@ export function Translate({ item, lang, submit, onNext, last }: ExerciseProps) {
   return (
     <div>
       <Prompt>
-        {item.pos && <p className="mb-1 text-xs uppercase tracking-wide text-white/60"><PosLabel pos={item.pos} /></p>}
+        {item.pos && <p className="mb-1 text-sm text-white/70"><PosLabel pos={item.pos} /></p>}
         <p lang={promptIsTarget || item.direction === 'pinyin_hanzi' ? lang : undefined} className={`${isCjk(lang) && promptIsTarget ? 'cjk' : ''} break-words text-4xl font-extrabold leading-tight sm:text-5xl`}>{item.prompt}</p>
         {item.reading && <p className="mt-1 text-white/70">{item.reading}</p>}
       </Prompt>
@@ -143,7 +143,7 @@ export function Match({ item, lang, submit, onNext, last }: ExerciseProps) {
           {left.map((l) => (
             <li key={l.id}>
               <button type="button" disabled={Boolean(result)} aria-pressed={pick === l.id || Boolean(pairs[l.id])} lang={lang} onClick={() => chooseLeft(l.id)}
-                className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-lg font-bold ring-2 ring-ink ${pick === l.id ? 'bg-accent' : pairs[l.id] ? 'bg-paper-deep' : 'bg-white/70'} ${cjk ? 'cjk' : ''}`}>
+                className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-lg font-bold ${pick === l.id ? 'bg-accent ring-2 ring-ink' : pairs[l.id] ? 'bg-paper-deep' : 'bg-white ring-1 ring-ink/30'} ${cjk ? 'cjk' : ''}`}>
                 <span className="min-w-0 break-words">{l.text}{l.sub && <span className="block text-xs font-normal text-ink-soft">{l.sub}</span>}</span>
                 {pairs[l.id] && <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-xs text-paper">{num(l.id)}</span>}
               </button>
@@ -156,7 +156,7 @@ export function Match({ item, lang, submit, onNext, last }: ExerciseProps) {
             return (
               <li key={r.id}>
                 <button type="button" disabled={Boolean(result) || (!pick && !owner)} onClick={() => chooseRight(r.id)}
-                  className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left ring-2 ring-ink ${owner ? 'bg-paper-deep' : 'bg-white/70'}`}>
+                  className={`flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left ${owner ? 'bg-paper-deep' : 'bg-white ring-1 ring-ink/30'}`}>
                   <span className="min-w-0 break-words">{r.text}</span>
                   {owner && <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-xs text-paper">{num(owner)}</span>}
                 </button>
@@ -191,7 +191,7 @@ export function Tones({ item, lang, submit, onNext, last }: ExerciseProps) {
               {marks.map((m, k) => (
                 <button key={k} type="button" disabled={Boolean(result)} aria-label={names[k]} aria-pressed={tones[i] === k + 1}
                   onClick={() => setTones(tones.map((x, j) => (j === i ? k + 1 : x)))}
-                  className={`btn min-h-12 px-0 text-xl ring-2 ring-ink ${tones[i] === k + 1 ? 'bg-accent' : 'bg-white/70'}`}>{k < 4 ? k + 1 : '0'}<span className="ml-0.5 text-base" aria-hidden="true">{m}</span></button>
+                  className={`btn min-h-12 px-0 text-xl ring-1 ring-ink/30 ${tones[i] === k + 1 ? 'bg-accent ring-2 !ring-ink' : 'bg-white'}`}>{k < 4 ? k + 1 : '0'}<span className="ml-0.5 text-base" aria-hidden="true">{m}</span></button>
               ))}
             </div>
           </fieldset>
@@ -284,7 +284,7 @@ export function Grammar({ item, lang, submit, onNext, last }: ExerciseProps) {
     <div>
       <Title>{title}</Title>
       <Prompt>
-        {item.pos && <p className="mb-1 text-xs uppercase tracking-wide text-white/60"><PosLabel pos={item.pos} /></p>}
+        {item.pos && <p className="mb-1 text-sm text-white/70"><PosLabel pos={item.pos} /></p>}
         <p lang={lang} className="break-words text-5xl font-extrabold leading-tight">{shown}</p>
         {item.gloss && <p className="mt-1 text-white/80">{item.gloss}</p>}
         {ask && <p className="mt-3 rounded-full bg-white/10 px-3 py-1 text-lg font-semibold">{ask}</p>}
