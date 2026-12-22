@@ -664,6 +664,266 @@
           "Jag äter bröd på morgonen."
         ]
       }
+    },
+    {
+      "id": "ordlek:ja:51",
+      "target": "起きる",
+      "level": "N5",
+      "text": "{何時|なんじ}に{起|お}きますか。",
+      "translations": {
+        "en": [
+          "What time do you get up?"
+        ],
+        "sv": [
+          "Hur dags går du upp?",
+          "Vilken tid går du upp?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:52",
+      "target": "コーヒー",
+      "level": "N5",
+      "text": "コーヒーが{好|す}きです。",
+      "translations": {
+        "en": [
+          "I like coffee."
+        ],
+        "sv": [
+          "Jag tycker om kaffe.",
+          "Jag gillar kaffe."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:53",
+      "target": "誰",
+      "level": "N5",
+      "text": "あの{人|ひと}は{誰|だれ}ですか。",
+      "translations": {
+        "en": [
+          "Who is that person?",
+          "Who is that?"
+        ],
+        "sv": [
+          "Vem är den där personen?",
+          "Vem är det där?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:54",
+      "target": "元気",
+      "level": "N5",
+      "text": "お{元気|げんき}ですか。",
+      "translations": {
+        "en": [
+          "How are you?"
+        ],
+        "sv": [
+          "Hur mår du?",
+          "Hur är det?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:55",
+      "target": "予定",
+      "level": "N4",
+      "text": "{明日|あした}の{予定|よてい}は{何|なん}ですか。",
+      "translations": {
+        "en": [
+          "What are your plans for tomorrow?"
+        ],
+        "sv": [
+          "Vad har du för planer i morgon?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:56",
+      "target": "傘",
+      "level": "N4",
+      "text": "{傘|かさ}を{忘|わす}れました。",
+      "translations": {
+        "en": [
+          "I forgot my umbrella."
+        ],
+        "sv": [
+          "Jag glömde mitt paraply."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:57",
+      "target": "始まる",
+      "level": "N4",
+      "text": "{映画|えいが}は{八時|はちじ}に{始|はじ}まります。",
+      "translations": {
+        "en": [
+          "The film starts at eight.",
+          "The movie starts at eight o'clock."
+        ],
+        "sv": [
+          "Filmen börjar klockan åtta."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:58",
+      "target": "夏",
+      "level": "N4",
+      "text": "{夏|なつ}に{海|うみ}へ{行|い}きます。",
+      "translations": {
+        "en": [
+          "I go to the sea in the summer.",
+          "I'm going to the sea this summer."
+        ],
+        "sv": [
+          "På sommaren åker jag till havet.",
+          "I sommar åker jag till havet."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:59",
+      "target": "手伝う",
+      "level": "N4",
+      "text": "ちょっと{手伝|てつだ}ってください。",
+      "translations": {
+        "en": [
+          "Please help me a little.",
+          "Could you help me for a moment?"
+        ],
+        "sv": [
+          "Hjälp mig lite, är du snäll.",
+          "Kan du hjälpa mig lite?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:60",
+      "target": "探す",
+      "level": "N4",
+      "text": "{鍵|かぎ}を{探|さが}しています。",
+      "translations": {
+        "en": [
+          "I am looking for my key.",
+          "I'm looking for my keys."
+        ],
+        "sv": [
+          "Jag letar efter min nyckel.",
+          "Jag letar efter mina nycklar."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:61",
+      "target": "運動",
+      "level": "N4",
+      "text": "{毎日|まいにち}{運動|うんどう}をします。",
+      "translations": {
+        "en": [
+          "I exercise every day."
+        ],
+        "sv": [
+          "Jag tränar varje dag.",
+          "Jag motionerar varje dag."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:62",
+      "target": "遅れる",
+      "level": "N4",
+      "text": "バスが{十分|じゅっぷん}{遅|おく}れました。",
+      "translations": {
+        "en": [
+          "The bus was ten minutes late."
+        ],
+        "sv": [
+          "Bussen var tio minuter försenad.",
+          "Bussen var tio minuter sen."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:63",
+      "target": "決める",
+      "level": "N4",
+      "text": "{時間|じかん}を{決|き}めましょう。",
+      "translations": {
+        "en": [
+          "Let's decide on a time.",
+          "Let's decide the time."
+        ],
+        "sv": [
+          "Låt oss bestämma en tid.",
+          "Vi bestämmer en tid."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:64",
+      "target": "習慣",
+      "level": "N4",
+      "text": "{朝|あさ}の{散歩|さんぽ}が{習慣|しゅうかん}です。",
+      "translations": {
+        "en": [
+          "A morning walk is my habit.",
+          "Taking a morning walk is a habit of mine."
+        ],
+        "sv": [
+          "Jag brukar ta en promenad på morgonen.",
+          "En morgonpromenad är min vana."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:65",
+      "target": "夏",
+      "level": "N4",
+      "text": "{夏|なつ}にお{祭|まつ}りがあります。",
+      "translations": {
+        "en": [
+          "There is a festival in the summer.",
+          "There's a festival in summer."
+        ],
+        "sv": [
+          "Det är en festival på sommaren."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:66",
+      "target": "比べる",
+      "level": "N4",
+      "text": "{去年|きょねん}と{比|くら}べて{寒|さむ}いです。",
+      "translations": {
+        "en": [
+          "It is cold compared with last year.",
+          "It's cold compared to last year."
+        ],
+        "sv": [
+          "Det är kallt jämfört med förra året."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:ja:67",
+      "target": "近所",
+      "level": "N4",
+      "text": "{近所|きんじょ}に{公園|こうえん}があります。",
+      "translations": {
+        "en": [
+          "There is a park in the neighbourhood.",
+          "There is a park nearby."
+        ],
+        "sv": [
+          "Det finns en park i närheten.",
+          "Det finns en park i grannskapet."
+        ]
+      }
     }
   ]
 }

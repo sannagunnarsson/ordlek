@@ -27,7 +27,8 @@ type Ruby = [string, string | null][];
 interface BankEntry { id: string; text: string; translations: Record<string, string[]>; pinyin?: string; ruby?: Ruby; words?: string[]; length?: number; level?: string; grade?: Grade; rare?: string[]; source?: string; status?: string }
 interface Example { text: string; translations?: Record<string, string>; pinyin?: string; ruby?: Ruby; source?: string }
 interface VocabEntry { id: string; lemma: string; level: string; forms?: string[]; traditional?: string; reading?: string; pos: string; examples?: Example[] }
-interface Curated { id: string; target: string; text: string; pinyin?: string; translations: Record<string, string[]> }
+/** `level`: who the sentence is written for, when that is not simply the level of the target word. */
+interface Curated { id: string; target: string; level?: string; text: string; pinyin?: string; translations: Record<string, string[]> }
 
 const read = <T,>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
 const packed = (g: Grade) => [g.lv, g.unknown, g.len, g.clauses, g.gram ?? 0, g.marked ?? 0] as const;
@@ -107,8 +108,9 @@ for (const lang of LANGS) {
     if (seen.has(norm(text))) problems.push(`${where}: duplicates ${seen.get(norm(text))}`);
     const unk: string[] = [];
     const g = grade(text, c.translations?.en ?? [], unk);
-    const L = levels.indexOf(t.level);
-    if (!fitsLevel(lang, L, g)) problems.push(`${where}: does not fit ${t.level} (level ${levels[g.lv]}, unknown ${g.unknown}${unk.length ? ` [${unk.join(', ')}]` : ''}, length ${g.len}, clauses ${g.clauses}, grammar ${levels[g.gram ?? 0]}${g.marked ? ', slang/theme' : ''})`);
+    const L = levels.indexOf(c.level ?? t.level);
+    if (L < 0) problems.push(`${where}: unknown level ${c.level}`);
+    if (!fitsLevel(lang, L, g)) problems.push(`${where}: does not fit ${levels[L]} (level ${levels[g.lv]}, unknown ${g.unknown}${unk.length ? ` [${unk.join(', ')}]` : ''}, length ${g.len}, clauses ${g.clauses}, grammar ${levels[g.gram ?? 0]}${g.marked ? ', slang/theme' : ''})`);
     else curatedOk++;
     const entry: BankEntry = {
       id: c.id, text, translations: c.translations, ...(c.pinyin ? { pinyin: c.pinyin } : {}), ...(ruby ? { ruby } : {}),

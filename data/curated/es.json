@@ -779,6 +779,313 @@
      "Min pappa arbetar mycket."
     ]
    }
+  },
+  {
+   "id": "ordlek:es:58",
+   "target": "cómo",
+   "level": "A1",
+   "text": "¿Cómo estás?",
+   "translations": {
+    "en": [
+     "How are you?"
+    ],
+    "sv": [
+     "Hur mår du?",
+     "Hur är det?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:59",
+   "target": "bien",
+   "level": "A1",
+   "text": "Estoy bien, gracias.",
+   "translations": {
+    "en": [
+     "I'm fine, thank you.",
+     "I'm well, thanks."
+    ],
+    "sv": [
+     "Jag mår bra, tack."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:60",
+   "target": "hablar",
+   "level": "A1",
+   "text": "No hablo inglés.",
+   "translations": {
+    "en": [
+     "I don't speak English."
+    ],
+    "sv": [
+     "Jag pratar inte engelska.",
+     "Jag talar inte engelska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:61",
+   "target": "querer",
+   "level": "A1",
+   "text": "¿Quién quiere una manzana?",
+   "translations": {
+    "en": [
+     "Who wants an apple?"
+    ],
+    "sv": [
+     "Vem vill ha ett äpple?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:62",
+   "target": "gustar",
+   "level": "A1",
+   "text": "No me gusta el café.",
+   "translations": {
+    "en": [
+     "I don't like coffee."
+    ],
+    "sv": [
+     "Jag tycker inte om kaffe.",
+     "Jag gillar inte kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:63",
+   "target": "visitar",
+   "level": "A2",
+   "text": "Ayer visitamos un museo.",
+   "translations": {
+    "en": [
+     "Yesterday we visited a museum."
+    ],
+    "sv": [
+     "I går besökte vi ett museum."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:64",
+   "target": "perder",
+   "level": "A2",
+   "text": "He perdido mis llaves.",
+   "translations": {
+    "en": [
+     "I have lost my keys.",
+     "I've lost my keys."
+    ],
+    "sv": [
+     "Jag har tappat bort mina nycklar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:65",
+   "target": "vacación",
+   "level": "A2",
+   "text": "Mañana vamos de vacaciones.",
+   "translations": {
+    "en": [
+     "Tomorrow we are going on holiday.",
+     "Tomorrow we're going on vacation."
+    ],
+    "sv": [
+     "I morgon åker vi på semester."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:66",
+   "target": "cocinar",
+   "level": "A2",
+   "text": "Mi hermano cocina los domingos.",
+   "translations": {
+    "en": [
+     "My brother cooks on Sundays."
+    ],
+    "sv": [
+     "Min bror lagar mat på söndagar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:67",
+   "target": "buscar",
+   "level": "A2",
+   "text": "Busco un regalo para mi hermana.",
+   "translations": {
+    "en": [
+     "I'm looking for a present for my sister.",
+     "I'm looking for a gift for my sister."
+    ],
+    "sv": [
+     "Jag letar efter en present till min syster."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:68",
+   "target": "más",
+   "level": "A2",
+   "text": "Este bolso es más caro que el otro.",
+   "translations": {
+    "en": [
+     "This bag is more expensive than the other one."
+    ],
+    "sv": [
+     "Den här väskan är dyrare än den andra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:69",
+   "target": "empezar",
+   "level": "A2",
+   "text": "La película empieza en diez minutos.",
+   "translations": {
+    "en": [
+     "The film starts in ten minutes.",
+     "The movie starts in ten minutes."
+    ],
+    "sv": [
+     "Filmen börjar om tio minuter."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:70",
+   "target": "enfermo",
+   "level": "A2",
+   "text": "Está enferma y se queda en la cama.",
+   "translations": {
+    "en": [
+     "She is ill and is staying in bed.",
+     "She's sick and stays in bed."
+    ],
+    "sv": [
+     "Hon är sjuk och stannar i sängen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:71",
+   "target": "viaje",
+   "level": "A2",
+   "text": "Preparamos nuestro viaje a Italia.",
+   "translations": {
+    "en": [
+     "We are preparing our trip to Italy."
+    ],
+    "sv": [
+     "Vi förbereder vår resa till Italien."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:72",
+   "target": "comprar",
+   "level": "A2",
+   "text": "Compré fruta en el mercado.",
+   "translations": {
+    "en": [
+     "I bought fruit at the market."
+    ],
+    "sv": [
+     "Jag köpte frukt på marknaden."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:73",
+   "target": "aprender",
+   "level": "A2",
+   "text": "Aprendo español desde hace un año.",
+   "translations": {
+    "en": [
+     "I have been learning Spanish for a year."
+    ],
+    "sv": [
+     "Jag har lärt mig spanska i ett år.",
+     "Jag har läst spanska i ett år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:74",
+   "target": "ayudar",
+   "level": "A2",
+   "text": "¿Me puedes ayudar con esta mesa?",
+   "translations": {
+    "en": [
+     "Can you help me with this table?"
+    ],
+    "sv": [
+     "Kan du hjälpa mig med det här bordet?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:75",
+   "target": "levantar",
+   "level": "A2",
+   "text": "Me levanto a las siete todos los días.",
+   "translations": {
+    "en": [
+     "I get up at seven every day.",
+     "I get up at seven o'clock every day."
+    ],
+    "sv": [
+     "Jag går upp klockan sju varje dag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:76",
+   "target": "tener",
+   "level": "A2",
+   "text": "Tengo que ir al médico.",
+   "translations": {
+    "en": [
+     "I have to go to the doctor."
+    ],
+    "sv": [
+     "Jag måste gå till läkaren."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:77",
+   "target": "llover",
+   "level": "A2",
+   "text": "Mañana va a llover.",
+   "translations": {
+    "en": [
+     "It is going to rain tomorrow.",
+     "Tomorrow it's going to rain."
+    ],
+    "sv": [
+     "Det kommer att regna i morgon."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:78",
+   "target": "tarde",
+   "level": "A2",
+   "text": "El tren llegó muy tarde.",
+   "translations": {
+    "en": [
+     "The train arrived very late."
+    ],
+    "sv": [
+     "Tåget kom mycket sent.",
+     "Tåget kom väldigt sent."
+    ]
+   }
   }
  ]
 }

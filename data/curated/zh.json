@@ -778,6 +778,254 @@
           "Sjukhuset ligger där framme."
         ]
       }
+    },
+    {
+      "id": "ordlek:zh:56",
+      "target": "想",
+      "level": "HSK1",
+      "text": "你想喝什么茶？",
+      "pinyin": "Nǐ xiǎng hē shénme chá?",
+      "translations": {
+        "en": [
+          "What tea do you want to drink?",
+          "What kind of tea would you like?"
+        ],
+        "sv": [
+          "Vilket te vill du dricka?",
+          "Vilken sorts te vill du ha?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:57",
+      "target": "不",
+      "level": "HSK1",
+      "text": "我不喜欢喝茶。",
+      "pinyin": "Wǒ bù xǐhuan hē chá.",
+      "translations": {
+        "en": [
+          "I don't like drinking tea.",
+          "I don't like tea."
+        ],
+        "sv": [
+          "Jag tycker inte om att dricka te.",
+          "Jag gillar inte te."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:58",
+      "target": "谁",
+      "level": "HSK1",
+      "text": "她是谁？",
+      "pinyin": "Tā shì shéi?",
+      "translations": {
+        "en": [
+          "Who is she?"
+        ],
+        "sv": [
+          "Vem är hon?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:59",
+      "target": "已经",
+      "level": "HSK2",
+      "text": "他已经回家了。",
+      "pinyin": "Tā yǐjīng huí jiā le.",
+      "translations": {
+        "en": [
+          "He has already gone home.",
+          "He already went home."
+        ],
+        "sv": [
+          "Han har redan gått hem."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:60",
+      "target": "比",
+      "level": "HSK2",
+      "text": "今天比昨天冷。",
+      "pinyin": "Jīntiān bǐ zuótiān lěng.",
+      "translations": {
+        "en": [
+          "Today is colder than yesterday.",
+          "It is colder today than yesterday."
+        ],
+        "sv": [
+          "Det är kallare i dag än i går."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:61",
+      "target": "可能",
+      "level": "HSK2",
+      "text": "明天可能会下雨。",
+      "pinyin": "Míngtiān kěnéng huì xià yǔ.",
+      "translations": {
+        "en": [
+          "It might rain tomorrow.",
+          "It may rain tomorrow."
+        ],
+        "sv": [
+          "Det kanske regnar i morgon."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:62",
+      "target": "觉得",
+      "level": "HSK2",
+      "text": "我觉得这件衣服太贵了。",
+      "pinyin": "Wǒ juéde zhè jiàn yīfu tài guì le.",
+      "translations": {
+        "en": [
+          "I think this piece of clothing is too expensive.",
+          "I think these clothes are too expensive."
+        ],
+        "sv": [
+          "Jag tycker att det här plagget är för dyrt."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:63",
+      "target": "旅游",
+      "level": "HSK2",
+      "text": "我想去中国旅游。",
+      "pinyin": "Wǒ xiǎng qù Zhōngguó lǚyóu.",
+      "translations": {
+        "en": [
+          "I want to travel to China.",
+          "I would like to travel in China."
+        ],
+        "sv": [
+          "Jag vill resa till China."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:64",
+      "target": "生日",
+      "level": "HSK2",
+      "text": "明天是我的生日。",
+      "pinyin": "Míngtiān shì wǒ de shēngrì.",
+      "translations": {
+        "en": [
+          "Tomorrow is my birthday.",
+          "It's my birthday tomorrow."
+        ],
+        "sv": [
+          "I morgon fyller jag år.",
+          "Det är min födelsedag i morgon."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:65",
+      "target": "准备",
+      "level": "HSK2",
+      "text": "妈妈在准备晚饭。",
+      "pinyin": "Māma zài zhǔnbèi wǎnfàn.",
+      "translations": {
+        "en": [
+          "Mum is preparing dinner.",
+          "My mother is making dinner."
+        ],
+        "sv": [
+          "Mamma lagar middag.",
+          "Mamma förbereder middagen."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:66",
+      "target": "慢",
+      "level": "HSK2",
+      "text": "请说慢一点儿。",
+      "pinyin": "Qǐng shuō màn yìdiǎnr.",
+      "translations": {
+        "en": [
+          "Please speak a little more slowly.",
+          "Please speak a bit slower."
+        ],
+        "sv": [
+          "Prata lite långsammare, tack.",
+          "Var snäll och prata lite långsammare."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:67",
+      "target": "离",
+      "level": "HSK2",
+      "text": "我家离学校很近。",
+      "pinyin": "Wǒ jiā lí xuéxiào hěn jìn.",
+      "translations": {
+        "en": [
+          "My home is close to the school.",
+          "My house is very near the school."
+        ],
+        "sv": [
+          "Mitt hem ligger nära skolan.",
+          "Jag bor nära skolan."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:68",
+      "target": "因为",
+      "level": "HSK2",
+      "text": "因为下雨，他没去。",
+      "pinyin": "Yīnwèi xià yǔ, tā méi qù.",
+      "translations": {
+        "en": [
+          "Because it was raining, he didn't go.",
+          "He didn't go because it rained."
+        ],
+        "sv": [
+          "Eftersom det regnade gick han inte.",
+          "Han gick inte eftersom det regnade."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:69",
+      "target": "常常",
+      "level": "HSK2",
+      "text": "我常常去朋友家。",
+      "pinyin": "Wǒ chángcháng qù péngyou jiā.",
+      "translations": {
+        "en": [
+          "I often go to my friend's place.",
+          "I often go to a friend's house."
+        ],
+        "sv": [
+          "Jag går ofta hem till min vän.",
+          "Jag är ofta hemma hos en vän."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:zh:70",
+      "target": "送",
+      "level": "HSK2",
+      "text": "我送你去车站。",
+      "pinyin": "Wǒ sòng nǐ qù chēzhàn.",
+      "translations": {
+        "en": [
+          "I will take you to the station.",
+          "I'll take you to the station."
+        ],
+        "sv": [
+          "Jag följer dig till stationen.",
+          "Jag kör dig till stationen."
+        ]
+      }
     }
   ]
 }

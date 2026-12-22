@@ -14,78 +14,78 @@ drafted with AI assistance and marked `status: "draft"` until a native speaker r
 
 ### French (fr)
 
-Bank: 2890 sentences (2831 Tatoeba, 59 curated drafts; 59 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2186. Blocked-word hits: 0. Sentences with at least one word outside every level list: 133.
+Bank: 2916 sentences (2831 Tatoeba, 85 curated drafts; 85 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2186. Blocked-word hits: 0. Sentences with at least one word outside every level list: 133.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| A1 | 512 | 443 | 500 | 495 | 476 |
-| A2 | 512 | 965 | 500 | 495 | 485 |
-| B1 | 626 | 1622 | 600 | 593 | 588 |
-| B2 | 538 | 2181 | 600 | 593 | 591 |
-| C1 | 439 | 2626 | 500 | 496 | 495 |
-| C2 | 263 | 2889 | 300 | 300 | 300 |
+| A1 | 540 | 463 | 500 | 495 | 477 |
+| A2 | 512 | 992 | 500 | 495 | 485 |
+| B1 | 625 | 1649 | 600 | 593 | 588 |
+| B2 | 538 | 2208 | 600 | 593 | 591 |
+| C1 | 438 | 2652 | 500 | 496 | 495 |
+| C2 | 263 | 2915 | 300 | 300 | 300 |
 
 ### Swedish (sv)
 
-Bank: 2535 sentences (2500 Tatoeba, 35 curated drafts; 35 curated pass validation). Duplicates: 3. Missing English translation: 0. Blocked-word hits: 0. Sentences with at least one word outside every level list: 207.
+Bank: 2555 sentences (2500 Tatoeba, 55 curated drafts; 55 curated pass validation). Duplicates: 3. Missing English translation: 0. Blocked-word hits: 0. Sentences with at least one word outside every level list: 207.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| A1 | 1151 | 1103 | 500 | 459 | 413 |
-| A2 | 447 | 1526 | 500 | 387 | 330 |
-| B1 | 291 | 1851 | 500 | 301 | 270 |
-| B2 | 209 | 2073 | 500 | 221 | 210 |
-| C1 | 237 | 2319 | 500 | 223 | 217 |
-| C2 | 200 | 2528 | 500 | 200 | 200 |
+| A1 | 1168 | 1115 | 500 | 459 | 413 |
+| A2 | 452 | 1548 | 500 | 387 | 330 |
+| B1 | 290 | 1872 | 500 | 301 | 270 |
+| B2 | 209 | 2094 | 500 | 221 | 210 |
+| C1 | 237 | 2340 | 500 | 223 | 217 |
+| C2 | 199 | 2548 | 500 | 200 | 200 |
 
 ### Mandarin Chinese (zh)
 
-Bank: 2621 sentences (2566 Tatoeba, 55 curated drafts; 55 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2393. Blocked-word hits: 0. Sentences with at least one word outside every level list: 225.
+Bank: 2636 sentences (2566 Tatoeba, 70 curated drafts; 70 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2393. Blocked-word hits: 0. Sentences with at least one word outside every level list: 225.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| HSK1 | 352 | 329 | 449 | 442 | 398 |
-| HSK2 | 353 | 681 | 450 | 449 | 368 |
-| HSK3 | 390 | 1080 | 450 | 442 | 379 |
-| HSK4 | 371 | 1458 | 450 | 417 | 358 |
-| HSK5 | 347 | 1803 | 400 | 362 | 315 |
-| HSK6 | 316 | 2121 | 400 | 324 | 285 |
-| HSK7 | 492 | 2604 | 350 | 284 | 281 |
+| HSK1 | 361 | 337 | 449 | 442 | 398 |
+| HSK2 | 359 | 696 | 450 | 449 | 368 |
+| HSK3 | 390 | 1095 | 450 | 442 | 379 |
+| HSK4 | 371 | 1473 | 450 | 417 | 358 |
+| HSK5 | 347 | 1818 | 400 | 362 | 315 |
+| HSK6 | 316 | 2136 | 400 | 324 | 285 |
+| HSK7 | 492 | 2619 | 350 | 284 | 281 |
 
 ### Japanese (ja)
 
-Bank: 2758 sentences (2708 Tatoeba, 50 curated drafts; 50 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2549. Blocked-word hits: 0. Sentences with at least one word outside every level list: 330.
+Bank: 2775 sentences (2708 Tatoeba, 67 curated drafts; 67 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 2549. Blocked-word hits: 0. Sentences with at least one word outside every level list: 330.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| N5 | 488 | 466 | 600 | 594 | 550 |
-| N4 | 557 | 998 | 600 | 595 | 544 |
-| N3 | 616 | 1645 | 600 | 588 | 570 |
-| N2 | 525 | 2165 | 600 | 541 | 516 |
-| N1 | 572 | 2751 | 600 | 515 | 513 |
+| N5 | 497 | 475 | 600 | 594 | 550 |
+| N4 | 566 | 1016 | 600 | 595 | 544 |
+| N3 | 616 | 1663 | 600 | 588 | 570 |
+| N2 | 524 | 2182 | 600 | 541 | 516 |
+| N1 | 572 | 2768 | 600 | 515 | 513 |
 
 ### Spanish (es)
 
-Bank: 3057 sentences (3000 Tatoeba, 57 curated drafts; 57 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 1197. Blocked-word hits: 0. Sentences with at least one word outside every level list: 89.
+Bank: 3078 sentences (3000 Tatoeba, 78 curated drafts; 78 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 1197. Blocked-word hits: 0. Sentences with at least one word outside every level list: 89.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| A1 | 541 | 495 | 600 | 592 | 532 |
-| A2 | 723 | 1203 | 700 | 683 | 668 |
-| B1 | 833 | 2084 | 1000 | 983 | 972 |
-| B2 | 566 | 2663 | 1200 | 1183 | 1170 |
-| C1 | 224 | 2887 | 800 | 769 | 761 |
-| C2 | 170 | 3057 | 700 | 655 | 651 |
+| A1 | 557 | 508 | 600 | 592 | 532 |
+| A2 | 730 | 1226 | 700 | 683 | 668 |
+| B1 | 832 | 2106 | 1000 | 983 | 972 |
+| B2 | 566 | 2685 | 1200 | 1183 | 1170 |
+| C1 | 224 | 2909 | 800 | 769 | 761 |
+| C2 | 169 | 3078 | 700 | 655 | 651 |
 
 ### Italian (it)
 
-Bank: 3060 sentences (3000 Tatoeba, 60 curated drafts; 60 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 1151. Blocked-word hits: 0. Sentences with at least one word outside every level list: 92.
+Bank: 3080 sentences (3000 Tatoeba, 80 curated drafts; 80 curated pass validation). Duplicates: 0. Missing English translation: 0. Missing Swedish translation: 1151. Blocked-word hits: 0. Sentences with at least one word outside every level list: 92.
 
 | Level | Graded at this level | Suitable for a learner at this level | Words at this level | with an example | with an example that suits the level |
 |---|---|---|---|---|---|
-| A1 | 633 | 582 | 600 | 588 | 563 |
-| A2 | 671 | 1249 | 700 | 684 | 671 |
-| B1 | 846 | 2135 | 1000 | 981 | 974 |
-| B2 | 519 | 2669 | 1200 | 1173 | 1163 |
-| C1 | 223 | 2892 | 800 | 762 | 760 |
-| C2 | 168 | 3060 | 700 | 647 | 646 |
+| A1 | 652 | 600 | 600 | 588 | 563 |
+| A2 | 674 | 1270 | 700 | 684 | 671 |
+| B1 | 845 | 2156 | 1000 | 981 | 974 |
+| B2 | 519 | 2690 | 1200 | 1173 | 1163 |
+| C1 | 223 | 2913 | 800 | 762 | 760 |
+| C2 | 167 | 3080 | 700 | 647 | 646 |

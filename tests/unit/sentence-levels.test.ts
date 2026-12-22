@@ -2,6 +2,7 @@
 // The reported problem: an HSK1 learner got 我们请女孩带着募捐箱来到舞台 ("We asked the girl to bring the donation box
 // to the stage"), far above HSK1. Selection now only offers sentences graded as fitting the learner's level, and shows
 // fewer (or an empty state) instead of a harder fallback.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, beforeEach, beforeAll } from 'vitest';
 import { freshApp, signup } from './helpers.ts';
 import { get, run } from '../../server/db.ts';
@@ -63,6 +64,24 @@ describe('shipped sentence bank', () => {
   it('the reported sentence is in no beginner pool', () => {
     const s = bankFor('zh').find((x) => x.text.startsWith('我们请女孩带着募捐箱'));
     if (s) expect(fitsLevel('zh', 0, s.grade)).toBe(false);
+  });
+});
+
+describe('beginner French', () => {
+  const bank = JSON.parse(readFileSync('data/sentences/fr.json', 'utf8')) as { text: string; level: string; grade: { lv: number; unknown: number; len: number; clauses: number; gram?: number; marked?: number } }[];
+  const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
+  it('contains the everyday sentences a beginner should meet, at A1', () => {
+    const byText = new Map(bank.map((s) => [plain(s.text), s]));
+    for (const t of ['Je ne sais pas.', 'Qui est là ?', 'Je ne parle pas anglais.', 'Qui est ton ami ?', "Je n'aime pas le café.", 'Qui veut une pomme ?', 'Je vais bien.', 'Tu vas bien ?']) {
+      const s = byText.get(t);
+      expect(s, t).toBeTruthy();
+      expect(fitsLevel('fr', 0, s!.grade), t).toBe(true);
+    }
+  });
+  it('gives A1 nothing long', () => {
+    const a1 = bank.filter((s) => fitsLevel('fr', 0, s.grade));
+    expect(a1.length).toBeGreaterThan(400);
+    expect(Math.max(...a1.map((s) => s.grade.len))).toBeLessThanOrEqual(8);
   });
 });
 

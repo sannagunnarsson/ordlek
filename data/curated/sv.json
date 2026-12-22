@@ -354,6 +354,235 @@
           "Have a good day!"
         ]
       }
+    },
+    {
+      "id": "ordlek:sv:39",
+      "target": "vän",
+      "level": "A1",
+      "text": "Vem är din vän?",
+      "translations": {
+        "en": [
+          "Who is your friend?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:40",
+      "target": "vilja",
+      "level": "A1",
+      "text": "Vem vill ha ett äpple?",
+      "translations": {
+        "en": [
+          "Who wants an apple?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:41",
+      "target": "kaffe",
+      "level": "A1",
+      "text": "Jag tycker inte om kaffe.",
+      "translations": {
+        "en": [
+          "I don't like coffee.",
+          "I do not like coffee."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:42",
+      "target": "bra",
+      "level": "A1",
+      "text": "Jag mår bra, tack.",
+      "translations": {
+        "en": [
+          "I'm fine, thank you.",
+          "I'm well, thanks."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:43",
+      "target": "station",
+      "level": "A1",
+      "text": "Var ligger stationen?",
+      "translations": {
+        "en": [
+          "Where is the station?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:44",
+      "target": "år",
+      "level": "A2",
+      "text": "Vi besökte ett museum förra året.",
+      "translations": {
+        "en": [
+          "We visited a museum last year."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:45",
+      "target": "ha",
+      "level": "A2",
+      "text": "Jag har glömt mitt paraply.",
+      "translations": {
+        "en": [
+          "I have forgotten my umbrella.",
+          "I forgot my umbrella."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:46",
+      "target": "åka",
+      "level": "A2",
+      "text": "I morgon åker vi på semester.",
+      "translations": {
+        "en": [
+          "Tomorrow we are going on holiday.",
+          "Tomorrow we're going on vacation."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:47",
+      "target": "laga",
+      "level": "A2",
+      "text": "Min bror lagar mat på söndagar.",
+      "translations": {
+        "en": [
+          "My brother cooks on Sundays."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:48",
+      "target": "min",
+      "level": "A2",
+      "text": "Jag köper en present till min syster.",
+      "translations": {
+        "en": [
+          "I am buying a present for my sister.",
+          "I'm buying a gift for my sister."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:49",
+      "target": "väska",
+      "level": "A2",
+      "text": "Den här väskan är dyrare än den andra.",
+      "translations": {
+        "en": [
+          "This bag is more expensive than the other one."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:50",
+      "target": "börja",
+      "level": "A2",
+      "text": "Filmen börjar om tio minuter.",
+      "translations": {
+        "en": [
+          "The film starts in ten minutes.",
+          "The movie starts in ten minutes."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:51",
+      "target": "hon",
+      "level": "A2",
+      "text": "Hon är sjuk och stannar hemma.",
+      "translations": {
+        "en": [
+          "She is ill and is staying at home.",
+          "She's sick and is staying home."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:52",
+      "target": "till",
+      "level": "A2",
+      "text": "Vi planerar en resa till Italien.",
+      "translations": {
+        "en": [
+          "We are planning a trip to Italy."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:53",
+      "target": "köpa",
+      "level": "A2",
+      "text": "Jag köpte frukt på marknaden.",
+      "translations": {
+        "en": [
+          "I bought fruit at the market."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:54",
+      "target": "lära",
+      "level": "A2",
+      "text": "Jag har lärt mig svenska i ett år.",
+      "translations": {
+        "en": [
+          "I have been learning Swedish for a year."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:55",
+      "target": "hjälpa",
+      "level": "A2",
+      "text": "Kan du hjälpa mig att bära bordet?",
+      "translations": {
+        "en": [
+          "Can you help me carry the table?"
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:56",
+      "target": "måste",
+      "level": "A2",
+      "text": "Jag måste gå till läkaren.",
+      "translations": {
+        "en": [
+          "I have to go to the doctor.",
+          "I must go to the doctor."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:57",
+      "target": "sen",
+      "level": "A2",
+      "text": "Tåget kom mycket sent i går.",
+      "translations": {
+        "en": [
+          "The train arrived very late yesterday."
+        ]
+      }
+    },
+    {
+      "id": "ordlek:sv:58",
+      "target": "vecka",
+      "level": "A2",
+      "text": "Det ska regna hela veckan.",
+      "translations": {
+        "en": [
+          "It is going to rain all week.",
+          "It's going to rain the whole week."
+        ]
+      }
     }
   ]
 }

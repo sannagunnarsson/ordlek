@@ -816,6 +816,301 @@
      "Havet är vackert."
     ]
    }
+  },
+  {
+   "id": "ordlek:it:61",
+   "target": "come",
+   "level": "A1",
+   "text": "Come stai?",
+   "translations": {
+    "en": [
+     "How are you?"
+    ],
+    "sv": [
+     "Hur mår du?",
+     "Hur är det?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:62",
+   "target": "bene",
+   "level": "A1",
+   "text": "Sto bene, grazie.",
+   "translations": {
+    "en": [
+     "I'm fine, thank you.",
+     "I'm well, thanks."
+    ],
+    "sv": [
+     "Jag mår bra, tack."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:63",
+   "target": "parlare",
+   "level": "A1",
+   "text": "Non parlo inglese.",
+   "translations": {
+    "en": [
+     "I don't speak English."
+    ],
+    "sv": [
+     "Jag pratar inte engelska.",
+     "Jag talar inte engelska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:64",
+   "target": "volere",
+   "level": "A1",
+   "text": "Chi vuole una mela?",
+   "translations": {
+    "en": [
+     "Who wants an apple?"
+    ],
+    "sv": [
+     "Vem vill ha ett äpple?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:65",
+   "target": "piacere",
+   "level": "A1",
+   "text": "Non mi piace il caffè.",
+   "translations": {
+    "en": [
+     "I don't like coffee."
+    ],
+    "sv": [
+     "Jag tycker inte om kaffe.",
+     "Jag gillar inte kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:66",
+   "target": "visitare",
+   "level": "A2",
+   "text": "Ieri abbiamo visitato un museo.",
+   "translations": {
+    "en": [
+     "Yesterday we visited a museum."
+    ],
+    "sv": [
+     "I går besökte vi ett museum."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:67",
+   "target": "perdere",
+   "level": "A2",
+   "text": "Ho perso le chiavi.",
+   "translations": {
+    "en": [
+     "I lost the keys.",
+     "I have lost my keys.",
+     "I lost my keys."
+    ],
+    "sv": [
+     "Jag har tappat bort nycklarna.",
+     "Jag har tappat bort mina nycklar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:68",
+   "target": "vacanza",
+   "level": "A2",
+   "text": "Domani partiamo per le vacanze.",
+   "translations": {
+    "en": [
+     "Tomorrow we are leaving for our holiday.",
+     "Tomorrow we're leaving on vacation."
+    ],
+    "sv": [
+     "I morgon åker vi på semester."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:69",
+   "target": "cucinare",
+   "level": "A2",
+   "text": "Mio fratello cucina la domenica.",
+   "translations": {
+    "en": [
+     "My brother cooks on Sundays."
+    ],
+    "sv": [
+     "Min bror lagar mat på söndagar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:70",
+   "target": "cercare",
+   "level": "A2",
+   "text": "Cerco un regalo per mia sorella.",
+   "translations": {
+    "en": [
+     "I'm looking for a present for my sister.",
+     "I'm looking for a gift for my sister."
+    ],
+    "sv": [
+     "Jag letar efter en present till min syster."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:71",
+   "target": "più",
+   "level": "A2",
+   "text": "Questa borsa è più cara dell'altra.",
+   "translations": {
+    "en": [
+     "This bag is more expensive than the other one."
+    ],
+    "sv": [
+     "Den här väskan är dyrare än den andra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:72",
+   "target": "cominciare",
+   "level": "A2",
+   "text": "Il film comincia tra dieci minuti.",
+   "translations": {
+    "en": [
+     "The film starts in ten minutes.",
+     "The movie starts in ten minutes."
+    ],
+    "sv": [
+     "Filmen börjar om tio minuter."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:73",
+   "target": "malato",
+   "level": "A2",
+   "text": "È malata e resta a letto.",
+   "translations": {
+    "en": [
+     "She is ill and is staying in bed.",
+     "She's sick and stays in bed."
+    ],
+    "sv": [
+     "Hon är sjuk och stannar i sängen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:74",
+   "target": "viaggio",
+   "level": "A2",
+   "text": "Prepariamo il nostro viaggio in Spagna.",
+   "translations": {
+    "en": [
+     "We are preparing our trip to Spain."
+    ],
+    "sv": [
+     "Vi förbereder vår resa till Spanien."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:75",
+   "target": "comprare",
+   "level": "A2",
+   "text": "Ho comprato della frutta al mercato.",
+   "translations": {
+    "en": [
+     "I bought some fruit at the market.",
+     "I bought fruit at the market."
+    ],
+    "sv": [
+     "Jag köpte frukt på marknaden."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:76",
+   "target": "imparare",
+   "level": "A2",
+   "text": "Imparo l'italiano da un anno.",
+   "translations": {
+    "en": [
+     "I have been learning Italian for a year."
+    ],
+    "sv": [
+     "Jag har lärt mig italienska i ett år.",
+     "Jag har läst italienska i ett år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:77",
+   "target": "aiutare",
+   "level": "A2",
+   "text": "Mi puoi aiutare con questo tavolo?",
+   "translations": {
+    "en": [
+     "Can you help me with this table?"
+    ],
+    "sv": [
+     "Kan du hjälpa mig med det här bordet?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:78",
+   "target": "alzare",
+   "level": "A2",
+   "text": "Mi alzo alle sette tutti i giorni.",
+   "translations": {
+    "en": [
+     "I get up at seven every day.",
+     "I get up at seven o'clock every day."
+    ],
+    "sv": [
+     "Jag går upp klockan sju varje dag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:79",
+   "target": "dovere",
+   "level": "A2",
+   "text": "Devo andare dal medico.",
+   "translations": {
+    "en": [
+     "I have to go to the doctor."
+    ],
+    "sv": [
+     "Jag måste gå till läkaren."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:it:80",
+   "target": "tardi",
+   "level": "A2",
+   "text": "Il treno è arrivato molto tardi.",
+   "translations": {
+    "en": [
+     "The train arrived very late."
+    ],
+    "sv": [
+     "Tåget kom mycket sent.",
+     "Tåget kom väldigt sent."
+    ]
+   }
   }
  ]
 }

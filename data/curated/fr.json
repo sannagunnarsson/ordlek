@@ -800,6 +800,398 @@
      "Vem är den där kvinnan?"
     ]
    }
+  },
+  {
+   "id": "ordlek:fr:60",
+   "target": "qui",
+   "level": "A1",
+   "text": "Qui est là ?",
+   "translations": {
+    "en": [
+     "Who is there?",
+     "Who's there?"
+    ],
+    "sv": [
+     "Vem är det?",
+     "Vem är där?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:61",
+   "target": "parler",
+   "level": "A1",
+   "text": "Je ne parle pas anglais.",
+   "translations": {
+    "en": [
+     "I don't speak English.",
+     "I do not speak English."
+    ],
+    "sv": [
+     "Jag pratar inte engelska.",
+     "Jag talar inte engelska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:62",
+   "target": "ami",
+   "level": "A1",
+   "text": "Qui est ton ami ?",
+   "translations": {
+    "en": [
+     "Who is your friend?"
+    ],
+    "sv": [
+     "Vem är din vän?",
+     "Vem är din kompis?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:63",
+   "target": "café",
+   "level": "A1",
+   "text": "Je n'aime pas le café.",
+   "translations": {
+    "en": [
+     "I don't like coffee.",
+     "I do not like coffee."
+    ],
+    "sv": [
+     "Jag tycker inte om kaffe.",
+     "Jag gillar inte kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:64",
+   "target": "vouloir",
+   "level": "A1",
+   "text": "Qui veut une pomme ?",
+   "translations": {
+    "en": [
+     "Who wants an apple?"
+    ],
+    "sv": [
+     "Vem vill ha ett äpple?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:65",
+   "target": "aller",
+   "level": "A1",
+   "text": "Je vais bien.",
+   "translations": {
+    "en": [
+     "I'm doing well.",
+     "I am fine.",
+     "I'm fine.",
+     "I am well."
+    ],
+    "sv": [
+     "Jag mår bra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:66",
+   "target": "bien",
+   "level": "A1",
+   "text": "Elle chante bien.",
+   "translations": {
+    "en": [
+     "She sings well."
+    ],
+    "sv": [
+     "Hon sjunger bra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:67",
+   "target": "pas",
+   "level": "A1",
+   "text": "Ce n'est pas loin.",
+   "translations": {
+    "en": [
+     "It's not far.",
+     "It isn't far."
+    ],
+    "sv": [
+     "Det är inte långt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:68",
+   "target": "gare",
+   "level": "A1",
+   "text": "Où est la gare ?",
+   "translations": {
+    "en": [
+     "Where is the station?",
+     "Where is the train station?"
+    ],
+    "sv": [
+     "Var är stationen?",
+     "Var ligger stationen?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:69",
+   "target": "habiter",
+   "level": "A1",
+   "text": "J'habite en Suède.",
+   "translations": {
+    "en": [
+     "I live in Sweden."
+    ],
+    "sv": [
+     "Jag bor i Sverige."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:70",
+   "target": "visiter",
+   "level": "A2",
+   "text": "Nous avons visité un musée.",
+   "translations": {
+    "en": [
+     "We visited a museum.",
+     "We have visited a museum."
+    ],
+    "sv": [
+     "Vi besökte ett museum.",
+     "Vi har besökt ett museum."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:71",
+   "target": "oublier",
+   "level": "A2",
+   "text": "J'ai oublié mon parapluie.",
+   "translations": {
+    "en": [
+     "I forgot my umbrella.",
+     "I have forgotten my umbrella."
+    ],
+    "sv": [
+     "Jag glömde mitt paraply.",
+     "Jag har glömt mitt paraply."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:72",
+   "target": "hier",
+   "level": "A2",
+   "text": "Hier, nous sommes allés au cinéma.",
+   "translations": {
+    "en": [
+     "Yesterday we went to the cinema.",
+     "Yesterday we went to the movies."
+    ],
+    "sv": [
+     "I går gick vi på bio."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:73",
+   "target": "partir",
+   "level": "A2",
+   "text": "Je pars en vacances demain.",
+   "translations": {
+    "en": [
+     "I'm going on holiday tomorrow.",
+     "I'm leaving on vacation tomorrow."
+    ],
+    "sv": [
+     "Jag åker på semester i morgon."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:74",
+   "target": "cuisine",
+   "level": "A2",
+   "text": "Mon frère fait la cuisine le dimanche.",
+   "translations": {
+    "en": [
+     "My brother cooks on Sundays."
+    ],
+    "sv": [
+     "Min bror lagar mat på söndagar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:75",
+   "target": "chercher",
+   "level": "A2",
+   "text": "Je cherche un cadeau pour ma sœur.",
+   "translations": {
+    "en": [
+     "I'm looking for a present for my sister.",
+     "I'm looking for a gift for my sister."
+    ],
+    "sv": [
+     "Jag letar efter en present till min syster."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:76",
+   "target": "plus",
+   "level": "A2",
+   "text": "Ce sac est plus cher que l'autre.",
+   "translations": {
+    "en": [
+     "This bag is more expensive than the other one."
+    ],
+    "sv": [
+     "Den här väskan är dyrare än den andra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:77",
+   "target": "téléphone",
+   "level": "A2",
+   "text": "Il a perdu son téléphone dans le bus.",
+   "translations": {
+    "en": [
+     "He lost his phone on the bus."
+    ],
+    "sv": [
+     "Han tappade bort sin telefon på bussen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:78",
+   "target": "beau",
+   "level": "A2",
+   "text": "Demain, il va faire beau.",
+   "translations": {
+    "en": [
+     "Tomorrow the weather will be nice.",
+     "It's going to be nice tomorrow."
+    ],
+    "sv": [
+     "I morgon blir det fint väder."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:79",
+   "target": "commencer",
+   "level": "A2",
+   "text": "Le film commence dans dix minutes.",
+   "translations": {
+    "en": [
+     "The film starts in ten minutes.",
+     "The movie starts in ten minutes."
+    ],
+    "sv": [
+     "Filmen börjar om tio minuter."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:80",
+   "target": "malade",
+   "level": "A2",
+   "text": "Elle est malade, elle reste au lit.",
+   "translations": {
+    "en": [
+     "She is ill, she is staying in bed.",
+     "She's sick, she's staying in bed."
+    ],
+    "sv": [
+     "Hon är sjuk, hon stannar i sängen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:81",
+   "target": "voyage",
+   "level": "A2",
+   "text": "Nous préparons notre voyage en Italie.",
+   "translations": {
+    "en": [
+     "We are preparing our trip to Italy.",
+     "We're planning our trip to Italy."
+    ],
+    "sv": [
+     "Vi förbereder vår resa till Italien."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:82",
+   "target": "acheter",
+   "level": "A2",
+   "text": "J'ai acheté des fruits au marché.",
+   "translations": {
+    "en": [
+     "I bought fruit at the market.",
+     "I bought some fruit at the market."
+    ],
+    "sv": [
+     "Jag köpte frukt på marknaden."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:83",
+   "target": "souvent",
+   "level": "A2",
+   "text": "Je mange souvent au restaurant avec ma famille.",
+   "translations": {
+    "en": [
+     "I often eat at the restaurant with my family.",
+     "I often eat out with my family."
+    ],
+    "sv": [
+     "Jag äter ofta på restaurang med min familj."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:84",
+   "target": "apprendre",
+   "level": "A2",
+   "text": "J'apprends le français depuis un an.",
+   "translations": {
+    "en": [
+     "I have been learning French for a year.",
+     "I've been learning French for one year."
+    ],
+    "sv": [
+     "Jag har lärt mig franska i ett år.",
+     "Jag har läst franska i ett år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:fr:85",
+   "target": "aider",
+   "level": "A2",
+   "text": "Tu peux m'aider à porter cette table ?",
+   "translations": {
+    "en": [
+     "Can you help me carry this table?"
+    ],
+    "sv": [
+     "Kan du hjälpa mig att bära det här bordet?"
+    ]
+   }
   }
  ]
 }
