@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useT, POS_LABEL, type Key } from '../lib/i18n';
-import { useSession } from '../lib/session';
+import { useSession, useSwitchLanguage } from '../lib/session';
+import { fill } from '../lib/fill';
+import { Icon, type IconName } from './kit';
 import { useUnread } from '../lib/notifications';
 import { Avatar, Mascot } from './art';
 import { flushQueue, queuedCount } from '../lib/api';
@@ -64,7 +66,7 @@ export function Spinner() {
 export function ErrorNote({ code, onRetry }: { code: string; onRetry?: () => void }) {
   const { t, err } = useT();
   return (
-    <div role="alert" className="flex items-center gap-3 rounded-2xl bg-white/70 p-4 ring-2 ring-bad/50">
+    <div role="alert" className="surface flex items-center gap-3 p-4">
       <Mascot mood="sad" size={48} />
       <p className="flex-1">{err(code)}</p>
       {onRetry && <button className="btn-quiet" onClick={onRetry}>{t('retry')}</button>}
@@ -72,34 +74,73 @@ export function ErrorNote({ code, onRetry }: { code: string; onRetry?: () => voi
   );
 }
 
-const NAV: { to: string; key: Key; icon: ReactNode }[] = [
-  { to: '/today', key: 'navToday', icon: <path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1.5 1.5M16.5 16.5 18 18M6 18l1.5-1.5M16.5 7.5 18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /> },
-  { to: '/practice', key: 'navPractice', icon: <path d="M3 8h13a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3zM7 8V5h13v3M8 13h7M8 16h4" /> },
-  { to: '/groups', key: 'navGroups', icon: <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c.6-.3 1.3-.5 2-.5 3 0 6 2 6 5" /> },
-  { to: '/words', key: 'navWords', icon: <path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1zM12 6v14" /> },
-  { to: '/progress', key: 'navStats', icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
+const NAV: { to: string; key: Key; icon: IconName; wide?: boolean }[] = [
+  { to: '/today', key: 'navToday', icon: 'sun' },
+  { to: '/practice', key: 'navPractice', icon: 'cards' },
+  { to: '/groups', key: 'navGroups', icon: 'people' },
+  { to: '/words', key: 'navWords', icon: 'book' },
+  // Phones reach Progress from Profile and from the week on Today; the sidebar has room for it.
+  { to: '/progress', key: 'navStats', icon: 'bars', wide: true },
 ];
 
 /** Bell with the number of unread notifications; opens the notification centre. */
-function Bell({ className = '' }: { className?: string }) {
+function Bell() {
   const { t } = useT();
   const { unread } = useUnread();
   return (
     <NavLink to="/notifications" aria-label={unread ? `${t('ntOpen')}, ${t('ntUnread').replace('{n}', String(unread))}` : t('ntOpen')}
-      className={({ isActive }) => `relative grid size-11 shrink-0 place-items-center rounded-full transition-colors ${isActive ? 'bg-accent text-accent-ink' : className}`}>
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4M12 3v2" /></svg>
-      {unread > 0 && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-xs font-bold leading-none text-white ring-2 ring-paper lg:ring-ink">{unread > 99 ? '99+' : unread}</span>}
+      className={({ isActive }) => `btn-icon relative ${isActive ? 'bg-accent text-accent-ink' : ''}`}>
+      <Icon name="bell" size={24} />
+      {unread > 0 && <span aria-hidden="true" className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-xs font-bold leading-none text-white ring-2 ring-paper">{unread > 99 ? '99+' : unread}</span>}
     </NavLink>
   );
 }
 
+/** Short enough for a phone's header; the full names stay everywhere else. */
+const SHORT: Record<string, { en: string; sv: string }> = { zh: { en: 'Mandarin', sv: 'Mandarin' } };
+const GLYPH: Record<string, string> = { zh: '中', ja: 'あ' };
+
 /**
- * App frame. `immersive` is the practice-session layout: no primary navigation (the session brings its own exit button),
- * no bottom padding reserved for the floating bar, and the bottom safe area respected instead.
+ * The one place to see and change the learning language. It sits in the header of every page that depends on it, looks the
+ * same everywhere, and always changes the same thing: the active language of the whole app.
  */
-export function Shell({ children, aside, immersive = false }: { children: ReactNode; aside?: ReactNode; immersive?: boolean }) {
+export function LangSwitch() {
+  const { t, lang: ui } = useT();
+  const { me } = useSession();
+  const change = useSwitchLanguage();
+  const nav = useNavigate();
+  const [said, setSaid] = useState('');
+  if (!me?.activeLang) return null;
+  const cur = me.activeLang;
+  const name = (l: string) => LANG_NAME[l]?.[ui] ?? l;
+  return (
+    <div className="relative min-w-0">
+      <label className="pick max-w-full gap-1.5 !px-1.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2">
+        <span aria-hidden="true" data-lang={cur} className={`grid size-8 shrink-0 place-items-center rounded-full bg-accent text-sm font-extrabold uppercase text-accent-ink ${GLYPH[cur] ? 'cjk' : ''}`}>{GLYPH[cur] ?? cur}</span>
+        <span aria-hidden="true" className="truncate">{SHORT[cur]?.[ui] ?? name(cur)}</span>
+        <Icon name="down" size={14} className="mr-1.5" weight={2.6} />
+        <select aria-label={t('lsLabel')} value={cur} className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+          onChange={(e) => { const l = e.target.value; if (l === '+') { e.target.value = cur; nav('/me/languages'); } else { void change(l); setSaid(fill(t('lsNow'), { lang: name(l) })); } }}>
+          {me.languages.map((l) => <option key={l.lang} value={l.lang}>{name(l.lang)} · {l.level}</option>)}
+          <option value="+">{t('lsManage')}</option>
+        </select>
+      </label>
+      <span role="status" className="sr-only">{said}</span>
+    </div>
+  );
+}
+
+/**
+ * App frame: a tab bar at the bottom on phones, a sidebar from `lg`. The header row holds the page title (or a way back),
+ * the language switcher on pages that follow the language, and the bell.
+ * `immersive` is a lesson or practice session: no navigation at all; the session brings its own way out.
+ */
+export function Shell({ children, title, back, lang = false, end, width = 'text', immersive = false }: {
+  children: ReactNode; title?: ReactNode; back?: { to: string; label: string }; lang?: boolean; end?: ReactNode; width?: 'text' | 'wide'; immersive?: boolean;
+}) {
   const { t } = useT();
   const { me } = useSession();
+  const { pathname } = useLocation();
   const [online, setOnline] = useState(navigator.onLine);
   const [synced, setSynced] = useState(0);
   useEffect(() => {
@@ -112,66 +153,68 @@ export function Shell({ children, aside, immersive = false }: { children: ReactN
     window.addEventListener('offline', off);
     return () => (window.removeEventListener('online', on), window.removeEventListener('offline', off));
   }, []);
-  const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `flex min-w-10 flex-col lg:flex-row items-center gap-1 lg:gap-3 rounded-full px-1.5 min-[360px]:px-3 py-2 lg:px-4 lg:py-3 text-[11px] min-[360px]:text-xs lg:text-base font-semibold transition-colors ${isActive ? 'bg-accent text-accent-ink' : 'text-white/80 hover:text-white'}`;
+  const status = (
+    <>
+      {!online && <p role="status" className="mb-4 rounded-2xl bg-ink px-4 py-3 text-sm text-white">{t('offline')}</p>}
+      {synced > 0 && <p role="status" className="mb-4 rounded-2xl bg-accent px-4 py-3 text-sm text-accent-ink">{t('synced')}: {synced}</p>}
+    </>
+  );
+  if (immersive) return <main id="main" className="mx-auto min-h-dvh w-full max-w-[680px] px-[max(1rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)]">{status}{children}</main>;
+
+  const tab = (active: boolean) => `group/tab flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl pb-1.5 pt-1.5 text-[min(0.75rem,3.5vw)] font-semibold lg:min-h-12 lg:flex-none lg:flex-row lg:gap-3 lg:rounded-full lg:px-3 lg:py-2 lg:text-base ${active ? 'text-ink lg:bg-accent lg:text-accent-ink' : 'text-ink-soft hover:text-ink lg:hover:bg-ink/5'}`;
+  const bubble = (active: boolean) => `grid h-8 w-full max-w-14 place-items-center rounded-full transition-colors lg:h-auto lg:w-auto lg:bg-transparent ${active ? 'bg-accent text-accent-ink' : ''}`;
+  const inProfile = pathname.startsWith('/me') || pathname === `/u/${me?.username}`;
   return (
-    <div className={`mx-auto flex min-h-dvh max-w-[1240px] gap-8 px-[max(1rem,env(safe-area-inset-left))] pt-[max(1.25rem,env(safe-area-inset-top))] lg:px-8 ${immersive ? 'pb-0' : 'pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-10'}`}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-ink">Skip to content</a>
-      {!immersive && <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:sticky lg:inset-auto lg:top-5 lg:h-[calc(100dvh-40px)] lg:w-56 lg:shrink-0">
-        <div className="flex items-center justify-around rounded-full bg-ink p-1.5 shadow-[0_8px_0_0_rgba(29,29,27,.15)] lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-[32px] lg:p-3">
-          <div className="mb-6 hidden items-center justify-between pl-4 pr-1 pt-1 lg:flex">
-            <NavLink to="/today" className="text-2xl font-extrabold tracking-tight text-white">{t('appName')}</NavLink>
-            <Bell className="text-white/80 hover:text-white" />
+    <div className="mx-auto flex min-h-dvh max-w-[1280px] px-[max(1rem,env(safe-area-inset-left))] pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 lg:gap-10 lg:px-8 lg:pb-12 lg:pt-6">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-ink">{t('skip')}</a>
+      <nav aria-label={t('mainNav')} className="tabbar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:sticky lg:inset-auto lg:top-6 lg:h-[calc(100dvh-3rem)] lg:w-48 lg:shrink-0 lg:border-0 lg:bg-transparent lg:pb-0">
+        <div className="mx-auto flex max-w-[34rem] px-1 pt-1 lg:h-full lg:flex-col lg:gap-1 lg:p-0">
+          <div className="mb-5 hidden items-center justify-between pl-3 lg:flex">
+            <NavLink to="/today" className="text-2xl font-extrabold tracking-tight">{t('appName')}</NavLink>
+            <Bell />
           </div>
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={linkCls}>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{n.icon}</svg>
-              {t(n.key)}
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => `${tab(isActive)} ${n.wide ? 'max-lg:hidden' : ''}`}>
+              {({ isActive }) => <><span className={bubble(isActive)}><Icon name={n.icon} /></span>{t(n.key)}</>}
             </NavLink>
           ))}
-          <NavLink to="/me" className={(s) => `${linkCls(s)} lg:mt-auto`}>
-            <Avatar avatar={me?.avatar} color={me?.avatarColor} size={24} title="" />
-            {t('navMe')}
+          <NavLink to="/me" className={`${tab(inProfile)} lg:mt-auto`} aria-current={inProfile ? 'page' : undefined}>
+            <span className={`${bubble(inProfile)} ${pathname === '/progress' ? 'max-lg:bg-accent' : ''}`}><Avatar avatar={me?.avatar} color={me?.avatarColor} size={26} title="" /></span>
+            {t('navProfile')}
           </NavLink>
         </div>
-      </nav>}
-      <main id="main" className="min-w-0 flex-1">
-        {!immersive && (
-          <div className="-mt-2 mb-2 flex items-center justify-between lg:hidden">
-            <NavLink to="/today" className="text-xl font-extrabold tracking-tight">{t('appName')}</NavLink>
-            <Bell className="hover:bg-paper-deep" />
-          </div>
-        )}
-        {!online && <p role="status" className="mb-4 rounded-2xl bg-ink px-4 py-3 text-sm text-white">{t('offline')}</p>}
-        {synced > 0 && <p role="status" className="mb-4 rounded-2xl bg-accent px-4 py-3 text-sm">{t('synced')}: {synced}</p>}
-        <div className="flex gap-8">
-          <div className="mx-auto w-full min-w-0 max-w-[680px]">{children}</div>
-          {aside && <aside className="hidden w-[320px] shrink-0 xl:block">{aside}</aside>}
-        </div>
+      </nav>
+      <main id="main" tabIndex={-1} className={`min-w-0 flex-1 ${width === 'text' ? 'max-w-[720px]' : ''}`}>
+        <header className="mb-3 flex min-h-12 flex-wrap items-center gap-1 lg:mb-6">
+          {back && <Link to={back.to} className="btn-icon -ml-2.5" aria-label={back.label}><Icon name="back" /></Link>}
+          <div className="min-w-[min(5.5rem,50%)] flex-1">{title && (typeof title === 'string' ? <h1 className="h1">{title}</h1> : title)}</div>
+          {end}
+          {lang && <LangSwitch />}
+          <span className="-mr-2 lg:hidden"><Bell /></span>
+        </header>
+        {status}
+        {children}
       </main>
     </div>
   );
 }
 
-export function PageTitle({ children, sub, art }: { children: ReactNode; sub?: ReactNode; art?: ReactNode }) {
-  return (
-    <header className="mb-6 flex items-end justify-between gap-4">
-      {/* min-w-0 lets the text column shrink; long names (no spaces, e.g. langt_anvandarnamn) wrap anywhere instead of widening the page */}
-      <div className="min-w-0 flex-1">
-        <h1 className="text-[clamp(2rem,8.5vw,2.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em] [font-stretch:90%] [overflow-wrap:anywhere]">{children}</h1>
-        {sub && <p className="mt-2 text-ink-soft [overflow-wrap:anywhere]">{sub}</p>}
-      </div>
-      {art && <div className="shrink-0">{art}</div>}
-    </header>
-  );
-}
-
+/** One of a few: radio semantics with arrow keys, equal widths, never wider than its container. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = options.findIndex((o) => o.value === value);
+    onChange(options[(i + d + options.length) % options.length].value);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
+  };
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full bg-white/60 p-1 ring-1 ring-line">
+    <div ref={ref} role="radiogroup" aria-label={label} onKeyDown={onKey} className="flex max-w-full flex-wrap gap-1 rounded-[1.5rem] bg-paper-deep p-1 sm:inline-flex">
       {options.map((o) => (
-        <button key={o.value} role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${value === o.value ? 'bg-ink text-white' : 'hover:bg-paper-deep'}`}>
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} tabIndex={value === o.value ? 0 : -1} onClick={() => onChange(o.value)}
+          className={`min-h-10 flex-auto rounded-full px-4 py-2 text-sm font-semibold leading-tight transition-colors ${value === o.value ? 'bg-ink text-white' : 'hover:bg-white/70'}`}>
           {o.label}
         </button>
       ))}

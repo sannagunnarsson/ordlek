@@ -23,7 +23,7 @@ function Private({ children }: { children: ReactNode }) {
   const { me, loading } = useSession();
   const loc = useLocation();
   if (loading) return <Spinner />;
-  if (!me) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (!me) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   if (!me.onboarded && !loc.pathname.startsWith('/welcome') && !loc.pathname.startsWith('/join')) return <Navigate to="/welcome" replace />;
   return <>{children}</>;
 }
@@ -47,6 +47,7 @@ export function App() {
         <Route path="/progress" element={<Private><Progress /></Private>} />
         <Route path="/notifications" element={<Private><Notifications /></Private>} />
         <Route path="/me" element={<Private><Me /></Private>} />
+        <Route path="/me/:section" element={<Private><Me /></Private>} />
         <Route path="/u/:username" element={<Private><Profile /></Private>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

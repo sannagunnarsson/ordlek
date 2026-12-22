@@ -63,15 +63,15 @@ export function AddToCollection({ vocabId, lang, buttonClass = 'btn-ghost', onDo
     <div className="min-w-0">
       <button type="button" className={buttonClass} aria-expanded={open} aria-controls={`${uid}-panel`} onClick={toggle}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 10v6M9 13h6" /></svg>
-        {t('dictAddCollection')}
+        {t('wdSave')}
       </button>
       {open && (
-        <div id={`${uid}-panel`} role="group" aria-label={t('collTitle')} className="mt-2 w-full space-y-2 rounded-2xl bg-white p-3 ring-1 ring-line sm:min-w-[16rem]">
+        <div id={`${uid}-panel`} role="group" aria-label={t('collTitle')} className="mt-2 w-full space-y-2 well p-4 sm:min-w-[16rem]">
           {list === null ? <p className="text-sm text-ink-soft">{t('loading')}</p> : list.length === 0 ? <p className="text-sm text-ink-soft">{t('collNone')}</p> : (
             <ul className="flex flex-wrap gap-2">
               {list.map((c) => (
                 <li key={c.id}>
-                  <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-line hover:ring-ink disabled:opacity-60" onClick={() => addTo(c)}>
+                  <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-ink/25 hover:ring-ink disabled:opacity-60" onClick={() => addTo(c)}>
                     {c.name} <span className="text-ink-soft">{c.n}</span>
                   </button>
                 </li>

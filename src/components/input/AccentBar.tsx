@@ -48,23 +48,23 @@ export function AccentBar({ lang, onInsert, disabled, className = '' }: { lang: 
   // Keep focus (and the on-screen keyboard) in the text field. Capitals work like Shift: one letter, then off.
   const keep = (e: { preventDefault: () => void }) => e.preventDefault();
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-soft ring-1 ring-line hover:ring-ink"
+    <div className={`flex items-center gap-1.5 ${className}`}>
+      <button type="button" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-soft ring-1 ring-line hover:ring-ink"
         aria-expanded={open} aria-controls={id} onPointerDown={keep} onClick={toggle}>
         <span aria-hidden lang={lang}>{chars.slice(0, 2).join('')}</span>
         {open ? t('accentHide') : t('accentShow')}
       </button>
       {open && (
-        <div id={id} role="group" aria-label={t('accentBar')} className="flex flex-wrap gap-1.5">
+        <div id={id} role="group" aria-label={t('accentBar')} className="scroll-fade -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-3 py-1">
           {shown.map((c) => (
             <button key={c} type="button" lang={lang} disabled={disabled}
-              className="min-h-11 min-w-11 rounded-xl bg-white text-lg font-semibold ring-1 ring-line hover:ring-ink disabled:opacity-40"
+              className="min-h-11 min-w-11 shrink-0 rounded-xl bg-white text-lg font-semibold ring-1 ring-line hover:ring-ink disabled:opacity-40"
               aria-label={fill(t('accentInsert'), { char: c })} onPointerDown={keep} onClick={() => (onInsert(c), setCaps(false))}>
               {c}
             </button>
           ))}
           <button type="button" aria-pressed={caps} disabled={disabled}
-            className={`min-h-11 rounded-xl px-2.5 text-sm font-bold ring-1 ${caps ? 'bg-ink text-paper ring-ink' : 'bg-white ring-line hover:ring-ink'}`}
+            className={`min-h-11 shrink-0 rounded-xl px-2.5 text-sm font-bold ring-1 ${caps ? 'bg-ink text-paper ring-ink' : 'bg-white ring-line hover:ring-ink'}`}
             onPointerDown={keep} onClick={() => setCaps(!caps)}>
             <span aria-hidden>⇧ </span>{t('accentCaps')}
           </button>

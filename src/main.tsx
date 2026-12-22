@@ -4,6 +4,11 @@ import { BrowserRouter } from 'react-router';
 import './styles.css';
 import { SessionProvider } from './lib/session';
 import { App } from './App';
+import { watchViewport } from './lib/viewport';
+import { clearDrafts } from './lib/draft';
+
+watchViewport();
+clearDrafts(true);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

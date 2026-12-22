@@ -9,7 +9,7 @@ function Choice({ name, value, checked, disabled, onChange, children, sub }: { n
   return (
     <label className={`relative block ${disabled ? 'opacity-40' : 'cursor-pointer'}`}>
       <input type="radio" name={name} value={value} checked={checked} disabled={disabled} onChange={() => onChange(value)} className="peer sr-only" />
-      <span className="flex min-h-12 flex-col justify-center rounded-2xl bg-white/70 px-3 py-2 ring-2 ring-ink/30 peer-checked:bg-ink peer-checked:text-paper peer-checked:ring-ink peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
+      <span className="flex min-h-12 flex-col justify-center rounded-2xl bg-paper px-3 py-2 peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
         <span className="font-semibold leading-tight">{children}</span>
         {sub && <span className="text-xs opacity-75">{sub}</span>}
       </span>
@@ -94,7 +94,7 @@ export function Setup({ lang, ov, preset, starting, error, onStart, onClearPrese
   return (
     <div className="space-y-6">
       {selected ? (
-        <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+        <div className="well flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="font-semibold">{fill(t('prSelected'), { n: n(selected.length, 'word') })}</p>
           <button type="button" className="btn-quiet" onClick={onClearPreset}>{t('prClearSelection')}</button>
         </div>

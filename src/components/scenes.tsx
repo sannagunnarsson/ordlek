@@ -437,7 +437,7 @@ export function LangScene({ lang, className = '', children }: { lang: string; cl
   const Scene = SCENES[key];
   const art = assetFor('landscapes', lang);
   return (
-    <div data-lang={lang} className={`relative overflow-hidden rounded-[32px] ring-2 ring-ink ${className}`} style={{ background: INKS[key].sky }}>
+    <div data-lang={lang} className={`relative overflow-hidden ${className}`} style={{ background: INKS[key].sky }}>
       {art ? (
         // Finished artwork (public/illustrations/landscapes/). Bottom-anchored like the SVG, cropped at the sides.
         <img src={art.src} srcSet={art.src2x ? `${art.src} 1x, ${art.src2x} 2x` : undefined} width={art.width} height={art.height}

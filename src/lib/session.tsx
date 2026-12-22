@@ -44,8 +44,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
   useEffect(() => {
-    const lang = me?.activeLang ?? JSON.parse(localStorage.getItem('ordlek:me') ?? 'null')?.activeLang ?? 'sv';
+    const lang = me?.activeLang ?? JSON.parse(localStorage.getItem('ordlek:me') ?? 'null')?.activeLang ?? 'fr'; // logged out: Ordlek's lavender
     document.documentElement.dataset.lang = lang;
+    // The browser's own bars take the page colour, so the header has no seam.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--paper').trim());
     document.documentElement.lang = me?.uiLang ?? guessUi();
   }, [me?.activeLang, me?.uiLang]);
   return (
@@ -56,6 +58,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSession = () => useContext(Ctx);
+
+/** Changes the one language the whole app follows (Today, Practice, Words). Only ever called from a visible choice. */
+export function useSwitchLanguage() {
+  const { me, setMe } = useSession();
+  return useCallback(async (lang: string) => {
+    if (!me || lang === me.activeLang) return;
+    try {
+      const m = await api<Me>('/me', { method: 'PATCH', body: { activeLang: lang } });
+      setMe(m);
+      localStorage.setItem('ordlek:me', JSON.stringify({ uiLang: m.uiLang, activeLang: m.activeLang }));
+    } catch { /* stays on the current language; the switcher shows it */ }
+  }, [me, setMe]);
+}
 
 /** Small data hook: load on mount/deps, expose reload. */
 export function useApi<T>(path: string | null, deps: unknown[] = []) {

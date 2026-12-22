@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { api, ApiError } from '../../lib/api';
+import { Icon } from '../kit';
 import { ErrorNote } from '../ui';
 import { Flashcard } from './Flashcard';
 import { Build, Characters, Gap, Grammar, Listen, Match, Tones, Translate } from './Exercises';
@@ -51,12 +52,12 @@ export function Session({ session, onFinished, onQuit }: { session: SessionData;
   // Enter moves on from a result panel only through its own (focused) button; no global handler, so typing never skips ahead.
   const props = { item, lang: session.lang, submit, onNext: next, last: i + 1 >= total };
   return (
-    <section aria-labelledby="pr-progress" className="flex min-h-[calc(100dvh-1.25rem)] flex-col">
+    <section aria-labelledby="pr-progress" className="flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col">
       {/* Session header: stays in view; the exit button is always reachable (the primary navigation is hidden during a session) */}
-      <div className="sticky top-0 z-30 -mx-4 bg-paper/95 px-4 pb-3 pt-[max(0.25rem,env(safe-area-inset-top))] backdrop-blur">
+      <div className="sticky top-0 z-30 -mx-4 bg-paper px-4 pb-3 pt-2">
         <div className="flex items-center gap-3">
-          <button type="button" className="btn-ghost size-11 shrink-0 !p-0" aria-label={t('prExit')} title={t('prExitHelp')} onClick={() => void finish()}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <button type="button" className="btn-icon -ml-2" aria-label={t('prExit')} title={t('prExitHelp')} onClick={() => void finish()}>
+            <Icon name="close" />
           </button>
           <div className="min-w-0 flex-1">
             <h1 id="pr-progress" ref={heading} tabIndex={-1} className="text-sm font-semibold text-ink-soft">{fill(t('prQuestion'), { i: i + 1, n: total })}{session.replay ? ` · ${t('prUntimed')}` : ''}</h1>

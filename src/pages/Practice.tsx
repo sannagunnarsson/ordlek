@@ -2,8 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
-import { Mascot } from '../components/art';
-import { PageTitle, Shell } from '../components/ui';
+import { Shell } from '../components/ui';
+import { useSession } from '../lib/session';
+import { Solo } from '../components/practice/Solo';
 import { Home } from '../components/practice/Home';
 import type { Preset } from '../components/practice/Setup';
 import { Session } from '../components/practice/Session';
@@ -16,6 +17,7 @@ type Phase = { name: 'setup' } | { name: 'run'; session: SessionData; options: O
 /** /practice — Öva. Query: ?words=id,id (practise selected words), ?source=due|difficult|favorites|…, ?mode=flashcards|… */
 export default function Practice() {
   const { t } = useT();
+  const { me } = useSession();
   const [params, setParams] = useSearchParams();
   const [phase, setPhase] = useState<Phase>({ name: 'setup' });
   const [starting, setStarting] = useState(false);
@@ -50,15 +52,17 @@ export default function Practice() {
 
   const toSetup = useCallback(() => { setPhase({ name: 'setup' }); setSetupKey((k) => k + 1); }, []);
 
-  const running = phase.name === 'run';
   const repeatMistakes = (data: FinishData, o: Options) => void start({ ...o, lang: data.lang, source: 'words', vocabIds: data.mistakeIds, mode: o.mode === 'review' ? 'flashcards' : o.mode, size: Math.min(30, Math.max(5, data.mistakeIds.length)), replay: true });
 
+  const lang = me?.activeLang ?? 'fr';
+  if (params.get('view') === 'sentences') return <Shell title={t('pcSentence')} back={{ to: '/practice', label: t('prTitle') }} lang><Solo key={lang} lang={lang} /></Shell>;
+  if (phase.name === 'setup') return (
+    <Shell title={t('prTitle')} lang width="wide">
+      <Home key={`${setupKey}:${lang}`} preset={preset} starting={starting} error={error} onStart={start} onClearPreset={() => setParams({}, { replace: true })} />
+    </Shell>
+  );
   return (
-    <Shell immersive={running}>
-      {!running && <PageTitle art={<Mascot mood="happy" size={72} />}>{t('prTitle')}</PageTitle>}
-      {phase.name === 'setup' && (
-        <Home key={setupKey} preset={preset} starting={starting} error={error} onStart={start} onClearPreset={() => setParams({}, { replace: true })} />
-      )}
+    <Shell immersive>
       {phase.name === 'run' && <Session session={phase.session} onQuit={toSetup} onFinished={(data) => { setPhase({ name: 'done', data, options: phase.options }); window.scrollTo({ top: 0 }); }} />}
       {phase.name === 'done' && (
         <Summary

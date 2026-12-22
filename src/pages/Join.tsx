@@ -24,17 +24,17 @@ export default function Join() {
     }
   }
   return (
-    <div className="mx-auto grid min-h-dvh max-w-[460px] content-center px-5 py-10 text-center">
+    <main className="mx-auto grid min-h-dvh max-w-[460px] content-center px-5 py-10 text-center">
       <Mascot mood="wave" size={110} className="mx-auto" />
       {error && <div className="mt-6"><ErrorNote code={error.status === 404 ? 'invalid_invite' : error.code} /></div>}
       {!data && !error && <Spinner />}
       {data && (
         <>
           <p className="mt-6 text-ink-soft">{t('inviteFrom')}</p>
-          <h1 className="text-5xl font-extrabold tracking-tight">{data.name}</h1>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{data.name}</h1>
           <p className="mt-2 text-ink-soft">{fill(t('gMembersOf'), { n: data.members, max: data.maxMembers })}{data.lang ? ` · ${langName(data.lang, ui)}` : ''}</p>
           {me ? (
-            <button className="btn-ink mx-auto mt-8 px-8 py-4 text-lg" onClick={join} disabled={data.members >= data.maxMembers}>{t('joinThisGroup')}</button>
+            <button className="btn-ink mx-auto mt-8 min-h-14 px-10 text-lg" onClick={join} disabled={data.members >= data.maxMembers}>{t('joinThisGroup')}</button>
           ) : (
             <div className="mt-8 flex justify-center gap-3">
               <Link className="btn-ink" to={`/signup?next=/join/${code}`}>{t('getStarted')}</Link>
@@ -45,6 +45,6 @@ export default function Join() {
           {fail && <p role="alert" className="mt-4 text-bad">{gerr(fail)}</p>}
         </>
       )}
-    </div>
+    </main>
   );
 }

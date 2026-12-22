@@ -5,6 +5,7 @@ import * as lexiconStrings from './i18n/lexicon';
 import * as groupsStrings from './i18n/groups';
 import * as languagesStrings from './i18n/languages';
 import * as notificationStrings from './i18n/notifications';
+import * as designStrings from './i18n/design';
 
 const en = {
   ...practiceStrings.en,
@@ -13,6 +14,7 @@ const en = {
   ...groupsStrings.en,
   ...languagesStrings.en,
   ...notificationStrings.en,
+  ...designStrings.en,
   appName: 'Ordlek',
   tagline: 'Three words a day. One sentence. A friend who has to figure it out.',
   landingBody: 'Learn {languages} with words chosen from real frequency lists. Then write a sentence with one of them and send it to a friend to translate. Stump them and you win the point.',
@@ -79,7 +81,7 @@ const en = {
   submitSentence: 'Send sentence',
   wordFound: 'Your word is in there',
   wordMissing: 'We can’t find the word in your sentence. Check the spelling or form — you can still send it.',
-  grammarUnavailable: 'Grammar feedback needs an AI provider, and none is set up. You can still send your sentence.',
+  grammarUnavailable: 'Grammar help isn’t available right now. You can still send your sentence.',
   grammarQuota: 'You’ve used today’s grammar checks.',
   grammarError: 'Grammar check failed. Try again or send as is.',
   noIssues: 'No grammar issues found.',
@@ -350,6 +352,7 @@ const sv: Record<Key, string> = {
   ...groupsStrings.sv,
   ...languagesStrings.sv,
   ...notificationStrings.sv,
+  ...designStrings.sv,
   appName: 'Ordlek',
   tagline: 'Tre ord om dagen. En mening. En vän som måste lista ut den.',
   landingBody: 'Lär dig {languages} med ord valda från riktiga frekvenslistor. Skriv sedan en mening med ett av dem och skicka den till en vän som ska översätta. Går hen bet får du poängen.',
@@ -357,7 +360,7 @@ const sv: Record<Key, string> = {
   username: 'Användarnamn', email: 'E-post', password: 'Lösenord', usernameOrEmail: 'Användarnamn eller e-post',
   createAccount: 'Skapa konto', haveAccount: 'Har du redan ett konto?', noAccount: 'Ny här?',
   passwordHint: 'Minst 8 tecken.', usernameHint: '3–24 bokstäver, siffror eller _. Vänner hittar dig med det namnet.',
-  navToday: 'Idag', navGroups: 'Grupper', navWords: 'Ordbok', navStats: 'Framsteg', navMe: 'Jag',
+  navToday: 'Idag', navGroups: 'Grupper', navWords: 'Ord', navStats: 'Framsteg', navMe: 'Jag',
   onbWhich: 'Vilket språk lär du dig?',
   onbLevel: 'Var börjar du?',
   onbLevelHelp: 'Välj din nivå eller gör ett tvåminuterstest så föreslår vi en. Du kan ändra när som helst.',

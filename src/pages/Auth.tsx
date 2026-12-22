@@ -36,16 +36,16 @@ export function Auth({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   return (
-    <div className="mx-auto grid min-h-dvh max-w-[440px] content-center px-5 py-10">
-      <Link to="/" className="mb-8 text-2xl font-extrabold tracking-tight">{t('appName')}</Link>
-      <Mascot mood={error ? 'sad' : 'wave'} size={88} />
-      <h1 className="mb-6 mt-4 text-4xl font-extrabold tracking-tight">{mode === 'signup' ? t('createAccount') : t('logIn')}</h1>
+    <main className="mx-auto grid min-h-dvh max-w-[440px] content-start px-5 pb-10 pt-[max(1rem,env(safe-area-inset-top))] sm:content-center">
+      <Link to="/" className="mb-4 inline-flex min-h-11 items-center text-2xl font-extrabold tracking-tight">{t('appName')}</Link>
+      <Mascot mood={error ? 'sad' : 'wave'} size={72} />
+      <h1 className="h1 mb-5 mt-3">{mode === 'signup' ? t('createAccount') : t('logIn')}</h1>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {mode === 'signup' ? (
           <>
             <div>
               <label className="label" htmlFor="username">{t('username')}</label>
-              <input id="username" className="field" autoComplete="username" value={form.username} onChange={set('username')} required pattern="[A-Za-z0-9_]{3,24}" aria-describedby="uh" />
+              <input id="username" className="field" autoComplete="username" autoCapitalize="none" spellCheck={false} value={form.username} onChange={set('username')} required pattern="[A-Za-z0-9_]{3,24}" aria-describedby="uh" />
               <p id="uh" className="mt-1 text-sm text-ink-soft">{t('usernameHint')}</p>
             </div>
             <div>
@@ -56,7 +56,7 @@ export function Auth({ mode }: { mode: 'login' | 'signup' }) {
         ) : (
           <div>
             <label className="label" htmlFor="login">{t('usernameOrEmail')}</label>
-            <input id="login" className="field" autoComplete="username" value={form.login} onChange={set('login')} required />
+            <input id="login" className="field" autoComplete="username" autoCapitalize="none" spellCheck={false} value={form.login} onChange={set('login')} required />
           </div>
         )}
         <div>
@@ -65,7 +65,7 @@ export function Auth({ mode }: { mode: 'login' | 'signup' }) {
           {mode === 'signup' && <p id="ph" className="mt-1 text-sm text-ink-soft">{t('passwordHint')}</p>}
         </div>
         {error && <p role="alert" className="font-medium text-bad">{err(error)}</p>}
-        <button className="btn-ink w-full py-4 text-lg" disabled={busy}>{mode === 'signup' ? t('createAccount') : t('logIn')}</button>
+        <button className="btn-ink min-h-14 w-full text-lg" disabled={busy}>{mode === 'signup' ? t('createAccount') : t('logIn')}</button>
       </form>
       <p className="mt-6 text-ink-soft">
         {mode === 'signup' ? t('haveAccount') : t('noAccount')}{' '}
@@ -73,6 +73,6 @@ export function Auth({ mode }: { mode: 'login' | 'signup' }) {
           {mode === 'signup' ? t('logIn') : t('getStarted')}
         </Link>
       </p>
-    </div>
+    </main>
   );
 }

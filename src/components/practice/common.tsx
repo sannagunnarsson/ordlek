@@ -10,7 +10,7 @@ import { Headword } from '../ui';
 import { WordDetails, meanings, type Word } from '../play';
 import type { AnswerResult, Item } from './types';
 
-export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+export { fill } from '../../lib/fill';
 
 // --- speech (free: the browser's own speechSynthesis; hidden when the device has no voice for the language) ---------------
 // Language codes are BCP-47 primary subtags, so every code in shared/languages.ts works without a map.
@@ -36,6 +36,18 @@ export function useVoice(lang: string) {
     speechSynthesis.speak(u);
   }, [lang, supported]);
   return { has, speak };
+}
+
+/** Round, icon only: for the word on an ink ticket. */
+export function SpeakIcon({ text, lang, className = '' }: { text: string; lang: string; className?: string }) {
+  const { t } = useT();
+  const { has, speak } = useVoice(lang);
+  if (!has) return null;
+  return (
+    <button type="button" className={`btn-icon ${className}`} aria-label={t('prListen')} onClick={() => speak(text)}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>
+    </button>
+  );
 }
 
 export function SpeakButton({ text, lang, label }: { text: string; lang: string; label?: string }) {
@@ -134,8 +146,8 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
   const [mark, title] = review ? ['≈', t('evReviewTitle')] : near ? ['≈', t('evNear')] : !result.correct ? ['✗', t('prWrong')] : verdict === 'almost' ? ['≈', t('evAlmost')] : ['✓', t('prRight')];
   const canReport = Boolean(w && result.submitted && result.exercise && !result.wrong && !result.correct);
   return (
-    <div ref={ref} role="status" aria-live="polite" className={`anim-pop mt-5 rounded-[var(--radius-chunk)] p-4 ring-2 ${review || near ? 'bg-paper-deep ring-line' : result.correct ? 'bg-good/10 ring-good/60' : 'bg-bad/10 ring-bad/50'}`}>
-      <p className="flex items-center gap-2 text-lg font-extrabold"><span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-base text-white ${review || near ? 'bg-ink-soft' : result.correct ? 'bg-good' : 'bg-bad anim-wobble'}`}>{mark}</span>{title}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
+    <div ref={ref} role="status" aria-live="polite" className={`anim-pop mt-5 rounded-[1.375rem] p-5 ${review || near ? 'bg-accent/30' : result.correct ? 'bg-good/12' : 'bg-bad/8'}`}>
+      <p className="flex items-center gap-2 text-lg font-extrabold"><span aria-hidden="true" className={`grid size-7 place-items-center rounded-full text-base text-white ${review || near ? 'bg-ink' : result.correct ? 'bg-good' : 'bg-bad'}`}>{mark}</span>{title}{result.total && result.total > 1 ? ` · ${result.right}/${result.total}` : ''}</p>
       {note && <p className="mt-1 text-sm text-ink-soft">{note}</p>}
       <EvaluationExamples ev={result.evaluation} lang={lang} />
       {!result.correct && result.expected && w && !result.wrong && <p className="mt-1">{t('prAnswerWas')}: <b lang={/[\u3000-\u9fff]/.test(result.expected) ? lang : undefined}>{result.expected}</b></p>}
@@ -152,14 +164,14 @@ export function Feedback({ result, onNext, last, lang }: { result: AnswerResult;
         </details>
       )}
       {canReport && w && <ReportEvaluation vocabId={w.id} exercise={result.exercise!} answer={result.submitted!} verdict={verdict ?? 'incorrect'} />}
-      <button ref={btn} type="button" className="btn-ink mt-4 w-full" onClick={onNext}>{last ? t('prFinish') : t('prNext')}</button>
+      <button ref={btn} type="button" className="btn-ink mt-4 min-h-13 w-full" onClick={onNext}>{last ? t('prFinish') : t('prNext')}</button>
     </div>
   );
 }
 
 export function Prompt({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className="ticket px-6 pb-8 pt-6 text-center">
+    <div className="ticket on-ink px-6 pb-8 pt-6 text-center">
       {label && <p className="mb-2 text-sm text-white/70">{label}</p>}
       {children}
     </div>

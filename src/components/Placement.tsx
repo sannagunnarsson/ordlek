@@ -3,6 +3,7 @@ import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi } from '../lib/session';
 import { ErrorNote, Headword, Spinner, isCjk } from './ui';
+import { Meter } from './kit';
 
 interface Item { id: string; lemma: string; reading: string | null; pos: string; level: string }
 
@@ -36,12 +37,12 @@ export function Placement({ lang, onResult }: { lang: string; onResult: (level: 
     e.preventDefault();
     // Three or more blanks on a level: they've found their edge, stop here.
     if (page + 1 >= levels.length || blanks >= 3) void finish();
-    else setPage(page + 1);
+    else { setPage(page + 1); window.scrollTo(0, 0); }
   }
 
   if (result)
     return (
-      <div className="ticket px-6 py-8 text-white">
+      <div className="ticket on-ink px-6 py-8 text-white">
         <p className="text-white/70">{t('placementResult')}</p>
         <p className="text-7xl font-extrabold text-accent">{result}</p>
         <button className="btn-accent mt-6" onClick={() => onResult(result)}>{t('useLevel')}</button>
@@ -51,20 +52,17 @@ export function Placement({ lang, onResult }: { lang: string; onResult: (level: 
   return (
     <form onSubmit={next} className="space-y-4">
       <p className="text-ink-soft">{t('placementIntro')}</p>
-      <div className="flex gap-1" aria-hidden="true">
-        {levels.map((l, i) => <span key={l} className={`h-2 flex-1 rounded-full ${i <= page ? 'bg-ink' : 'bg-paper-deep'}`} />)}
-      </div>
-      <p className="text-sm text-ink-soft">{levels[page]} · {page + 1} {t('of')} {levels.length}</p>
+      <div className="flex items-center gap-3"><Meter value={page + 1} max={levels.length} label={t('takePlacement')} className="flex-1" /><span className="meta">{page + 1} {t('of')} {levels.length}</span></div>
       {items.map((i) => (
-        <div key={i.id} className="flex items-center gap-4 rounded-[22px] bg-white p-3 pl-5 ring-1 ring-line">
+        <div key={i.id} className="flex items-center gap-4 surface p-3 pl-5">
           <label htmlFor={`p-${i.id}`} className={`w-28 shrink-0 text-2xl font-bold ${isCjk(lang) ? 'cjk' : ''}`}>
-            <Headword lemma={i.lemma} reading={lang === 'ja' ? i.reading : i.reading} lang={lang} />
+            <Headword lemma={i.lemma} reading={i.reading} lang={lang} />
           </label>
           <input id={`p-${i.id}`} className="field py-2 text-base" autoComplete="off" value={answers[i.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [i.id]: e.target.value })} maxLength={100} />
         </div>
       ))}
       {fail && <p role="alert" className="text-bad">{err(fail)}</p>}
-      <button className="btn-ink" disabled={busy}>{t('continue')}</button>
+      <button className="btn-ink min-h-14 w-full text-lg" disabled={busy}>{t('continue')}</button>
     </form>
   );
 }

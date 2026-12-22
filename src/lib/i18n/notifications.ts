@@ -60,7 +60,7 @@ export const en = {
   inBannerTitle: 'Get Ordlek on your phone', inBannerBody: 'Add Ordlek to your home screen for quick access and notifications.',
   inPushTitle: 'Do you want notifications?', inPushWaitTitle: 'Want to know when your opponent answers?',
   inPushBody: 'Challenges, answers and results, even when Ordlek is closed. You choose which ones, and can turn them off at any time.',
-  inPushDone: 'Send a test to see that it works, or choose what you want to hear about.', inPushNo: 'No problem. You can turn them on later under Me.',
+  inPushDone: 'Send a test to see that it works, or choose what you want to hear about.', inPushNo: 'No problem. You can turn them on later under Profile.',
   gdPastDay: 'Duel from {day}', gdToToday: 'Go to today’s duel',
 };
 export const sv: Record<keyof typeof en, string> = {
@@ -124,6 +124,6 @@ export const sv: Record<keyof typeof en, string> = {
   inBannerTitle: 'Ha Ordlek i telefonen', inBannerBody: 'Lägg Ordlek på hemskärmen för att komma åt det snabbt och få notiser.',
   inPushTitle: 'Vill du ha notiser?', inPushWaitTitle: 'Vill du veta när din motståndare svarar?',
   inPushBody: 'Utmaningar, svar och resultat, även när Ordlek är stängt. Du väljer vilka och kan stänga av dem när du vill.',
-  inPushDone: 'Skicka ett test för att se att det fungerar, eller välj vad du vill få veta.', inPushNo: 'Inga problem. Du kan slå på dem senare under Jag.',
+  inPushDone: 'Skicka ett test för att se att det fungerar, eller välj vad du vill få veta.', inPushNo: 'Inga problem. Du kan slå på dem senare under Profil.',
   gdPastDay: 'Duellen {day}', gdToToday: 'Till dagens duell',
 };

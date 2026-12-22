@@ -30,7 +30,7 @@ export function ReportsList({ path, help }: { path: string; help?: string }) {
       {data.reports.length === 0 && <p className="text-ink-soft">{path.includes('admin') ? t('grNone') : t('gmNoReports')}</p>}
       <ul className="space-y-2">
         {data.reports.map((r) => (
-          <li key={r.id} className="rounded-[22px] bg-white p-4 ring-1 ring-line">
+          <li key={r.id} className="surface p-4">
             <p className="text-sm text-ink-soft">
               <span className="chip mr-2">{t(`grType_${r.type}` as 'grType_user')}</span>{r.groupName} · <time dateTime={r.at}>{timeAgo(r.at, lang)}</time> · {fill(t('grBy'), { name: r.reporter })}
             </p>

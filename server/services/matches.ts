@@ -336,6 +336,7 @@ export async function exchangeView(q: Q, viewerId: string, link: LinkRow, viewer
   ]);
   return {
     matchId: link.match_id,
+    lang: link.lang,
     author,
     translator,
     role: isAuthor ? 'author' : isTranslator ? 'translator' : 'spectator',
