@@ -10,13 +10,35 @@ export function stripDiacritics(s: string): string {
   return s.normalize('NFKD').replace(/\p{M}+/gu, '');
 }
 
+// Contractions and spellings that mean the same, applied to the answer and the translations alike.
+const EN_EQUIVALENTS: [RegExp, string][] = [
+  [/\bcan(?:'t|not|t)\b/g, 'can not'], [/\bwon'?t\b/g, 'will not'], [/\b(do|does|did|is|are|was|were|has|have|had|would|could|should)(?:n't|nt)\b/g, '$1 not'],
+  [/\bi'?m\b/g, 'i am'], [/\b(you|we|they)'re\b/g, '$1 are'], [/\b(it|he|she|that|what|who|there|here|where|how)'s\b/g, '$1 is'], [/\blet's\b/g, 'let us'],
+  [/\b(i|you|he|she|it|we|they)'ll\b/g, '$1 will'], [/\b(i|you|we|they)'ve\b/g, '$1 have'], [/\b(i|you|he|she|we|they)'d\b/g, '$1 would'],
+  [/\bo\.? ?k\b\.?/g, 'okay'], [/\balright\b/g, 'all right'], [/\balot\b/g, 'a lot'],
+  // British and American spelling
+  [/\b(col|fav|neighb|hon|flav|lab|harb)our/g, '$1or'], [/\bgrey\b/g, 'gray'], [/\b(cent|theat|met|lit)re(s?)\b/g, '$1er$2'], [/\bmum(my)?\b/g, 'mom$1'], [/\b(real|organ|recogn|apolog)is(e|es|ed|ing)\b/g, '$1iz$2'],
+];
+const SV_EQUIVALENTS: [RegExp, string][] = ([
+  ['nån', 'någon'], ['nåt|nånting|någonting', 'något'], ['sån', 'sådan'], ['sånt', 'sådant'], ['mej', 'mig'], ['dej', 'dig'], ['sej', 'sig'], ['skall', 'ska'], ['ok|okay', 'okej'],
+  ['imorgon', 'i morgon'], ['idag', 'i dag'], ['igår', 'i går'], ['ikväll', 'i kväll'], ['imorse', 'i morse'], ['inatt', 'i natt'], ['iår', 'i år'],
+] as [string, string][]).map(([from, to]) => [new RegExp(`(?<!\\p{L})(?:${from})(?!\\p{L})`, 'gu'), to]);
+
+/**
+ * Case, spacing, punctuation, a leading article or infinitive marker, contractions and spelling variants do not matter.
+ * Accents are dropped in English ("café"), but å, ä and ö are letters of their own in Swedish: "har" is not "här".
+ */
 export function normalizeAnswer(raw: string, lang: TranslationLang): string {
-  let s = stripDiacritics(raw.toLowerCase())
-    .replace(/\([^)]*\)/g, ' ') // parenthetical notes
+  let s = raw.normalize('NFC').toLowerCase().replace(/[’‘´`]/g, "'");
+  s = lang === 'sv' ? s.replace(/[^åäö]+/gu, stripDiacritics) : stripDiacritics(s);
+  s = s.replace(/\([^)]*\)/g, ' '); // parenthetical notes
+  if (lang === 'en') for (const [re, to] of EN_EQUIVALENTS) s = s.replace(re, to);
+  s = s
     .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
     .replace(/[-']/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  if (lang === 'sv') for (const [re, to] of SV_EQUIVALENTS) s = s.replace(re, to);
   // strip one leading article / infinitive marker, e.g. "to eat" ≈ "eat"
   for (const w of LEADING_WORDS[lang]) {
     if (s.startsWith(w + ' ')) {
@@ -134,17 +156,21 @@ export function findWordInSentence(lang: LangCode, sentence: string, w: WordForm
 // "to of a file" or "house family)". The rules are generic: no per-word special cases.
 const GLOSS_STOP_START = new Set(['especially', 'usually', 'often', 'typically', 'generally', 'mainly', 'chiefly', 'particularly', 'including', 'such', 'or', 'and', 'but', 'of', 'for', 'with', 'by', 'as', 'than', 'the', 'a', 'an', 'which', 'that', 'who', 'whom', 'whose', 'to', 'in', 'on', 'at', 'from', 'into', 'etc', 'either', 'neither']);
 const GLOSS_PREP = new Set(['of', 'for', 'with', 'by', 'to', 'in', 'on', 'at', 'from', 'into', 'as']);
-const GLOSS_JARGON = /\b(passive voice|active voice|reflexive voice|(definite|indefinite|partitive) article|(past|present|future|perfect|pluperfect) tense|perfect aspect|auxiliary|subjunctive|infinitive|participle|copula|copular|conjugat\w*|inflect\w*|clitic|enclitic|pronominal|grammatical|used to form|indicates?|synonym of|form of|first[- ]person|second[- ]person|third[- ]person)\b/i;
+const GLOSS_JARGON = /\b(passive voice|active voice|reflexive voice|(definite|indefinite|partitive) article|(past|present|future|perfect|pluperfect) tense|perfect aspect|auxiliary|subjunctive|infinitive|participle|copula|copular|conjugat\w*|inflect\w*|clitic|enclitic|pronominal|grammatical|used to form|indicates?|synonym of|form of|nominative|accusative|dative|genitive|vocative|first[- ]person|second[- ]person|third[- ]person)\b/i;
 const GLOSS_MODAL = /^to\s+(must|can|could|shall|should|will|would|may|might|ought)\b/i;
+// Pieces of a usage note that was cut at its commas ("mostly with voilà", "accusative or dative", "number 50",
+// "or what's expected", "sentence or common belief"). They read as translations but are not.
+const GLOSS_NOTE = /^(mostly|usually|often|only|always) with\b|^followed by\b|^functions?\b.*\b(as|similarly)\b|^(to )?express(es)?\b.*\b(surprise|amazement|emotion|doubt|disgust)\b|^emphasi[sz]es?\b|\barabic numerals?\b|^number \d+$|\bspelling of\b|\bfiller\b|^or (?!else\b|so\b|more\b|less\b|fewer\b|\()|^sentence or\b|^to compound of\b|^pl [a-z]|^translation for\b|^clipping of\b|^female equivalent of\b/i;
 const glossBalanced = (s: string) => (s.match(/\(/g) || []).length === (s.match(/\)/g) || []).length && (s.match(/\[/g) || []).length === (s.match(/\]/g) || []).length;
-export type GlossIssue = '' | 'empty' | 'unbalanced' | 'jargon' | 'fragment' | 'modal';
+export type GlossIssue = '' | 'empty' | 'unbalanced' | 'jargon' | 'fragment' | 'note' | 'modal';
 /** Why a single English gloss is unusable as a translation, or '' if it is fine. */
 export function glossIssue(g: string, pos?: string | null): GlossIssue {
   const s = String(g ?? '').trim();
   if (!s) return 'empty';
   if (!glossBalanced(s)) return 'unbalanced';
   if (GLOSS_JARGON.test(s)) return 'jargon';
-  if (/^(etc|e\.g|i\.e|cf)\.?$/i.test(s)) return 'fragment';
+  if (/^(etc|e\.g|i\.e|cf)\.?$/i.test(s) || /^["“”']+|["“”]\s|\.["”]$/.test(s)) return 'fragment';
+  if (GLOSS_NOTE.test(s) || (/^(masculine|feminine|neuter|singular|plural)$/i.test(s) && pos !== 'adjective' && pos !== 'noun')) return 'note';
   if (GLOSS_MODAL.test(s)) return 'modal';
   const body = s.replace(/^to\s+/i, '');
   const first = body.split(/\s+/)[0].toLowerCase();

@@ -17,7 +17,10 @@ const DIR = join(import.meta.dirname, '..', '..', 'data', 'sentences');
 
 export interface CatalogSentence {
   id: string; text: string; translations: Record<string, string[]>; pinyin?: string; ruby?: [string, string | null][];
-  words?: string[]; length?: number; grade?: Grade; source?: string; status?: string;
+  words?: string[]; length?: number; grade?: Grade;
+  /** words a beginner may not know yet, as lemmas; alternatives of one written form joined by | (first two levels only) */
+  rare?: string[];
+  source?: string; status?: string;
 }
 export interface CatalogExample { text: string; translations?: Record<string, string>; pinyin?: string; ruby?: [string, string | null][]; source: string }
 
@@ -32,7 +35,7 @@ function load(lang: string): LangData {
   const bank = existsSync(bankFile) ? (JSON.parse(readFileSync(bankFile, 'utf8')) as CatalogSentence[]) : [];
   const ex = existsSync(exFile) ? (JSON.parse(readFileSync(exFile, 'utf8')) as { grades: Record<string, number[]>; curated: Record<string, CatalogExample[]> }) : { grades: {}, curated: {} };
   const grades = new Map<string, Grade>();
-  for (const [text, [lv, unknown, len, clauses]] of Object.entries(ex.grades)) grades.set(text, { lv, unknown, len, clauses });
+  for (const [text, [lv, unknown, len, clauses, gram = 0, marked = 0]] of Object.entries(ex.grades)) grades.set(text, { lv, unknown, len, clauses, gram, marked });
   for (const s of bank) if (s.grade) grades.set(s.text, s.grade);
   d = { bank, byId: new Map(bank.map((s) => [s.id, s])), grades, curated: ex.curated };
   cache.set(lang, d);

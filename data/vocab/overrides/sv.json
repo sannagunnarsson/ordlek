@@ -1,0 +1,1994 @@
+{
+ "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
+ "sv:ett:numeral": {
+  "translations": {
+   "en": [
+    "one"
+   ]
+  }
+ },
+ "sv:ett:determiner": {
+  "translations": {
+   "en": [
+    "a",
+    "an",
+    "one"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "a",
+     "an",
+     "one"
+    ],
+    "note": {
+     "en": "Used before ett-words: ett hus. Other nouns take en: en bil.",
+     "sv": "Används före ett-ord: ett hus. Andra substantiv har en: en bil."
+    },
+    "examples": [
+     {
+      "text": "Jag har ett hus.",
+      "translation": {
+       "en": "I have a house.",
+       "sv": "Jag har ett hus."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:den:determiner": {
+  "translations": {
+   "en": [
+    "the",
+    "that",
+    "it"
+   ]
+  }
+ },
+ "sv:den:pronoun": {
+  "translations": {
+   "en": [
+    "it",
+    "that"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "it",
+     "that"
+    ],
+    "note": {
+     "en": "Used for en-words.",
+     "sv": "Används för en-ord."
+    },
+    "examples": [
+     {
+      "text": "Var är boken? Den är här.",
+      "translation": {
+       "en": "Where is the book? It's here.",
+       "sv": "Var är boken? Den är här."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:det:pronoun": {
+  "translations": {
+   "en": [
+    "it",
+    "that",
+    "there"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "it",
+     "that",
+     "there"
+    ],
+    "note": {
+     "en": "Used for ett-words, and as \"it\" in general sentences.",
+     "sv": "Används för ett-ord och i allmänna satser."
+    },
+    "examples": [
+     {
+      "text": "Det regnar.",
+      "translation": {
+       "en": "It's raining.",
+       "sv": "Det regnar."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:det:determiner": {
+  "translations": {
+   "en": [
+    "the",
+    "that",
+    "it"
+   ]
+  }
+ },
+ "sv:dess:pronoun": {
+  "translations": {
+   "en": [
+    "its"
+   ]
+  }
+ },
+ "sv:som:pronoun": {
+  "translations": {
+   "en": [
+    "who",
+    "which",
+    "that"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "who",
+     "which",
+     "that"
+    ],
+    "note": {
+     "en": "Refers back to a person or thing.",
+     "sv": "Syftar tillbaka på en person eller sak."
+    },
+    "examples": [
+     {
+      "text": "Jag har en vän som bor här.",
+      "translation": {
+       "en": "I have a friend who lives here.",
+       "sv": "Jag har en vän som bor här."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:som:conjunction": {
+  "translations": {
+   "en": [
+    "as",
+    "like"
+   ]
+  }
+ },
+ "sv:som:adverb": {
+  "translations": {
+   "en": [
+    "as",
+    "the most (som bäst)"
+   ]
+  }
+ },
+ "sv:att:conjunction": {
+  "translations": {
+   "en": [
+    "that",
+    "to"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "that"
+    ],
+    "note": {
+     "en": "Starts a clause after verbs such as säga, tro, veta.",
+     "sv": "Inleder en bisats efter verb som säga, tro, veta."
+    },
+    "examples": [
+     {
+      "text": "Jag vet att du är här.",
+      "translation": {
+       "en": "I know that you are here.",
+       "sv": "Jag vet att du är här."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "particle",
+    "en": [
+     "to"
+    ],
+    "note": {
+     "en": "att + infinitive: to do something. Often pronounced \"å\".",
+     "sv": "att + infinitiv. Uttalas ofta \"å\"."
+    },
+    "examples": [
+     {
+      "text": "Jag tycker om att läsa.",
+      "translation": {
+       "en": "I like to read.",
+       "sv": "Jag tycker om att läsa."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:men:conjunction": {
+  "translations": {
+   "en": [
+    "but"
+   ]
+  }
+ },
+ "sv:man:pronoun": {
+  "translations": {
+   "en": [
+    "you",
+    "one",
+    "people"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "you",
+     "one",
+     "people"
+    ],
+    "note": {
+     "en": "People in general, like \"you\" or \"one\".",
+     "sv": "Människor i allmänhet."
+    },
+    "examples": [
+     {
+      "text": "Här talar man svenska.",
+      "translation": {
+       "en": "People speak Swedish here.",
+       "sv": "Här talar man svenska."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:man:noun": {
+  "translations": {
+   "en": [
+    "man",
+    "husband"
+   ]
+  }
+ },
+ "sv:han:pronoun": {
+  "translations": {
+   "en": [
+    "he"
+   ]
+  }
+ },
+ "sv:hon:pronoun": {
+  "translations": {
+   "en": [
+    "she"
+   ]
+  }
+ },
+ "sv:sin:pronoun": {
+  "translations": {
+   "en": [
+    "his",
+    "her",
+    "its",
+    "their (own)"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "his",
+     "her",
+     "its",
+     "their (own)"
+    ],
+    "note": {
+     "en": "Refers back to the subject of the sentence. Otherwise: hans, hennes, deras.",
+     "sv": "Syftar tillbaka på subjektet. Annars: hans, hennes, deras."
+    },
+    "examples": [
+     {
+      "text": "Hon älskar sin hund.",
+      "translation": {
+       "en": "She loves her (own) dog.",
+       "sv": "Hon älskar sin hund."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:för:preposition": {
+  "translations": {
+   "en": [
+    "for",
+    "to"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "for",
+     "to"
+    ],
+    "note": {
+     "en": "för + noun: for or to somebody. för att + verb: in order to.",
+     "sv": "för + substantiv: till eller åt någon. för att + verb: anger syfte."
+    },
+    "examples": [
+     {
+      "text": "Tack för maten.",
+      "translation": {
+       "en": "Thanks for the food.",
+       "sv": "Tack för maten."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:för:adverb": {
+  "translations": {
+   "en": [
+    "too"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "too"
+    ],
+    "note": {
+     "en": "för + adjective: more than is good.",
+     "sv": "för + adjektiv: mer än vad som är bra."
+    },
+    "examples": [
+     {
+      "text": "Det är för dyrt.",
+      "translation": {
+       "en": "It's too expensive.",
+       "sv": "Det är för dyrt."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:med:preposition": {
+  "translations": {
+   "en": [
+    "with",
+    "by"
+   ]
+  }
+ },
+ "sv:med:adverb": {
+  "translations": {
+   "en": [
+    "too",
+    "also"
+   ]
+  }
+ },
+ "sv:till:preposition": {
+  "translations": {
+   "en": [
+    "to",
+    "for"
+   ]
+  }
+ },
+ "sv:mot:preposition": {
+  "translations": {
+   "en": [
+    "towards",
+    "against",
+    "to"
+   ]
+  }
+ },
+ "sv:vid:preposition": {
+  "translations": {
+   "en": [
+    "at",
+    "by",
+    "next to"
+   ]
+  }
+ },
+ "sv:när:adverb": {
+  "translations": {
+   "en": [
+    "when"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "when"
+    ],
+    "note": {
+     "en": "Used in questions and to join two clauses.",
+     "sv": "Används i frågor och för att binda ihop två satser."
+    },
+    "examples": [
+     {
+      "text": "När kommer du?",
+      "translation": {
+       "en": "When are you coming?",
+       "sv": "När kommer du?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:då:adverb": {
+  "translations": {
+   "en": [
+    "then"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "then"
+    ],
+    "note": {
+     "en": "At that time, or in that case.",
+     "sv": "Vid den tiden, eller i så fall."
+    },
+    "examples": [
+     {
+      "text": "Då går vi.",
+      "translation": {
+       "en": "Then let's go.",
+       "sv": "Då går vi."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:nu:adverb": {
+  "translations": {
+   "en": [
+    "now"
+   ]
+  }
+ },
+ "sv:så:adverb": {
+  "translations": {
+   "en": [
+    "so",
+    "then",
+    "like that"
+   ]
+  }
+ },
+ "sv:ju:adverb": {
+  "translations": {
+   "en": [
+    "of course",
+    "as you know",
+    "the ... the"
+   ]
+  }
+ },
+ "sv:väl:adverb": {
+  "translations": {
+   "en": [
+    "well",
+    "surely",
+    "I suppose"
+   ]
+  }
+ },
+ "sv:nog:adverb": {
+  "translations": {
+   "en": [
+    "enough",
+    "probably"
+   ]
+  }
+ },
+ "sv:upp:particle": {
+  "translations": {
+   "en": [
+    "up"
+   ]
+  }
+ },
+ "sv:in:adverb": {
+  "translations": {
+   "en": [
+    "in",
+    "into"
+   ]
+  }
+ },
+ "sv:bara:adverb": {
+  "translations": {
+   "en": [
+    "only",
+    "just"
+   ]
+  }
+ },
+ "sv:lite:adverb": {
+  "translations": {
+   "en": [
+    "a little",
+    "a bit"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "a little",
+     "a bit"
+    ],
+    "note": {
+     "en": "A small amount. Few (countable) is få.",
+     "sv": "En liten mängd. Om saker som kan räknas: få."
+    },
+    "examples": [
+     {
+      "text": "Jag talar lite svenska.",
+      "translation": {
+       "en": "I speak a little Swedish.",
+       "sv": "Jag talar lite svenska."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:vilken:pronoun": {
+  "translations": {
+   "en": [
+    "which",
+    "what"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "which",
+     "what"
+    ],
+    "note": {
+     "en": "vilken for en-words, vilket for ett-words, vilka for several.",
+     "sv": "vilken för en-ord, vilket för ett-ord, vilka för flera."
+    },
+    "examples": [
+     {
+      "text": "Vilken bok läser du?",
+      "translation": {
+       "en": "Which book are you reading?",
+       "sv": "Vilken bok läser du?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:ingen:pronoun": {
+  "translations": {
+   "en": [
+    "no one",
+    "nobody",
+    "none"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "no one",
+     "nobody",
+     "none"
+    ],
+    "note": {
+     "en": "ingen for en-words, inget for ett-words, inga for several.",
+     "sv": "ingen för en-ord, inget för ett-ord, inga för flera."
+    },
+    "examples": [
+     {
+      "text": "Ingen är hemma.",
+      "translation": {
+       "en": "Nobody is at home.",
+       "sv": "Ingen är hemma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:annan:pronoun": {
+  "translations": {
+   "en": [
+    "other",
+    "another",
+    "else"
+   ]
+  }
+ },
+ "sv:min:pronoun": {
+  "translations": {
+   "en": [
+    "my",
+    "mine"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "my",
+     "mine"
+    ],
+    "note": {
+     "en": "min before en-words, mitt before ett-words, mina before several things.",
+     "sv": "min före en-ord, mitt före ett-ord, mina före flera saker."
+    },
+    "examples": [
+     {
+      "text": "Det är min bok.",
+      "translation": {
+       "en": "It's my book.",
+       "sv": "Det är min bok."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:denna:pronoun": {
+  "translations": {
+   "en": [
+    "this",
+    "this one"
+   ]
+  }
+ },
+ "sv:igen:adverb": {
+  "translations": {
+   "en": [
+    "again"
+   ]
+  }
+ },
+ "sv:först:adverb": {
+  "translations": {
+   "en": [
+    "first",
+    "only"
+   ]
+  }
+ },
+ "sv:heller:adverb": {
+  "translations": {
+   "en": [
+    "either",
+    "neither"
+   ]
+  }
+ },
+ "sv:vidare:adverb": {
+  "translations": {
+   "en": [
+    "further",
+    "on"
+   ]
+  }
+ },
+ "sv:allt:adverb": {
+  "translations": {
+   "en": [
+    "more and more",
+    "increasingly"
+   ]
+  }
+ },
+ "sv:lika:adverb": {
+  "translations": {
+   "en": [
+    "as",
+    "equally"
+   ]
+  }
+ },
+ "sv:gärna:adverb": {
+  "translations": {
+   "en": [
+    "gladly",
+    "willingly",
+    "I'd love to"
+   ]
+  }
+ },
+ "sv:direkt:adverb": {
+  "translations": {
+   "en": [
+    "directly",
+    "immediately"
+   ]
+  }
+ },
+ "sv:rätt:adverb": {
+  "translations": {
+   "en": [
+    "right",
+    "correctly",
+    "quite"
+   ]
+  }
+ },
+ "sv:ute:adverb": {
+  "translations": {
+   "en": [
+    "outside",
+    "out"
+   ]
+  }
+ },
+ "sv:länge:adverb": {
+  "translations": {
+   "en": [
+    "for a long time",
+    "long"
+   ]
+  }
+ },
+ "sv:femtio:numeral": {
+  "translations": {
+   "en": [
+    "fifty"
+   ]
+  }
+ },
+ "sv:fyrtio:numeral": {
+  "translations": {
+   "en": [
+    "forty"
+   ]
+  }
+ },
+ "sv:sextio:numeral": {
+  "translations": {
+   "en": [
+    "sixty"
+   ]
+  }
+ },
+ "sv:hundra:numeral": {
+  "translations": {
+   "en": [
+    "hundred"
+   ]
+  }
+ },
+ "sv:miljard:numeral": {
+  "translations": {
+   "en": [
+    "billion"
+   ]
+  }
+ },
+ "sv:miljon:numeral": {
+  "translations": {
+   "en": [
+    "million"
+   ]
+  }
+ },
+ "sv:första:numeral": {
+  "translations": {
+   "en": [
+    "first"
+   ]
+  }
+ },
+ "sv:nia:noun": {
+  "translations": {
+   "en": [
+    "nine",
+    "ninth-grader"
+   ]
+  }
+ },
+ "sv:sexa:noun": {
+  "translations": {
+   "en": [
+    "six",
+    "sixth-grader"
+   ]
+  }
+ },
+ "sv:sjua:noun": {
+  "translations": {
+   "en": [
+    "seven",
+    "seventh-grader"
+   ]
+  }
+ },
+ "sv:tia:noun": {
+  "translations": {
+   "en": [
+    "ten",
+    "tenner"
+   ]
+  }
+ },
+ "sv:åtta:noun": {
+  "translations": {
+   "en": [
+    "eight",
+    "eighth-grader"
+   ]
+  }
+ },
+ "sv:känsel:noun": {
+  "translations": {
+   "en": [
+    "sense of touch",
+    "feeling"
+   ]
+  }
+ },
+ "sv:syssling:noun": {
+  "translations": {
+   "en": [
+    "second cousin"
+   ]
+  }
+ },
+ "sv:änkling:noun": {
+  "translations": {
+   "en": [
+    "widower"
+   ]
+  }
+ },
+ "sv:kunna:verb": {
+  "translations": {
+   "en": [
+    "to be able to",
+    "can"
+   ]
+  }
+ },
+ "sv:skola:verb": {
+  "translations": {
+   "en": [
+    "shall",
+    "will",
+    "to be going to"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "shall",
+     "will",
+     "to be going to"
+    ],
+    "note": {
+     "en": "Present tense ska: plans and intentions.",
+     "sv": "Presens ska: planer och avsikter."
+    },
+    "examples": [
+     {
+      "text": "Jag ska läsa en bok.",
+      "translation": {
+       "en": "I'm going to read a book.",
+       "sv": "Jag ska läsa en bok."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:måste:verb": {
+  "translations": {
+   "en": [
+    "must",
+    "to have to"
+   ]
+  }
+ },
+ "sv:böra:verb": {
+  "translations": {
+   "en": [
+    "should",
+    "ought to"
+   ]
+  }
+ },
+ "sv:få:verb": {
+  "translations": {
+   "en": [
+    "to get",
+    "to receive",
+    "to be allowed to",
+    "may"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to get",
+     "to receive",
+     "to be allowed to",
+     "may"
+    ],
+    "note": {
+     "en": "To get something, or to be allowed to.",
+     "sv": "Att ta emot något, eller att ha lov."
+    },
+    "examples": [
+     {
+      "text": "Får jag komma in?",
+      "translation": {
+       "en": "May I come in?",
+       "sv": "Får jag komma in?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:bli:verb": {
+  "translations": {
+   "en": [
+    "to become",
+    "to be"
+   ]
+  }
+ },
+ "sv:komma:verb": {
+  "translations": {
+   "en": [
+    "to come",
+    "to arrive"
+   ]
+  }
+ },
+ "sv:se:verb": {
+  "translations": {
+   "en": [
+    "to see",
+    "to look"
+   ]
+  }
+ },
+ "sv:gå:verb": {
+  "translations": {
+   "en": [
+    "to walk",
+    "to go"
+   ]
+  }
+ },
+ "sv:tro:verb": {
+  "translations": {
+   "en": [
+    "to believe",
+    "to think"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to believe",
+     "to think"
+    ],
+    "note": {
+     "en": "To believe something without being sure.",
+     "sv": "Att anta något utan att vara säker."
+    },
+    "examples": [
+     {
+      "text": "Jag tror att hon är hemma.",
+      "translation": {
+       "en": "I think she is at home.",
+       "sv": "Jag tror att hon är hemma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:tycka:verb": {
+  "translations": {
+   "en": [
+    "to think",
+    "to be of the opinion"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to think",
+     "to be of the opinion"
+    ],
+    "note": {
+     "en": "Gives an opinion. For believing: tro. For the activity: tänka.",
+     "sv": "Uttrycker en åsikt. Att gissa: tro. Själva aktiviteten: tänka."
+    },
+    "examples": [
+     {
+      "text": "Jag tycker att det är bra.",
+      "translation": {
+       "en": "I think it's good.",
+       "sv": "Jag tycker att det är bra."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "sv:veta:verb": {
+  "translations": {
+   "en": [
+    "to know"
+   ]
+  }
+ },
+ "sv:unna:verb": {
+  "translations": {
+   "en": [
+    "to treat (someone) to",
+    "to not begrudge"
+   ]
+  }
+ },
+ "sv:analog:adjective": {
+  "translations": {
+   "en": [
+    "analogue"
+   ]
+  }
+ },
+ "sv:betyda:verb": {
+  "translations": {
+   "en": [
+    "to mean"
+   ]
+  }
+ },
+ "sv:låta:verb": {
+  "translations": {
+   "en": [
+    "to sound",
+    "to let"
+   ]
+  }
+ },
+ "sv:el:noun": {
+  "translations": {
+   "en": [
+    "electricity"
+   ]
+  }
+ },
+ "sv:ro:verb": {
+  "translations": {
+   "en": [
+    "to row"
+   ]
+  }
+ },
+ "sv:sätt:noun": {
+  "translations": {
+   "en": [
+    "way",
+    "manner"
+   ]
+  }
+ },
+ "sv:gång:noun": {
+  "translations": {
+   "en": [
+    "time",
+    "occasion",
+    "walk"
+   ]
+  }
+ },
+ "sv:stå:verb": {
+  "translations": {
+   "en": [
+    "to stand"
+   ]
+  }
+ },
+ "sv:hålla:verb": {
+  "translations": {
+   "en": [
+    "to hold",
+    "to keep"
+   ]
+  }
+ },
+ "sv:fler:adjective": {
+  "translations": {
+   "en": [
+    "more"
+   ]
+  }
+ },
+ "sv:barn:noun": {
+  "translations": {
+   "en": [
+    "child"
+   ]
+  }
+ },
+ "sv:viktig:adjective": {
+  "translations": {
+   "en": [
+    "important"
+   ]
+  }
+ },
+ "sv:ring:noun": {
+  "translations": {
+   "en": [
+    "ring"
+   ]
+  }
+ },
+ "sv:värld:noun": {
+  "translations": {
+   "en": [
+    "world"
+   ]
+  }
+ },
+ "sv:viss:adjective": {
+  "translations": {
+   "en": [
+    "certain",
+    "some"
+   ]
+  }
+ },
+ "sv:egen:adjective": {
+  "translations": {
+   "en": [
+    "own",
+    "peculiar"
+   ]
+  }
+ },
+ "sv:sak:noun": {
+  "translations": {
+   "en": [
+    "thing",
+    "matter"
+   ]
+  }
+ },
+ "sv:ligga:verb": {
+  "translations": {
+   "en": [
+    "to lie",
+    "to be (located)"
+   ]
+  }
+ },
+ "sv:lägga:verb": {
+  "translations": {
+   "en": [
+    "to put",
+    "to lay"
+   ]
+  }
+ },
+ "sv:fall:noun": {
+  "translations": {
+   "en": [
+    "case",
+    "fall"
+   ]
+  }
+ },
+ "sv:slag:noun": {
+  "translations": {
+   "en": [
+    "blow",
+    "kind",
+    "battle"
+   ]
+  }
+ },
+ "sv:tal:noun": {
+  "translations": {
+   "en": [
+    "number",
+    "speech"
+   ]
+  }
+ },
+ "sv:bok:noun": {
+  "translations": {
+   "en": [
+    "book",
+    "beech"
+   ]
+  }
+ },
+ "sv:sida:noun": {
+  "translations": {
+   "en": [
+    "side",
+    "page"
+   ]
+  }
+ },
+ "sv:gälla:verb": {
+  "translations": {
+   "en": [
+    "to be valid",
+    "to apply",
+    "to concern"
+   ]
+  }
+ },
+ "sv:verka:verb": {
+  "translations": {
+   "en": [
+    "to seem",
+    "to work"
+   ]
+  }
+ },
+ "sv:bära:verb": {
+  "translations": {
+   "en": [
+    "to carry",
+    "to wear"
+   ]
+  }
+ },
+ "sv:stad:noun": {
+  "translations": {
+   "en": [
+    "city",
+    "town"
+   ]
+  }
+ },
+ "sv:ord:noun": {
+  "translations": {
+   "en": [
+    "word"
+   ]
+  }
+ },
+ "sv:inlägg:noun": {
+  "translations": {
+   "en": [
+    "post",
+    "contribution"
+   ]
+  }
+ },
+ "sv:hitta:verb": {
+  "translations": {
+   "en": [
+    "to find"
+   ]
+  }
+ },
+ "sv:tag:noun": {
+  "translations": {
+   "en": [
+    "grip",
+    "while"
+   ]
+  }
+ },
+ "sv:förslag:noun": {
+  "translations": {
+   "en": [
+    "suggestion",
+    "proposal"
+   ]
+  }
+ },
+ "sv:område:noun": {
+  "translations": {
+   "en": [
+    "area"
+   ]
+  }
+ },
+ "sv:lag:noun": {
+  "translations": {
+   "en": [
+    "law",
+    "team"
+   ]
+  }
+ },
+ "sv:lära:verb": {
+  "translations": {
+   "en": [
+    "to teach",
+    "to learn (lära sig)"
+   ]
+  }
+ },
+ "sv:sätta:verb": {
+  "translations": {
+   "en": [
+    "to put",
+    "to place",
+    "to sit down (sätta sig)"
+   ]
+  }
+ },
+ "sv:plats:noun": {
+  "translations": {
+   "en": [
+    "place",
+    "seat",
+    "space"
+   ]
+  }
+ },
+ "sv:lång:adjective": {
+  "translations": {
+   "en": [
+    "long",
+    "tall"
+   ]
+  }
+ },
+ "sv:lämna:verb": {
+  "translations": {
+   "en": [
+    "to leave",
+    "to hand in"
+   ]
+  }
+ },
+ "sv:peng:noun": {
+  "translations": {
+   "en": [
+    "money",
+    "coin"
+   ]
+  }
+ },
+ "sv:ställa:verb": {
+  "translations": {
+   "en": [
+    "to put",
+    "to place (standing)"
+   ]
+  }
+ },
+ "sv:vecka:noun": {
+  "translations": {
+   "en": [
+    "week"
+   ]
+  }
+ },
+ "sv:parti:noun": {
+  "translations": {
+   "en": [
+    "party",
+    "game"
+   ]
+  }
+ },
+ "sv:kräva:verb": {
+  "translations": {
+   "en": [
+    "to demand",
+    "to require"
+   ]
+  }
+ },
+ "sv:utveckling:noun": {
+  "translations": {
+   "en": [
+    "development"
+   ]
+  }
+ },
+ "sv:bruka:verb": {
+  "translations": {
+   "en": [
+    "to usually do",
+    "to use"
+   ]
+  }
+ },
+ "sv:mål:noun": {
+  "translations": {
+   "en": [
+    "goal",
+    "target",
+    "meal"
+   ]
+  }
+ },
+ "sv:slå:verb": {
+  "translations": {
+   "en": [
+    "to hit",
+    "to beat"
+   ]
+  }
+ },
+ "sv:beta:verb": {
+  "translations": {
+   "en": [
+    "to graze"
+   ]
+  }
+ },
+ "sv:sitta:verb": {
+  "translations": {
+   "en": [
+    "to sit"
+   ]
+  }
+ },
+ "sv:film:noun": {
+  "translations": {
+   "en": [
+    "film",
+    "movie"
+   ]
+  }
+ },
+ "sv:massa:noun": {
+  "translations": {
+   "en": [
+    "a lot",
+    "mass"
+   ]
+  }
+ },
+ "sv:tanke:noun": {
+  "translations": {
+   "en": [
+    "thought",
+    "idea"
+   ]
+  }
+ },
+ "sv:akt:noun": {
+  "translations": {
+   "en": [
+    "act"
+   ]
+  }
+ },
+ "sv:ätt:noun": {
+  "translations": {
+   "en": [
+    "family",
+    "dynasty"
+   ]
+  }
+ },
+ "sv:rätt:noun": {
+  "translations": {
+   "en": [
+    "dish",
+    "right",
+    "court"
+   ]
+  }
+ },
+ "sv:åka:verb": {
+  "translations": {
+   "en": [
+    "to go",
+    "to travel",
+    "to ride"
+   ]
+  }
+ },
+ "sv:föra:verb": {
+  "translations": {
+   "en": [
+    "to lead",
+    "to bring",
+    "to carry"
+   ]
+  }
+ },
+ "sv:nästa:adjective": {
+  "translations": {
+   "en": [
+    "next"
+   ]
+  }
+ },
+ "sv:form:noun": {
+  "translations": {
+   "en": [
+    "shape",
+    "form"
+   ]
+  }
+ },
+ "sv:orm:noun": {
+  "translations": {
+   "en": [
+    "snake"
+   ]
+  }
+ },
+ "sv:råd:noun": {
+  "translations": {
+   "en": [
+    "advice",
+    "piece of advice"
+   ]
+  }
+ },
+ "sv:social:adjective": {
+  "translations": {
+   "en": [
+    "social"
+   ]
+  }
+ },
+ "sv:system:noun": {
+  "translations": {
+   "en": [
+    "system"
+   ]
+  }
+ },
+ "sv:typ:noun": {
+  "translations": {
+   "en": [
+    "type",
+    "kind"
+   ]
+  }
+ },
+ "sv:medium:noun": {
+  "translations": {
+   "en": [
+    "medium"
+   ]
+  }
+ },
+ "sv:tur:noun": {
+  "translations": {
+   "en": [
+    "luck",
+    "trip",
+    "turn"
+   ]
+  }
+ },
+ "sv:bo:verb": {
+  "translations": {
+   "en": [
+    "to live",
+    "to reside"
+   ]
+  }
+ },
+ "sv:krona:noun": {
+  "translations": {
+   "en": [
+    "krona (Swedish currency)",
+    "crown"
+   ]
+  }
+ },
+ "sv:stämma:verb": {
+  "translations": {
+   "en": [
+    "to be correct",
+    "to agree"
+   ]
+  }
+ },
+ "sv:grund:noun": {
+  "translations": {
+   "en": [
+    "ground",
+    "basis",
+    "reason"
+   ]
+  }
+ },
+ "sv:framtid:noun": {
+  "translations": {
+   "en": [
+    "future"
+   ]
+  }
+ },
+ "sv:köra:verb": {
+  "translations": {
+   "en": [
+    "to drive",
+    "to run"
+   ]
+  }
+ },
+ "sv:kort:adjective": {
+  "translations": {
+   "en": [
+    "short"
+   ]
+  }
+ },
+ "sv:etikett:noun": {
+  "translations": {
+   "en": [
+    "label",
+    "etiquette"
+   ]
+  }
+ },
+ "sv:ledning:noun": {
+  "translations": {
+   "en": [
+    "management",
+    "leadership"
+   ]
+  }
+ },
+ "sv:titta:verb": {
+  "translations": {
+   "en": [
+    "to look",
+    "to watch"
+   ]
+  }
+ },
+ "sv:bestämma:verb": {
+  "translations": {
+   "en": [
+    "to decide"
+   ]
+  }
+ },
+ "sv:rad:noun": {
+  "translations": {
+   "en": [
+    "row",
+    "line"
+   ]
+  }
+ },
+ "sv:mening:noun": {
+  "translations": {
+   "en": [
+    "sentence",
+    "meaning",
+    "opinion"
+   ]
+  }
+ },
+ "sv:rätt:adjective": {
+  "translations": {
+   "en": [
+    "right",
+    "correct"
+   ]
+  }
+ },
+ "sv:klar:adjective": {
+  "translations": {
+   "en": [
+    "ready",
+    "finished",
+    "clear"
+   ]
+  }
+ },
+ "sv:bil:noun": {
+  "translations": {
+   "en": [
+    "car"
+   ]
+  }
+ },
+ "sv:träffa:verb": {
+  "translations": {
+   "en": [
+    "to meet",
+    "to hit (a target)"
+   ]
+  }
+ },
+ "sv:driva:verb": {
+  "translations": {
+   "en": [
+    "to run",
+    "to drive",
+    "to drift"
+   ]
+  }
+ },
+ "sv:sakna:verb": {
+  "translations": {
+   "en": [
+    "to miss",
+    "to lack"
+   ]
+  }
+ },
+ "sv:program:noun": {
+  "translations": {
+   "en": [
+    "programme",
+    "program"
+   ]
+  }
+ },
+ "sv:särskild:adjective": {
+  "translations": {
+   "en": [
+    "special",
+    "particular"
+   ]
+  }
+ },
+ "sv:tyda:verb": {
+  "translations": {
+   "en": [
+    "to interpret",
+    "to indicate (tyda på)"
+   ]
+  }
+ },
+ "sv:dom:noun": {
+  "translations": {
+   "en": [
+    "judgement",
+    "sentence",
+    "verdict"
+   ]
+  }
+ },
+ "sv:heta:verb": {
+  "translations": {
+   "en": [
+    "to be called"
+   ]
+  }
+ },
+ "sv:kultur:noun": {
+  "translations": {
+   "en": [
+    "culture"
+   ]
+  }
+ },
+ "sv:röra:verb": {
+  "translations": {
+   "en": [
+    "to touch",
+    "to move"
+   ]
+  }
+ },
+ "sv:lätt:adjective": {
+  "translations": {
+   "en": [
+    "easy",
+    "light"
+   ]
+  }
+ },
+ "sv:flytta:verb": {
+  "translations": {
+   "en": [
+    "to move"
+   ]
+  }
+ },
+ "sv:marknad:noun": {
+  "translations": {
+   "en": [
+    "market"
+   ]
+  }
+ },
+ "sv:nivå:noun": {
+  "translations": {
+   "en": [
+    "level"
+   ]
+  }
+ },
+ "sv:mängd:noun": {
+  "translations": {
+   "en": [
+    "amount",
+    "quantity",
+    "set"
+   ]
+  }
+ },
+ "sv:val:noun": {
+  "translations": {
+   "en": [
+    "choice",
+    "election",
+    "whale"
+   ]
+  }
+ },
+ "sv:pris:noun": {
+  "translations": {
+   "en": [
+    "price",
+    "prize"
+   ]
+  }
+ },
+ "sv:stat:noun": {
+  "translations": {
+   "en": [
+    "state"
+   ]
+  }
+ },
+ "sv:god:adjective": {
+  "translations": {
+   "en": [
+    "good",
+    "tasty"
+   ]
+  }
+ },
+ "sv:handla:verb": {
+  "translations": {
+   "en": [
+    "to shop",
+    "to buy",
+    "to act"
+   ]
+  }
+ },
+ "sv:sen:adjective": {
+  "translations": {
+   "en": [
+    "late"
+   ]
+  }
+ },
+ "sv:ena:verb": {
+  "translations": {
+   "en": [
+    "to unite"
+   ]
+  }
+ },
+ "sv:konstnär:noun": {
+  "translations": {
+   "en": [
+    "artist"
+   ]
+  }
+ },
+ "sv:äventyr:noun": {
+  "translations": {
+   "en": [
+    "adventure"
+   ]
+  }
+ },
+ "sv:debattartikel:noun": {
+  "translations": {
+   "en": [
+    "opinion piece"
+   ]
+  }
+ },
+ "sv:kopp:noun": {
+  "translations": {
+   "en": [
+    "cup"
+   ]
+  }
+ },
+ "sv:bekännelse:noun": {
+  "translations": {
+   "en": [
+    "confession"
+   ]
+  }
+ },
+ "sv:drink:noun": {
+  "translations": {
+   "en": [
+    "drink"
+   ]
+  }
+ },
+ "sv:folkmassa:noun": {
+  "translations": {
+   "en": [
+    "crowd"
+   ]
+  }
+ },
+ "sv:kulle:noun": {
+  "translations": {
+   "en": [
+    "hill"
+   ]
+  }
+ },
+ "sv:förlåt:interjection": {
+  "translations": {
+   "en": [
+    "sorry",
+    "I'm sorry"
+   ]
+  }
+ },
+ "sv:innevånare:noun": {
+  "translations": {
+   "en": [
+    "inhabitant"
+   ]
+  }
+ },
+ "sv:kapa:verb": {
+  "translations": {
+   "en": [
+    "to cut",
+    "to hijack"
+   ]
+  }
+ },
+ "sv:äga:verb": {
+  "translations": {
+   "en": [
+    "to own"
+   ]
+  }
+ }
+}

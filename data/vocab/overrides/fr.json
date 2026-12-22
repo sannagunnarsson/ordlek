@@ -1,0 +1,3426 @@
+{
+ "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
+ "fr:après:preposition": {
+  "translations": {
+   "en": [
+    "after"
+   ],
+   "sv": [
+    "efter"
+   ]
+  }
+ },
+ "fr:quand:conjunction": {
+  "translations": {
+   "en": [
+    "when"
+   ],
+   "sv": [
+    "när"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "when"
+    ],
+    "sv": [
+     "när"
+    ],
+    "note": {
+     "en": "Used in questions and to join two clauses.",
+     "sv": "Används i frågor och för att binda ihop två satser."
+    },
+    "examples": [
+     {
+      "text": "Quand est-ce que tu viens ?",
+      "translation": {
+       "en": "When are you coming?",
+       "sv": "När kommer du?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:comme:conjunction": {
+  "translations": {
+   "en": [
+    "like",
+    "as",
+    "since"
+   ],
+   "sv": [
+    "som",
+    "liksom",
+    "eftersom"
+   ]
+  }
+ },
+ "fr:tout:determiner": {
+  "translations": {
+   "en": [
+    "all",
+    "every",
+    "whole"
+   ],
+   "sv": [
+    "all",
+    "hela",
+    "varje"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "all",
+     "every",
+     "whole"
+    ],
+    "sv": [
+     "all",
+     "hela",
+     "varje"
+    ],
+    "note": {
+     "en": "Changes with the noun: tout, toute, tous, toutes.",
+     "sv": "Böjs efter substantivet: tout, toute, tous, toutes."
+    },
+    "examples": [
+     {
+      "text": "Je travaille tous les jours.",
+      "translation": {
+       "en": "I work every day.",
+       "sv": "Jag jobbar varje dag."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:tout:adverb": {
+  "translations": {
+   "en": [
+    "completely",
+    "very",
+    "all"
+   ],
+   "sv": [
+    "helt",
+    "alldeles"
+   ]
+  }
+ },
+ "fr:mon:determiner": {
+  "translations": {
+   "en": [
+    "my"
+   ],
+   "sv": [
+    "min",
+    "mitt",
+    "mina"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "my"
+    ],
+    "sv": [
+     "min",
+     "mitt",
+     "mina"
+    ],
+    "note": {
+     "en": "Used before a masculine singular noun, and before a feminine noun that starts with a vowel or silent h: mon amie.",
+     "sv": "Används före ett maskulint substantiv i singular, och före feminina som börjar på vokal eller stumt h: mon amie."
+    },
+    "examples": [
+     {
+      "text": "Mon frère est grand.",
+      "translation": {
+       "en": "My brother is tall.",
+       "sv": "Min bror är lång."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:ton:determiner": {
+  "translations": {
+   "en": [
+    "your"
+   ],
+   "sv": [
+    "din",
+    "ditt",
+    "dina"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "your"
+    ],
+    "sv": [
+     "din",
+     "ditt",
+     "dina"
+    ],
+    "note": {
+     "en": "Used before a masculine singular noun, and before a feminine noun that starts with a vowel: ton école.",
+     "sv": "Används före ett maskulint substantiv i singular, och före feminina som börjar på vokal: ton école."
+    },
+    "examples": [
+     {
+      "text": "Où est ton sac ?",
+      "translation": {
+       "en": "Where is your bag?",
+       "sv": "Var är din väska?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:son:determiner": {
+  "translations": {
+   "en": [
+    "his",
+    "her",
+    "its"
+   ],
+   "sv": [
+    "sin",
+    "hans",
+    "hennes",
+    "dess"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "his",
+     "her",
+     "its"
+    ],
+    "sv": [
+     "sin",
+     "hans",
+     "hennes",
+     "dess"
+    ],
+    "note": {
+     "en": "His, her or its: the form follows the thing owned, not the owner. Used before a masculine singular noun.",
+     "sv": "Hans, hennes eller dess: formen följer saken, inte ägaren. Används före ett maskulint substantiv i singular."
+    },
+    "examples": [
+     {
+      "text": "Elle aime son chien.",
+      "translation": {
+       "en": "She loves her dog.",
+       "sv": "Hon älskar sin hund."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:ses:determiner": {
+  "translations": {
+   "en": [
+    "his",
+    "her",
+    "its"
+   ],
+   "sv": [
+    "sina",
+    "hans",
+    "hennes",
+    "dess"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "his",
+     "her",
+     "its"
+    ],
+    "sv": [
+     "sina",
+     "hans",
+     "hennes",
+     "dess"
+    ],
+    "note": {
+     "en": "His, her or its, before nouns in the plural.",
+     "sv": "Hans, hennes eller dess, före substantiv i plural."
+    },
+    "examples": [
+     {
+      "text": "Il parle avec ses parents.",
+      "translation": {
+       "en": "He talks with his parents.",
+       "sv": "Han pratar med sina föräldrar."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:mes:determiner": {
+  "translations": {
+   "en": [
+    "my"
+   ],
+   "sv": [
+    "mina"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "my"
+    ],
+    "sv": [
+     "mina"
+    ],
+    "note": {
+     "en": "Used before nouns in the plural, masculine or feminine.",
+     "sv": "Används före substantiv i plural, både maskulina och feminina."
+    },
+    "examples": [
+     {
+      "text": "Mes amis sont là.",
+      "translation": {
+       "en": "My friends are here.",
+       "sv": "Mina vänner är här."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:notre:determiner": {
+  "translations": {
+   "en": [
+    "our"
+   ],
+   "sv": [
+    "vår",
+    "vårt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "our"
+    ],
+    "sv": [
+     "vår",
+     "vårt"
+    ],
+    "note": {
+     "en": "Used before one thing. Before several things: nos.",
+     "sv": "Används före en sak. Före flera saker: nos."
+    },
+    "examples": [
+     {
+      "text": "Notre maison est petite.",
+      "translation": {
+       "en": "Our house is small.",
+       "sv": "Vårt hus är litet."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:votre:determiner": {
+  "translations": {
+   "en": [
+    "your"
+   ],
+   "sv": [
+    "er",
+    "ert",
+    "din"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "your"
+    ],
+    "sv": [
+     "er",
+     "ert",
+     "din"
+    ],
+    "note": {
+     "en": "Used with people you call vous. Before several things: vos.",
+     "sv": "Används till personer man säger vous till. Före flera saker: vos."
+    },
+    "examples": [
+     {
+      "text": "Votre train est là.",
+      "translation": {
+       "en": "Your train is here.",
+       "sv": "Ert tåg är här."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:lui:pronoun": {
+  "translations": {
+   "en": [
+    "him",
+    "to him",
+    "to her"
+   ],
+   "sv": [
+    "honom",
+    "åt honom",
+    "åt henne",
+    "han"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "him",
+     "to him",
+     "to her"
+    ],
+    "sv": [
+     "honom",
+     "åt honom",
+     "åt henne",
+     "han"
+    ],
+    "note": {
+     "en": "To him or to her before a verb; him after a preposition.",
+     "sv": "Till honom eller henne före ett verb; honom efter en preposition."
+    },
+    "examples": [
+     {
+      "text": "Je lui parle.",
+      "translation": {
+       "en": "I'm talking to him. / I'm talking to her.",
+       "sv": "Jag pratar med honom. / Jag pratar med henne."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:moi:pronoun": {
+  "translations": {
+   "en": [
+    "me"
+   ],
+   "sv": [
+    "mig",
+    "jag"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "me"
+    ],
+    "sv": [
+     "mig",
+     "jag"
+    ],
+    "note": {
+     "en": "Used after a preposition or alone, for emphasis. Before a verb: me.",
+     "sv": "Används efter preposition eller ensamt, för betoning. Före ett verb: me."
+    },
+    "examples": [
+     {
+      "text": "Tu viens avec moi ?",
+      "translation": {
+       "en": "Are you coming with me?",
+       "sv": "Kommer du med mig?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:toi:pronoun": {
+  "translations": {
+   "en": [
+    "you"
+   ],
+   "sv": [
+    "dig",
+    "du"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "you"
+    ],
+    "sv": [
+     "dig",
+     "du"
+    ],
+    "note": {
+     "en": "Used after a preposition or alone, for emphasis. Before a verb: te.",
+     "sv": "Används efter preposition eller ensamt, för betoning. Före ett verb: te."
+    },
+    "examples": [
+     {
+      "text": "C'est pour toi.",
+      "translation": {
+       "en": "It's for you.",
+       "sv": "Det är till dig."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:elle:pronoun": {
+  "translations": {
+   "en": [
+    "she",
+    "it",
+    "her"
+   ],
+   "sv": [
+    "hon",
+    "den",
+    "det",
+    "henne"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "she",
+     "it",
+     "her"
+    ],
+    "sv": [
+     "hon",
+     "den",
+     "det",
+     "henne"
+    ],
+    "note": {
+     "en": "She, or it for a feminine thing.",
+     "sv": "Hon, eller den för en feminin sak."
+    },
+    "examples": [
+     {
+      "text": "Elle est à la maison.",
+      "translation": {
+       "en": "She is at home.",
+       "sv": "Hon är hemma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:chez:preposition": {
+  "translations": {
+   "en": [
+    "at someone's home",
+    "at",
+    "with"
+   ],
+   "sv": [
+    "hos",
+    "hemma hos"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "at someone's home",
+     "at",
+     "with"
+    ],
+    "sv": [
+     "hos",
+     "hemma hos"
+    ],
+    "note": {
+     "en": "Used with a person: at their home or place.",
+     "sv": "Används med en person: hemma hos eller på personens ställe."
+    },
+    "examples": [
+     {
+      "text": "Je suis chez Marie.",
+      "translation": {
+       "en": "I'm at Marie's place.",
+       "sv": "Jag är hemma hos Marie."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:dans:preposition": {
+  "translations": {
+   "en": [
+    "in",
+    "inside",
+    "into"
+   ],
+   "sv": [
+    "i",
+    "in i"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "in",
+     "inside",
+     "into"
+    ],
+    "sv": [
+     "i",
+     "in i"
+    ],
+    "note": {
+     "en": "Inside a place or thing. With a time it means \"in … from now\": dans une heure.",
+     "sv": "Inuti en plats eller sak. Med tid betyder det \"om\": dans une heure, om en timme."
+    },
+    "examples": [
+     {
+      "text": "Le chat est dans la maison.",
+      "translation": {
+       "en": "The cat is in the house.",
+       "sv": "Katten är i huset."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:sur:preposition": {
+  "translations": {
+   "en": [
+    "on",
+    "over",
+    "about"
+   ],
+   "sv": [
+    "på",
+    "över",
+    "om"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "on",
+     "over",
+     "about"
+    ],
+    "sv": [
+     "på",
+     "över",
+     "om"
+    ],
+    "note": {
+     "en": "On top of something, or about a subject.",
+     "sv": "Ovanpå något, eller om ett ämne."
+    },
+    "examples": [
+     {
+      "text": "Le livre est sur la table.",
+      "translation": {
+       "en": "The book is on the table.",
+       "sv": "Boken ligger på bordet."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:par:preposition": {
+  "translations": {
+   "en": [
+    "by",
+    "through",
+    "per"
+   ],
+   "sv": [
+    "av",
+    "genom",
+    "per"
+   ]
+  }
+ },
+ "fr:pour:preposition": {
+  "translations": {
+   "en": [
+    "for",
+    "to",
+    "in order to"
+   ],
+   "sv": [
+    "för",
+    "till",
+    "för att"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "for",
+     "to",
+     "in order to"
+    ],
+    "sv": [
+     "för",
+     "till",
+     "för att"
+    ],
+    "note": {
+     "en": "For a person or purpose. Before a verb: in order to.",
+     "sv": "För en person eller ett syfte. Före ett verb: för att."
+    },
+    "examples": [
+     {
+      "text": "C'est pour ma mère.",
+      "translation": {
+       "en": "It's for my mother.",
+       "sv": "Det är till min mamma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:mais:conjunction": {
+  "translations": {
+   "en": [
+    "but"
+   ],
+   "sv": [
+    "men"
+   ]
+  }
+ },
+ "fr:bien:adverb": {
+  "translations": {
+   "en": [
+    "well",
+    "good",
+    "fine"
+   ],
+   "sv": [
+    "bra",
+    "väl"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "well",
+     "good",
+     "fine"
+    ],
+    "sv": [
+     "bra",
+     "väl"
+    ],
+    "note": {
+     "en": "Describes how something is done or how someone feels. The adjective \"good\" is bon.",
+     "sv": "Beskriver hur något görs eller hur någon mår. Adjektivet \"bra, god\" är bon."
+    },
+    "examples": [
+     {
+      "text": "Je vais bien.",
+      "translation": {
+       "en": "I'm doing well.",
+       "sv": "Jag mår bra."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:encore:adverb": {
+  "translations": {
+   "en": [
+    "still",
+    "again",
+    "more"
+   ],
+   "sv": [
+    "fortfarande",
+    "igen",
+    "än",
+    "till"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "still",
+     "again",
+     "more"
+    ],
+    "sv": [
+     "fortfarande",
+     "igen",
+     "än",
+     "till"
+    ],
+    "note": {
+     "en": "Still or again. pas encore: not yet.",
+     "sv": "Fortfarande eller igen. pas encore: inte än."
+    },
+    "examples": [
+     {
+      "text": "Il dort encore.",
+      "translation": {
+       "en": "He is still sleeping.",
+       "sv": "Han sover fortfarande."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:là:adverb": {
+  "translations": {
+   "en": [
+    "there",
+    "here"
+   ],
+   "sv": [
+    "där",
+    "här"
+   ]
+  }
+ },
+ "fr:aussi:adverb": {
+  "translations": {
+   "en": [
+    "too",
+    "also",
+    "as"
+   ],
+   "sv": [
+    "också",
+    "även",
+    "lika"
+   ]
+  }
+ },
+ "fr:très:adverb": {
+  "translations": {
+   "en": [
+    "very"
+   ],
+   "sv": [
+    "mycket",
+    "väldigt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "very"
+    ],
+    "sv": [
+     "mycket",
+     "väldigt"
+    ],
+    "note": {
+     "en": "Placed before an adjective or adverb. With a verb, use beaucoup.",
+     "sv": "Står före ett adjektiv eller adverb. Med verb används beaucoup."
+    },
+    "examples": [
+     {
+      "text": "C'est très bon.",
+      "translation": {
+       "en": "It's very good.",
+       "sv": "Det är mycket gott."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:trop:adverb": {
+  "translations": {
+   "en": [
+    "too",
+    "too much"
+   ],
+   "sv": [
+    "för",
+    "för mycket"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "too",
+     "too much"
+    ],
+    "sv": [
+     "för",
+     "för mycket"
+    ],
+    "note": {
+     "en": "More than is good. Before a noun: trop de.",
+     "sv": "Mer än vad som är bra. Före ett substantiv: trop de."
+    },
+    "examples": [
+     {
+      "text": "C'est trop cher.",
+      "translation": {
+       "en": "It's too expensive.",
+       "sv": "Det är för dyrt."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:mieux:adverb": {
+  "translations": {
+   "en": [
+    "better"
+   ],
+   "sv": [
+    "bättre"
+   ]
+  }
+ },
+ "fr:moins:adverb": {
+  "translations": {
+   "en": [
+    "less",
+    "minus"
+   ],
+   "sv": [
+    "mindre",
+    "minus"
+   ]
+  }
+ },
+ "fr:comment:adverb": {
+  "translations": {
+   "en": [
+    "how"
+   ],
+   "sv": [
+    "hur"
+   ]
+  }
+ },
+ "fr:beaucoup:adverb": {
+  "translations": {
+   "en": [
+    "a lot",
+    "much",
+    "many"
+   ],
+   "sv": [
+    "mycket",
+    "många"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "a lot",
+     "much",
+     "many"
+    ],
+    "sv": [
+     "mycket",
+     "många"
+    ],
+    "note": {
+     "en": "Before a noun: beaucoup de.",
+     "sv": "Före ett substantiv: beaucoup de."
+    },
+    "examples": [
+     {
+      "text": "J'ai beaucoup d'amis.",
+      "translation": {
+       "en": "I have a lot of friends.",
+       "sv": "Jag har många vänner."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:vite:adverb": {
+  "translations": {
+   "en": [
+    "quickly",
+    "fast"
+   ],
+   "sv": [
+    "snabbt",
+    "fort"
+   ]
+  }
+ },
+ "fr:tant:adverb": {
+  "translations": {
+   "en": [
+    "so much",
+    "so many"
+   ],
+   "sv": [
+    "så mycket",
+    "så många"
+   ]
+  }
+ },
+ "fr:peu:adverb": {
+  "translations": {
+   "en": [
+    "little",
+    "not much"
+   ],
+   "sv": [
+    "lite",
+    "inte mycket"
+   ]
+  }
+ },
+ "fr:peu:noun": {
+  "translations": {
+   "en": [
+    "a little",
+    "a bit"
+   ],
+   "sv": [
+    "lite",
+    "en smula"
+   ]
+  }
+ },
+ "fr:enfin:adverb": {
+  "translations": {
+   "en": [
+    "finally",
+    "at last",
+    "well"
+   ],
+   "sv": [
+    "äntligen",
+    "till slut"
+   ]
+  }
+ },
+ "fr:longtemps:adverb": {
+  "translations": {
+   "en": [
+    "a long time",
+    "for a long time"
+   ],
+   "sv": [
+    "länge"
+   ]
+  }
+ },
+ "fr:combien:adverb": {
+  "translations": {
+   "en": [
+    "how much",
+    "how many"
+   ],
+   "sv": [
+    "hur mycket",
+    "hur många"
+   ]
+  }
+ },
+ "fr:plutôt:adverb": {
+  "translations": {
+   "en": [
+    "rather",
+    "instead"
+   ],
+   "sv": [
+    "ganska",
+    "snarare",
+    "hellre"
+   ]
+  }
+ },
+ "fr:pourtant:adverb": {
+  "translations": {
+   "en": [
+    "however",
+    "yet",
+    "still"
+   ],
+   "sv": [
+    "ändå",
+    "dock"
+   ]
+  }
+ },
+ "fr:autour:adverb": {
+  "translations": {
+   "en": [
+    "around"
+   ],
+   "sv": [
+    "runt",
+    "omkring"
+   ]
+  }
+ },
+ "fr:autant:adverb": {
+  "translations": {
+   "en": [
+    "as much",
+    "as many",
+    "so much"
+   ],
+   "sv": [
+    "lika mycket",
+    "så mycket"
+   ]
+  }
+ },
+ "fr:fort:adverb": {
+  "translations": {
+   "en": [
+    "strongly",
+    "loudly",
+    "hard"
+   ],
+   "sv": [
+    "starkt",
+    "högt",
+    "hårt"
+   ]
+  }
+ },
+ "fr:juste:adverb": {
+  "translations": {
+   "en": [
+    "just",
+    "only",
+    "exactly"
+   ],
+   "sv": [
+    "bara",
+    "precis",
+    "just"
+   ]
+  }
+ },
+ "fr:avant:adverb": {
+  "translations": {
+   "en": [
+    "before",
+    "earlier"
+   ],
+   "sv": [
+    "före",
+    "innan",
+    "tidigare"
+   ]
+  }
+ },
+ "fr:après:adverb": {
+  "translations": {
+   "en": [
+    "afterwards",
+    "later"
+   ],
+   "sv": [
+    "efteråt",
+    "sedan"
+   ]
+  }
+ },
+ "fr:ensuite:adverb": {
+  "translations": {
+   "en": [
+    "then",
+    "next",
+    "afterwards"
+   ],
+   "sv": [
+    "sedan",
+    "därefter"
+   ]
+  }
+ },
+ "fr:depuis:adverb": {
+  "translations": {
+   "en": [
+    "since",
+    "since then"
+   ],
+   "sv": [
+    "sedan",
+    "sedan dess"
+   ]
+  }
+ },
+ "fr:déjà:adverb": {
+  "translations": {
+   "en": [
+    "already",
+    "before"
+   ],
+   "sv": [
+    "redan",
+    "förut"
+   ]
+  }
+ },
+ "fr:jamais:adverb": {
+  "translations": {
+   "en": [
+    "never",
+    "ever"
+   ],
+   "sv": [
+    "aldrig",
+    "någonsin"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "never",
+     "ever"
+    ],
+    "sv": [
+     "aldrig",
+     "någonsin"
+    ],
+    "note": {
+     "en": "Used with ne: ne + verb + jamais.",
+     "sv": "Används med ne: ne + verb + jamais."
+    },
+    "examples": [
+     {
+      "text": "Il ne mange jamais.",
+      "translation": {
+       "en": "He never eats.",
+       "sv": "Han äter aldrig."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:devoir:verb": {
+  "translations": {
+   "en": [
+    "to have to",
+    "must",
+    "to owe"
+   ],
+   "sv": [
+    "måste",
+    "böra",
+    "vara skyldig"
+   ]
+  }
+ },
+ "fr:pouvoir:verb": {
+  "translations": {
+   "en": [
+    "to be able to",
+    "can",
+    "may"
+   ],
+   "sv": [
+    "kunna",
+    "få"
+   ]
+  }
+ },
+ "fr:falloir:verb": {
+  "translations": {
+   "en": [
+    "to be necessary",
+    "to have to",
+    "to need"
+   ],
+   "sv": [
+    "måste",
+    "behövas"
+   ]
+  }
+ },
+ "fr:passer:verb": {
+  "translations": {
+   "en": [
+    "to pass",
+    "to spend (time)",
+    "to go past"
+   ],
+   "sv": [
+    "passera",
+    "tillbringa",
+    "gå förbi"
+   ]
+  }
+ },
+ "fr:aimer:verb": {
+  "translations": {
+   "en": [
+    "to like",
+    "to love"
+   ],
+   "sv": [
+    "tycka om",
+    "gilla",
+    "älska"
+   ]
+  }
+ },
+ "fr:penser:verb": {
+  "translations": {
+   "en": [
+    "to think"
+   ],
+   "sv": [
+    "tänka",
+    "tycka",
+    "tro"
+   ]
+  }
+ },
+ "fr:demander:verb": {
+  "translations": {
+   "en": [
+    "to ask",
+    "to ask for"
+   ],
+   "sv": [
+    "fråga",
+    "be om"
+   ]
+  }
+ },
+ "fr:laisser:verb": {
+  "translations": {
+   "en": [
+    "to leave",
+    "to let"
+   ],
+   "sv": [
+    "lämna",
+    "låta"
+   ]
+  }
+ },
+ "fr:mettre:verb": {
+  "translations": {
+   "en": [
+    "to put",
+    "to place",
+    "to put on"
+   ],
+   "sv": [
+    "sätta",
+    "lägga",
+    "ställa",
+    "ta på sig"
+   ]
+  }
+ },
+ "fr:donner:verb": {
+  "translations": {
+   "en": [
+    "to give"
+   ],
+   "sv": [
+    "ge"
+   ]
+  }
+ },
+ "fr:arriver:verb": {
+  "translations": {
+   "en": [
+    "to arrive",
+    "to happen",
+    "to manage"
+   ],
+   "sv": [
+    "komma fram",
+    "anlända",
+    "hända"
+   ]
+  }
+ },
+ "fr:partir:verb": {
+  "translations": {
+   "en": [
+    "to leave",
+    "to go away"
+   ],
+   "sv": [
+    "åka",
+    "ge sig av",
+    "gå"
+   ]
+  }
+ },
+ "fr:sortir:verb": {
+  "translations": {
+   "en": [
+    "to go out",
+    "to leave",
+    "to take out"
+   ],
+   "sv": [
+    "gå ut",
+    "ta ut"
+   ]
+  }
+ },
+ "fr:rester:verb": {
+  "translations": {
+   "en": [
+    "to stay",
+    "to remain"
+   ],
+   "sv": [
+    "stanna",
+    "stanna kvar",
+    "förbli"
+   ]
+  }
+ },
+ "fr:attendre:verb": {
+  "translations": {
+   "en": [
+    "to wait",
+    "to wait for"
+   ],
+   "sv": [
+    "vänta",
+    "vänta på"
+   ]
+  }
+ },
+ "fr:sentir:verb": {
+  "translations": {
+   "en": [
+    "to feel",
+    "to smell"
+   ],
+   "sv": [
+    "känna",
+    "lukta"
+   ]
+  }
+ },
+ "fr:tenir:verb": {
+  "translations": {
+   "en": [
+    "to hold",
+    "to keep"
+   ],
+   "sv": [
+    "hålla"
+   ]
+  }
+ },
+ "fr:rendre:verb": {
+  "translations": {
+   "en": [
+    "to give back",
+    "to return",
+    "to make"
+   ],
+   "sv": [
+    "lämna tillbaka",
+    "ge tillbaka",
+    "göra"
+   ]
+  }
+ },
+ "fr:rentrer:verb": {
+  "translations": {
+   "en": [
+    "to go home",
+    "to come back"
+   ],
+   "sv": [
+    "gå hem",
+    "komma hem",
+    "återvända"
+   ]
+  }
+ },
+ "fr:revenir:verb": {
+  "translations": {
+   "en": [
+    "to come back",
+    "to return"
+   ],
+   "sv": [
+    "komma tillbaka",
+    "återvända"
+   ]
+  }
+ },
+ "fr:appeler:verb": {
+  "translations": {
+   "en": [
+    "to call",
+    "to phone"
+   ],
+   "sv": [
+    "ringa",
+    "kalla",
+    "ropa på"
+   ]
+  }
+ },
+ "fr:tirer:verb": {
+  "translations": {
+   "en": [
+    "to pull",
+    "to shoot",
+    "to draw"
+   ],
+   "sv": [
+    "dra",
+    "skjuta"
+   ]
+  }
+ },
+ "fr:tomber:verb": {
+  "translations": {
+   "en": [
+    "to fall"
+   ],
+   "sv": [
+    "falla",
+    "ramla"
+   ]
+  }
+ },
+ "fr:changer:verb": {
+  "translations": {
+   "en": [
+    "to change",
+    "to exchange"
+   ],
+   "sv": [
+    "ändra",
+    "byta",
+    "förändra"
+   ]
+  }
+ },
+ "fr:monter:verb": {
+  "translations": {
+   "en": [
+    "to go up",
+    "to climb",
+    "to get on"
+   ],
+   "sv": [
+    "gå upp",
+    "klättra",
+    "stiga på"
+   ]
+  }
+ },
+ "fr:descendre:verb": {
+  "translations": {
+   "en": [
+    "to go down",
+    "to get off"
+   ],
+   "sv": [
+    "gå ner",
+    "stiga av"
+   ]
+  }
+ },
+ "fr:retourner:verb": {
+  "translations": {
+   "en": [
+    "to go back",
+    "to return",
+    "to turn over"
+   ],
+   "sv": [
+    "återvända",
+    "gå tillbaka",
+    "vända"
+   ]
+  }
+ },
+ "fr:poser:verb": {
+  "translations": {
+   "en": [
+    "to put down",
+    "to place",
+    "to ask (a question)"
+   ],
+   "sv": [
+    "lägga",
+    "ställa"
+   ]
+  }
+ },
+ "fr:plaire:verb": {
+  "translations": {
+   "en": [
+    "to please",
+    "to be liked"
+   ],
+   "sv": [
+    "behaga",
+    "falla i smaken"
+   ]
+  }
+ },
+ "fr:voler:verb": {
+  "translations": {
+   "en": [
+    "to fly",
+    "to steal"
+   ],
+   "sv": [
+    "flyga",
+    "stjäla"
+   ]
+  }
+ },
+ "fr:taire:verb": {
+  "translations": {
+   "en": [
+    "to be quiet",
+    "to keep quiet about"
+   ],
+   "sv": [
+    "tiga",
+    "vara tyst"
+   ]
+  }
+ },
+ "fr:désoler:verb": {
+  "translations": {
+   "en": [
+    "to sadden",
+    "to distress"
+   ],
+   "sv": [
+    "göra ledsen",
+    "bedröva"
+   ]
+  }
+ },
+ "fr:coucher:verb": {
+  "translations": {
+   "en": [
+    "to put to bed",
+    "to lie down",
+    "to sleep"
+   ],
+   "sv": [
+    "lägga",
+    "lägga sig",
+    "sova"
+   ]
+  }
+ },
+ "fr:lever:verb": {
+  "translations": {
+   "en": [
+    "to raise",
+    "to lift",
+    "to get up"
+   ],
+   "sv": [
+    "lyfta",
+    "höja",
+    "stiga upp"
+   ]
+  }
+ },
+ "fr:garder:verb": {
+  "translations": {
+   "en": [
+    "to keep",
+    "to look after"
+   ],
+   "sv": [
+    "behålla",
+    "passa"
+   ]
+  }
+ },
+ "fr:gagner:verb": {
+  "translations": {
+   "en": [
+    "to win",
+    "to earn"
+   ],
+   "sv": [
+    "vinna",
+    "tjäna"
+   ]
+  }
+ },
+ "fr:manquer:verb": {
+  "translations": {
+   "en": [
+    "to miss",
+    "to lack"
+   ],
+   "sv": [
+    "sakna",
+    "missa",
+    "fattas"
+   ]
+  }
+ },
+ "fr:importer:verb": {
+  "translations": {
+   "en": [
+    "to matter",
+    "to be important",
+    "to import"
+   ],
+   "sv": [
+    "spela roll",
+    "vara viktig",
+    "importera"
+   ]
+  }
+ },
+ "fr:valoir:verb": {
+  "translations": {
+   "en": [
+    "to be worth"
+   ],
+   "sv": [
+    "vara värd"
+   ]
+  }
+ },
+ "fr:emmener:verb": {
+  "translations": {
+   "en": [
+    "to take along",
+    "to take somewhere"
+   ],
+   "sv": [
+    "ta med"
+   ]
+  }
+ },
+ "fr:asseoir:verb": {
+  "translations": {
+   "en": [
+    "to sit down",
+    "to seat"
+   ],
+   "sv": [
+    "sätta sig",
+    "sätta"
+   ]
+  }
+ },
+ "fr:souvenir:verb": {
+  "translations": {
+   "en": [
+    "to remember"
+   ],
+   "sv": [
+    "minnas",
+    "komma ihåg"
+   ]
+  }
+ },
+ "fr:retrouver:verb": {
+  "translations": {
+   "en": [
+    "to find again",
+    "to meet up with"
+   ],
+   "sv": [
+    "hitta igen",
+    "återfinna",
+    "träffa"
+   ]
+  }
+ },
+ "fr:rappeler:verb": {
+  "translations": {
+   "en": [
+    "to call back",
+    "to remind"
+   ],
+   "sv": [
+    "ringa tillbaka",
+    "påminna"
+   ]
+  }
+ },
+ "fr:reprendre:verb": {
+  "translations": {
+   "en": [
+    "to take back",
+    "to resume"
+   ],
+   "sv": [
+    "ta tillbaka",
+    "återuppta"
+   ]
+  }
+ },
+ "fr:ignorer:verb": {
+  "translations": {
+   "en": [
+    "to not know",
+    "to ignore"
+   ],
+   "sv": [
+    "inte veta",
+    "ignorera"
+   ]
+  }
+ },
+ "fr:amuser:verb": {
+  "translations": {
+   "en": [
+    "to amuse",
+    "to have fun"
+   ],
+   "sv": [
+    "roa",
+    "ha roligt"
+   ]
+  }
+ },
+ "fr:parler:verb": {
+  "translations": {
+   "en": [
+    "to speak",
+    "to talk"
+   ],
+   "sv": [
+    "tala",
+    "prata"
+   ]
+  }
+ },
+ "fr:marcher:verb": {
+  "translations": {
+   "en": [
+    "to walk",
+    "to work (function)"
+   ],
+   "sv": [
+    "gå",
+    "fungera"
+   ]
+  }
+ },
+ "fr:porter:verb": {
+  "translations": {
+   "en": [
+    "to carry",
+    "to wear"
+   ],
+   "sv": [
+    "bära",
+    "ha på sig"
+   ]
+  }
+ },
+ "fr:jouer:verb": {
+  "translations": {
+   "en": [
+    "to play"
+   ],
+   "sv": [
+    "spela",
+    "leka"
+   ]
+  }
+ },
+ "fr:écouter:verb": {
+  "translations": {
+   "en": [
+    "to listen",
+    "to listen to"
+   ],
+   "sv": [
+    "lyssna",
+    "lyssna på"
+   ]
+  }
+ },
+ "fr:trouver:verb": {
+  "translations": {
+   "en": [
+    "to find",
+    "to think"
+   ],
+   "sv": [
+    "hitta",
+    "finna",
+    "tycka"
+   ]
+  }
+ },
+ "fr:embrasser:verb": {
+  "translations": {
+   "en": [
+    "to kiss",
+    "to hug"
+   ],
+   "sv": [
+    "kyssa",
+    "pussa",
+    "krama"
+   ]
+  }
+ },
+ "fr:conduire:verb": {
+  "translations": {
+   "en": [
+    "to drive",
+    "to lead"
+   ],
+   "sv": [
+    "köra",
+    "leda"
+   ]
+  }
+ },
+ "fr:temps:noun": {
+  "translations": {
+   "en": [
+    "time",
+    "weather"
+   ],
+   "sv": [
+    "tid",
+    "väder"
+   ]
+  }
+ },
+ "fr:heure:noun": {
+  "translations": {
+   "en": [
+    "hour",
+    "time (o'clock)"
+   ],
+   "sv": [
+    "timme",
+    "klockan"
+   ]
+  }
+ },
+ "fr:père:noun": {
+  "translations": {
+   "en": [
+    "father"
+   ],
+   "sv": [
+    "far",
+    "pappa"
+   ]
+  }
+ },
+ "fr:mère:noun": {
+  "translations": {
+   "en": [
+    "mother"
+   ],
+   "sv": [
+    "mor",
+    "mamma"
+   ]
+  }
+ },
+ "fr:coup:noun": {
+  "translations": {
+   "en": [
+    "blow",
+    "hit",
+    "shot"
+   ],
+   "sv": [
+    "slag",
+    "stöt",
+    "skott"
+   ]
+  }
+ },
+ "fr:gens:noun": {
+  "translations": {
+   "en": [
+    "people"
+   ],
+   "sv": [
+    "människor",
+    "folk"
+   ]
+  }
+ },
+ "fr:mort:noun": {
+  "translations": {
+   "en": [
+    "death",
+    "dead person"
+   ],
+   "sv": [
+    "död",
+    "dödsfall"
+   ]
+  }
+ },
+ "fr:accord:noun": {
+  "translations": {
+   "en": [
+    "agreement",
+    "OK",
+    "chord"
+   ],
+   "sv": [
+    "överenskommelse",
+    "ackord"
+   ]
+  }
+ },
+ "fr:raison:noun": {
+  "translations": {
+   "en": [
+    "reason",
+    "right"
+   ],
+   "sv": [
+    "anledning",
+    "skäl",
+    "rätt"
+   ]
+  }
+ },
+ "fr:terre:noun": {
+  "translations": {
+   "en": [
+    "earth",
+    "ground",
+    "land"
+   ],
+   "sv": [
+    "jord",
+    "mark"
+   ]
+  }
+ },
+ "fr:histoire:noun": {
+  "translations": {
+   "en": [
+    "story",
+    "history"
+   ],
+   "sv": [
+    "berättelse",
+    "historia"
+   ]
+  }
+ },
+ "fr:argent:noun": {
+  "translations": {
+   "en": [
+    "money",
+    "silver"
+   ],
+   "sv": [
+    "pengar",
+    "silver"
+   ]
+  }
+ },
+ "fr:chambre:noun": {
+  "translations": {
+   "en": [
+    "bedroom",
+    "room"
+   ],
+   "sv": [
+    "sovrum",
+    "rum"
+   ]
+  }
+ },
+ "fr:affaire:noun": {
+  "translations": {
+   "en": [
+    "business",
+    "matter",
+    "deal"
+   ],
+   "sv": [
+    "sak",
+    "affär",
+    "ärende"
+   ]
+  }
+ },
+ "fr:bonjour:noun": {
+  "translations": {
+   "en": [
+    "hello",
+    "good morning"
+   ],
+   "sv": [
+    "hej",
+    "god dag",
+    "god morgon"
+   ]
+  }
+ },
+ "fr:tout:noun": {
+  "translations": {
+   "en": [
+    "whole",
+    "everything"
+   ],
+   "sv": [
+    "helhet",
+    "allt"
+   ]
+  }
+ },
+ "fr:peine:noun": {
+  "translations": {
+   "en": [
+    "sorrow",
+    "trouble",
+    "punishment"
+   ],
+   "sv": [
+    "sorg",
+    "besvär",
+    "straff"
+   ]
+  }
+ },
+ "fr:suite:noun": {
+  "translations": {
+   "en": [
+    "continuation",
+    "rest",
+    "result"
+   ],
+   "sv": [
+    "fortsättning",
+    "följd"
+   ]
+  }
+ },
+ "fr:bout:noun": {
+  "translations": {
+   "en": [
+    "end",
+    "bit",
+    "piece"
+   ],
+   "sv": [
+    "ände",
+    "slut",
+    "bit"
+   ]
+  }
+ },
+ "fr:fond:noun": {
+  "translations": {
+   "en": [
+    "bottom",
+    "back",
+    "background"
+   ],
+   "sv": [
+    "botten",
+    "bakgrund"
+   ]
+  }
+ },
+ "fr:livre:noun": {
+  "translations": {
+   "en": [
+    "book",
+    "pound"
+   ],
+   "sv": [
+    "bok",
+    "pund"
+   ]
+  }
+ },
+ "fr:envie:noun": {
+  "translations": {
+   "en": [
+    "desire",
+    "longing",
+    "envy"
+   ],
+   "sv": [
+    "lust",
+    "längtan",
+    "avund"
+   ]
+  }
+ },
+ "fr:truc:noun": {
+  "translations": {
+   "en": [
+    "thing",
+    "trick"
+   ],
+   "sv": [
+    "sak",
+    "grej",
+    "knep"
+   ]
+  }
+ },
+ "fr:mal:noun": {
+  "translations": {
+   "en": [
+    "pain",
+    "trouble",
+    "evil"
+   ],
+   "sv": [
+    "ont",
+    "smärta",
+    "svårighet"
+   ]
+  }
+ },
+ "fr:tour:noun": {
+  "translations": {
+   "en": [
+    "turn",
+    "tour",
+    "tower"
+   ],
+   "sv": [
+    "tur",
+    "varv",
+    "torn"
+   ]
+  }
+ },
+ "fr:chance:noun": {
+  "translations": {
+   "en": [
+    "luck",
+    "chance"
+   ],
+   "sv": [
+    "tur",
+    "chans"
+   ]
+  }
+ },
+ "fr:merci:noun": {
+  "pos": "interjection",
+  "translations": {
+   "en": [
+    "thank you",
+    "thanks"
+   ],
+   "sv": [
+    "tack"
+   ]
+  }
+ },
+ "fr:pièce:noun": {
+  "translations": {
+   "en": [
+    "room",
+    "coin",
+    "piece",
+    "play"
+   ],
+   "sv": [
+    "rum",
+    "mynt",
+    "bit",
+    "pjäs"
+   ]
+  }
+ },
+ "fr:chef:noun": {
+  "translations": {
+   "en": [
+    "boss",
+    "head",
+    "leader"
+   ],
+   "sv": [
+    "chef",
+    "ledare"
+   ]
+  }
+ },
+ "fr:bois:noun": {
+  "translations": {
+   "en": [
+    "wood",
+    "forest"
+   ],
+   "sv": [
+    "trä",
+    "skog"
+   ]
+  }
+ },
+ "fr:partie:noun": {
+  "translations": {
+   "en": [
+    "part",
+    "game"
+   ],
+   "sv": [
+    "del",
+    "parti",
+    "match"
+   ]
+  }
+ },
+ "fr:face:noun": {
+  "translations": {
+   "en": [
+    "face",
+    "front",
+    "side"
+   ],
+   "sv": [
+    "ansikte",
+    "framsida",
+    "sida"
+   ]
+  }
+ },
+ "fr:cheveu:noun": {
+  "translations": {
+   "en": [
+    "hair"
+   ],
+   "sv": [
+    "hår",
+    "hårstrå"
+   ]
+  }
+ },
+ "fr:bruit:noun": {
+  "translations": {
+   "en": [
+    "noise",
+    "sound"
+   ],
+   "sv": [
+    "ljud",
+    "oväsen",
+    "buller"
+   ]
+  }
+ },
+ "fr:esprit:noun": {
+  "translations": {
+   "en": [
+    "mind",
+    "spirit"
+   ],
+   "sv": [
+    "sinne",
+    "ande",
+    "själ"
+   ]
+  }
+ },
+ "fr:droit:noun": {
+  "translations": {
+   "en": [
+    "right",
+    "law"
+   ],
+   "sv": [
+    "rätt",
+    "rättighet",
+    "juridik"
+   ]
+  }
+ },
+ "fr:café:noun": {
+  "translations": {
+   "en": [
+    "coffee",
+    "café"
+   ],
+   "sv": [
+    "kaffe",
+    "kafé"
+   ]
+  }
+ },
+ "fr:salut:noun": {
+  "pos": "interjection",
+  "translations": {
+   "en": [
+    "hi",
+    "hello",
+    "bye"
+   ],
+   "sv": [
+    "hej",
+    "tjena",
+    "hej då"
+   ]
+  }
+ },
+ "fr:sens:noun": {
+  "translations": {
+   "en": [
+    "meaning",
+    "sense",
+    "direction"
+   ],
+   "sv": [
+    "betydelse",
+    "sinne",
+    "riktning"
+   ]
+  }
+ },
+ "fr:parent:noun": {
+  "translations": {
+   "en": [
+    "parent",
+    "relative"
+   ],
+   "sv": [
+    "förälder",
+    "släkting"
+   ]
+  }
+ },
+ "fr:salle:noun": {
+  "translations": {
+   "en": [
+    "room",
+    "hall"
+   ],
+   "sv": [
+    "sal",
+    "rum"
+   ]
+  }
+ },
+ "fr:cours:noun": {
+  "translations": {
+   "en": [
+    "lesson",
+    "class",
+    "course"
+   ],
+   "sv": [
+    "lektion",
+    "kurs"
+   ]
+  }
+ },
+ "fr:bureau:noun": {
+  "translations": {
+   "en": [
+    "office",
+    "desk"
+   ],
+   "sv": [
+    "kontor",
+    "skrivbord"
+   ]
+  }
+ },
+ "fr:journal:noun": {
+  "translations": {
+   "en": [
+    "newspaper",
+    "diary"
+   ],
+   "sv": [
+    "tidning",
+    "dagbok"
+   ]
+  }
+ },
+ "fr:bord:noun": {
+  "translations": {
+   "en": [
+    "edge",
+    "side"
+   ],
+   "sv": [
+    "kant",
+    "rand"
+   ]
+  }
+ },
+ "fr:sac:noun": {
+  "translations": {
+   "en": [
+    "bag",
+    "sack"
+   ],
+   "sv": [
+    "väska",
+    "påse",
+    "säck"
+   ]
+  }
+ },
+ "fr:coin:noun": {
+  "translations": {
+   "en": [
+    "corner"
+   ],
+   "sv": [
+    "hörn",
+    "hörna"
+   ]
+  }
+ },
+ "fr:désolé:adjective": {
+  "translations": {
+   "en": [
+    "sorry"
+   ],
+   "sv": [
+    "ledsen",
+    "förlåt"
+   ]
+  }
+ },
+ "fr:froid:adjective": {
+  "translations": {
+   "en": [
+    "cold"
+   ],
+   "sv": [
+    "kall"
+   ]
+  }
+ },
+ "fr:certain:adjective": {
+  "translations": {
+   "en": [
+    "certain",
+    "sure"
+   ],
+   "sv": [
+    "säker",
+    "viss"
+   ]
+  }
+ },
+ "fr:maître:noun": {
+  "translations": {
+   "en": [
+    "master",
+    "teacher"
+   ],
+   "sv": [
+    "mästare",
+    "lärare"
+   ]
+  }
+ },
+ "fr:peau:noun": {
+  "translations": {
+   "en": [
+    "skin"
+   ],
+   "sv": [
+    "hud",
+    "skinn"
+   ]
+  }
+ },
+ "fr:hôtel:noun": {
+  "translations": {
+   "en": [
+    "hotel"
+   ],
+   "sv": [
+    "hotell"
+   ]
+  }
+ },
+ "fr:rapport:noun": {
+  "translations": {
+   "en": [
+    "report",
+    "relationship"
+   ],
+   "sv": [
+    "rapport",
+    "förhållande",
+    "samband"
+   ]
+  }
+ },
+ "fr:difficile:adjective": {
+  "translations": {
+   "en": [
+    "difficult",
+    "hard"
+   ],
+   "sv": [
+    "svår"
+   ]
+  }
+ },
+ "fr:haut:adjective": {
+  "translations": {
+   "en": [
+    "high",
+    "tall"
+   ],
+   "sv": [
+    "hög"
+   ]
+  }
+ },
+ "fr:dame:noun": {
+  "translations": {
+   "en": [
+    "lady"
+   ],
+   "sv": [
+    "dam"
+   ]
+  }
+ },
+ "fr:air:noun": {
+  "translations": {
+   "en": [
+    "air",
+    "look"
+   ],
+   "sv": [
+    "luft",
+    "utseende"
+   ]
+  }
+ },
+ "fr:seul:adjective": {
+  "translations": {
+   "en": [
+    "alone",
+    "only",
+    "lonely"
+   ],
+   "sv": [
+    "ensam",
+    "enda"
+   ]
+  }
+ },
+ "fr:bon:adjective": {
+  "translations": {
+   "en": [
+    "good",
+    "right"
+   ],
+   "sv": [
+    "bra",
+    "god",
+    "rätt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adjective",
+    "en": [
+     "good",
+     "right"
+    ],
+    "sv": [
+     "bra",
+     "god",
+     "rätt"
+    ],
+    "note": {
+     "en": "Describes a thing or person. Feminine: bonne. \"Well\" is bien.",
+     "sv": "Beskriver en sak eller person. Feminin: bonne. \"Bra\" om hur något görs är bien."
+    },
+    "examples": [
+     {
+      "text": "Ce café est bon.",
+      "translation": {
+       "en": "This coffee is good.",
+       "sv": "Det här kaffet är gott."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:beau:adjective": {
+  "translations": {
+   "en": [
+    "beautiful",
+    "handsome"
+   ],
+   "sv": [
+    "vacker",
+    "snygg",
+    "fin"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adjective",
+    "en": [
+     "beautiful",
+     "handsome"
+    ],
+    "sv": [
+     "vacker",
+     "snygg",
+     "fin"
+    ],
+    "note": {
+     "en": "Before a vowel: bel. Feminine: belle.",
+     "sv": "Före vokal: bel. Feminin: belle."
+    },
+    "examples": [
+     {
+      "text": "Il fait beau.",
+      "translation": {
+       "en": "The weather is nice.",
+       "sv": "Det är fint väder."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:dernier:adjective": {
+  "translations": {
+   "en": [
+    "last",
+    "latest"
+   ],
+   "sv": [
+    "sista",
+    "senaste",
+    "förra"
+   ]
+  }
+ },
+ "fr:premier:adjective": {
+  "translations": {
+   "en": [
+    "first"
+   ],
+   "sv": [
+    "första",
+    "först"
+   ]
+  }
+ },
+ "fr:gros:adjective": {
+  "translations": {
+   "en": [
+    "big",
+    "fat"
+   ],
+   "sv": [
+    "stor",
+    "tjock"
+   ]
+  }
+ },
+ "fr:blanc:adjective": {
+  "translations": {
+   "en": [
+    "white",
+    "blank"
+   ],
+   "sv": [
+    "vit"
+   ]
+  }
+ },
+ "fr:fou:adjective": {
+  "translations": {
+   "en": [
+    "crazy",
+    "mad"
+   ],
+   "sv": [
+    "galen",
+    "tokig"
+   ]
+  }
+ },
+ "fr:mauvais:adjective": {
+  "translations": {
+   "en": [
+    "bad",
+    "wrong"
+   ],
+   "sv": [
+    "dålig",
+    "fel"
+   ]
+  }
+ },
+ "fr:heureux:adjective": {
+  "translations": {
+   "en": [
+    "happy"
+   ],
+   "sv": [
+    "glad",
+    "lycklig"
+   ]
+  }
+ },
+ "fr:prêt:adjective": {
+  "translations": {
+   "en": [
+    "ready"
+   ],
+   "sv": [
+    "redo",
+    "klar",
+    "färdig"
+   ]
+  }
+ },
+ "fr:propre:adjective": {
+  "translations": {
+   "en": [
+    "clean",
+    "own"
+   ],
+   "sv": [
+    "ren",
+    "egen"
+   ]
+  }
+ },
+ "fr:cher:adjective": {
+  "translations": {
+   "en": [
+    "expensive",
+    "dear"
+   ],
+   "sv": [
+    "dyr",
+    "kär"
+   ]
+  }
+ },
+ "fr:libre:adjective": {
+  "translations": {
+   "en": [
+    "free"
+   ],
+   "sv": [
+    "fri",
+    "ledig"
+   ]
+  }
+ },
+ "fr:pareil:adjective": {
+  "translations": {
+   "en": [
+    "the same",
+    "similar"
+   ],
+   "sv": [
+    "likadan",
+    "lik"
+   ]
+  }
+ },
+ "fr:content:adjective": {
+  "translations": {
+   "en": [
+    "happy",
+    "pleased"
+   ],
+   "sv": [
+    "glad",
+    "nöjd"
+   ]
+  }
+ },
+ "fr:ami:noun": {
+  "translations": {
+   "en": [
+    "friend"
+   ],
+   "sv": [
+    "vän",
+    "kompis"
+   ]
+  }
+ },
+ "fr:fille:noun": {
+  "translations": {
+   "en": [
+    "girl",
+    "daughter"
+   ],
+   "sv": [
+    "flicka",
+    "tjej",
+    "dotter"
+   ]
+  }
+ },
+ "fr:mur:noun": {
+  "translations": {
+   "en": [
+    "wall"
+   ],
+   "sv": [
+    "vägg",
+    "mur"
+   ]
+  }
+ },
+ "fr:mari:noun": {
+  "translations": {
+   "en": [
+    "husband"
+   ],
+   "sv": [
+    "man",
+    "make"
+   ]
+  }
+ },
+ "fr:juste:adjective": {
+  "translations": {
+   "en": [
+    "fair",
+    "right"
+   ],
+   "sv": [
+    "rättvis",
+    "rätt"
+   ]
+  }
+ },
+ "fr:personne:noun": {
+  "translations": {
+   "en": [
+    "person"
+   ],
+   "sv": [
+    "person"
+   ]
+  }
+ },
+ "fr:bouche:noun": {
+  "translations": {
+   "en": [
+    "mouth"
+   ],
+   "sv": [
+    "mun"
+   ]
+  }
+ },
+ "fr:pas:adverb": {
+  "translations": {
+   "en": [
+    "not"
+   ],
+   "sv": [
+    "inte"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "not"
+    ],
+    "sv": [
+     "inte"
+    ],
+    "note": {
+     "en": "Goes after the verb, usually together with ne before it: ne + verb + pas. In speech, ne is often left out.",
+     "sv": "Står efter verbet, oftast med ne före: ne + verb + pas. I talspråk faller ne ofta bort."
+    },
+    "examples": [
+     {
+      "text": "Je ne sais pas.",
+      "translation": {
+       "en": "I don't know.",
+       "sv": "Jag vet inte."
+      }
+     },
+     {
+      "text": "Pas de problème.",
+      "translation": {
+       "en": "No problem.",
+       "sv": "Inga problem."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:pas:noun": {
+  "translations": {
+   "en": [
+    "step",
+    "footstep",
+    "pace"
+   ],
+   "sv": [
+    "steg",
+    "fotsteg"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "noun",
+    "en": [
+     "step",
+     "footstep",
+     "pace"
+    ],
+    "sv": [
+     "steg",
+     "fotsteg"
+    ],
+    "note": {
+     "en": "A noun (le pas): a step. Do not mix it up with the negation ne … pas.",
+     "sv": "Ett substantiv (le pas): ett steg. Blanda inte ihop det med nekandet ne … pas."
+    },
+    "examples": [
+     {
+      "text": "Je fais un pas.",
+      "translation": {
+       "en": "I take a step.",
+       "sv": "Jag tar ett steg."
+      }
+     }
+    ]
+   }
+  ],
+  "keepExamples": [
+   0
+  ]
+ },
+ "fr:qui:pronoun": {
+  "translations": {
+   "en": [
+    "who",
+    "whom",
+    "which",
+    "that"
+   ],
+   "sv": [
+    "vem",
+    "vilka",
+    "som"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "who",
+     "whom"
+    ],
+    "sv": [
+     "vem",
+     "vilka"
+    ],
+    "note": {
+     "en": "In a question: asks about a person.",
+     "sv": "I en fråga: frågar efter en person."
+    },
+    "examples": [
+     {
+      "text": "Qui est-ce ?",
+      "translation": {
+       "en": "Who is it?",
+       "sv": "Vem är det?"
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "who",
+     "which",
+     "that"
+    ],
+    "sv": [
+     "som"
+    ],
+    "note": {
+     "en": "Joins two clauses. The person or thing is the subject of the verb that follows: qui + verb.",
+     "sv": "Binder ihop två satser. Personen eller saken är subjekt till verbet efter: qui + verb."
+    },
+    "examples": [
+     {
+      "text": "J'ai un ami qui parle français.",
+      "translation": {
+       "en": "I have a friend who speaks French.",
+       "sv": "Jag har en vän som talar franska."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:plus:adverb": {
+  "translations": {
+   "en": [
+    "more",
+    "most",
+    "no longer",
+    "not any more"
+   ],
+   "sv": [
+    "mer",
+    "mest",
+    "inte längre",
+    "inte mer"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "more",
+     "most"
+    ],
+    "sv": [
+     "mer",
+     "mest"
+    ],
+    "note": {
+     "en": "plus + adjective or plus de + noun: more. le/la plus: the most.",
+     "sv": "plus + adjektiv eller plus de + substantiv: mer. le/la plus: mest."
+    },
+    "examples": [
+     {
+      "text": "Je veux plus de café.",
+      "translation": {
+       "en": "I want more coffee.",
+       "sv": "Jag vill ha mer kaffe."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adverb",
+    "en": [
+     "no longer",
+     "not any more"
+    ],
+    "sv": [
+     "inte längre",
+     "inte mer"
+    ],
+    "note": {
+     "en": "ne + verb + plus: not any more.",
+     "sv": "ne + verb + plus: inte längre."
+    },
+    "examples": [
+     {
+      "text": "Je n'ai plus faim.",
+      "translation": {
+       "en": "I'm not hungry any more.",
+       "sv": "Jag är inte hungrig längre."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:si:adverb": {
+  "translations": {
+   "en": [
+    "if",
+    "whether",
+    "so",
+    "such",
+    "yes"
+   ],
+   "sv": [
+    "om",
+    "så",
+    "jo"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "if",
+     "whether"
+    ],
+    "sv": [
+     "om"
+    ],
+    "note": {
+     "en": "Introduces a condition. si becomes s' before il and ils.",
+     "sv": "Inleder ett villkor. si blir s' före il och ils."
+    },
+    "examples": [
+     {
+      "text": "Si tu veux.",
+      "translation": {
+       "en": "If you want.",
+       "sv": "Om du vill."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adverb",
+    "en": [
+     "so",
+     "such"
+    ],
+    "sv": [
+     "så"
+    ],
+    "note": {
+     "en": "si + adjective or adverb: so.",
+     "sv": "si + adjektiv eller adverb: så."
+    },
+    "examples": [
+     {
+      "text": "C'est si beau !",
+      "translation": {
+       "en": "It's so beautiful!",
+       "sv": "Det är så vackert!"
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adverb",
+    "en": [
+     "yes"
+    ],
+    "sv": [
+     "jo"
+    ],
+    "note": {
+     "en": "A \"yes\" that contradicts a negative question or statement.",
+     "sv": "Ett ja som säger emot en nekande fråga: motsvarar jo."
+    },
+    "examples": [
+     {
+      "text": "Tu ne viens pas ? – Si !",
+      "translation": {
+       "en": "Aren't you coming? – Yes, I am!",
+       "sv": "Kommer du inte? – Jo!"
+      }
+     }
+    ]
+   }
+  ],
+  "pos": "conjunction"
+ },
+ "fr:vous:pronoun": {
+  "translations": {
+   "en": [
+    "you"
+   ],
+   "sv": [
+    "ni",
+    "du",
+    "er"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "you"
+    ],
+    "sv": [
+     "ni",
+     "du",
+     "er"
+    ],
+    "note": {
+     "en": "Used to several people, or politely to one person.",
+     "sv": "Används till flera personer, eller artigt till en person."
+    },
+    "examples": [
+     {
+      "text": "Vous parlez français ?",
+      "translation": {
+       "en": "Do you speak French?",
+       "sv": "Talar ni franska?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:nous:pronoun": {
+  "translations": {
+   "en": [
+    "we",
+    "us"
+   ],
+   "sv": [
+    "vi",
+    "oss"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "we",
+     "us"
+    ],
+    "sv": [
+     "vi",
+     "oss"
+    ],
+    "note": {
+     "en": "We, or us. In speech, on is often used for we.",
+     "sv": "Vi, eller oss. I talspråk används ofta on för vi."
+    },
+    "examples": [
+     {
+      "text": "Nous sommes contents.",
+      "translation": {
+       "en": "We are happy.",
+       "sv": "Vi är glada."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:rien:pronoun": {
+  "translations": {
+   "en": [
+    "nothing"
+   ],
+   "sv": [
+    "ingenting",
+    "inget"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "nothing"
+    ],
+    "sv": [
+     "ingenting",
+     "inget"
+    ],
+    "note": {
+     "en": "Used with ne: ne + verb + rien.",
+     "sv": "Används med ne: ne + verb + rien."
+    },
+    "examples": [
+     {
+      "text": "Je ne vois rien.",
+      "translation": {
+       "en": "I see nothing.",
+       "sv": "Jag ser ingenting."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "fr:mal:adverb": {
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "badly"
+    ],
+    "sv": [
+     "dåligt"
+    ],
+    "note": {
+     "en": "The opposite of bien. avoir mal: to be in pain.",
+     "sv": "Motsatsen till bien. avoir mal: ha ont."
+    },
+    "examples": [
+     {
+      "text": "J'ai mal à la tête.",
+      "translation": {
+       "en": "I have a headache.",
+       "sv": "Jag har ont i huvudet."
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

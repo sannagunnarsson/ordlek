@@ -6,6 +6,7 @@ import { Landing } from './pages/Landing';
 import { Auth } from './pages/Auth';
 import { Today } from './pages/Today';
 import { useReminders } from './lib/reminders';
+import { UnreadProvider } from './lib/notifications';
 
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const Groups = lazy(() => import('./pages/Groups'));
@@ -13,6 +14,7 @@ const GroupPage = lazy(() => import('./pages/Group'));
 const Words = lazy(() => import('./pages/Words'));
 const Practice = lazy(() => import('./pages/Practice'));
 const Progress = lazy(() => import('./pages/Progress'));
+const Notifications = lazy(() => import('./pages/Notifications'));
 const Me = lazy(() => import('./pages/Me'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Join = lazy(() => import('./pages/Join'));
@@ -30,7 +32,7 @@ export function App() {
   const { me, loading } = useSession();
   useReminders();
   return (
-    <Suspense fallback={<Spinner />}>
+    <UnreadProvider><Suspense fallback={<Spinner />}>
       <Routes>
         <Route path="/" element={loading ? <Spinner /> : me ? <Navigate to={me.onboarded ? '/today' : '/welcome'} replace /> : <Landing />} />
         <Route path="/login" element={<Auth mode="login" />} />
@@ -43,10 +45,11 @@ export function App() {
         <Route path="/groups/:id" element={<Private><GroupPage /></Private>} />
         <Route path="/words" element={<Private><Words /></Private>} />
         <Route path="/progress" element={<Private><Progress /></Private>} />
+        <Route path="/notifications" element={<Private><Notifications /></Private>} />
         <Route path="/me" element={<Private><Me /></Private>} />
         <Route path="/u/:username" element={<Private><Profile /></Private>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Suspense>
+    </Suspense></UnreadProvider>
   );
 }

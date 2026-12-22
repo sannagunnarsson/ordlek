@@ -4,8 +4,8 @@
 
 A social language-learning game for small groups of friends. Every day you get three words in the language you're learning
 (French, Spanish, Italian, Swedish, Mandarin or Japanese), translate them, pick one, and write a sentence with it. A friend translates your
-sentence: if they get it right they score, and if they miss, you score. There's also solo practice, group chat, streaks, XP and
-weekly standings.
+sentence: if they get it right they score, and if they miss, you score. There's also solo practice, group chat, streaks, XP,
+weekly standings, and notifications (a bell in the app, and push if you turn it on).
 
 - Stack: React 19 + TypeScript + Vite + Tailwind v4 (`src/`), a Hono API (`server/`), libSQL/SQLite, and shared game logic
   (`shared/`).
@@ -82,6 +82,10 @@ API under `/api` and the built frontend from the same origin. All data lives in 
 - **Deploys are manual** from the Render Dashboard (auto-deploy is off).
 - **Secrets** (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) are set only in the Render Dashboard, never in the repository.
 - **AI is off** in production (`AI_PROVIDER=none`).
+- **Push notifications** need a VAPID key pair (`npm run push:keys`, then two environment variables). They are free and use no
+  third-party service; without the keys only the in-app bell is on. See [docs/DEPLOY.md](docs/DEPLOY.md#web-push).
+- **Daily reminders** also need `CRON_SECRET` and a free scheduler, because the free server sleeps. See
+  [docs/DEPLOY.md](docs/DEPLOY.md#daily-reminders).
 - **Free-tier sleep:** the service spins down after 15 minutes without traffic, so the first visit after that takes about
   a minute. Users stay signed in because sessions are stored in Turso.
 - **Startup safety:** the server refuses to start with missing database settings or an empty Turso database, and refuses

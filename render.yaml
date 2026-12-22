@@ -32,6 +32,14 @@ services:
         value: "1"
       - key: CLIENT_IP_HEADER
         value: cf-connecting-ip
+      # Web Push key pair (npm run push:keys). Without them push is off and everything else works.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # Lets the scheduler start the daily reminders (docs/DEPLOY.md, "Daily reminders"). At least 16 characters.
+      - key: CRON_SECRET
+        sync: false
       # Optional: comma-separated usernames that may review abuse reports (register them first).
       - key: ORDLEK_ADMINS
         sync: false

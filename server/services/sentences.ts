@@ -5,6 +5,7 @@ import type { LangCode } from '../../shared/languages.ts';
 import { bad, conflict } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
 import { awardXp, maybeCompleteDay, takeAiQuota } from './progress.ts';
+import { notifyChallenges } from './notifications.ts';
 import { ensureAssignment, type VocabRow } from './words.ts';
 import { checkGrammar, getProvider, type GrammarFeedback } from '../ai/index.ts';
 import { scriptProblem } from '../../shared/ime/script.ts';
@@ -59,6 +60,7 @@ export async function submitSentence(
   if (existing) throw conflict('sentence_already_submitted');
   const word = detectWord(lang, input.text, row);
   const sid = id();
+  let attached: Awaited<ReturnType<typeof attachToOpenMatches>> = [];
   await tx(q, async (t) => {
     const n = await run(
       t,
@@ -70,18 +72,22 @@ export async function submitSentence(
     if (!n) throw conflict('sentence_already_submitted');
     await awardXp(t, user.id, 'sentence_submitted', `${lang}:${day}`, day);
     await maybeCompleteDay(t, user.id, lang, day);
-    await attachToOpenMatches(t, user.id, lang, sid);
+    attached = await attachToOpenMatches(t, user.id, lang, sid);
   });
+  if (attached.length) notifyChallenges(async () => attached);
   return { id: sid, wordFound: word.found };
 }
 
-/** Attach the sentence to every match where this user is the author and the group's day is still today. */
+/** Attach the sentence to every match where this user is the author and the group's day is still today. Returns those links. */
 async function attachToOpenMatches(t: Parameters<typeof run>[0], userId: string, lang: string, sentenceId: string) {
-  const links = await all<{ match_id: string; day: string; timezone: string }>(
-    t, `SELECT l.match_id, m.day, g.timezone FROM match_links l JOIN matches m ON m.id = l.match_id JOIN groups g ON g.id = m.group_id
+  const links = await all<{ match_id: string; group_id: string; author_id: string; translator_id: string; day: string; timezone: string }>(
+    t, `SELECT l.match_id, m.group_id, l.author_id, l.translator_id, m.day, g.timezone FROM match_links l JOIN matches m ON m.id = l.match_id JOIN groups g ON g.id = m.group_id
          WHERE l.author_id = ? AND l.sentence_id IS NULL AND m.lang = ?`, [userId, lang],
   );
-  for (const l of links) if (dayInTz(l.timezone) === l.day) await run(t, 'UPDATE match_links SET sentence_id = ? WHERE match_id = ? AND author_id = ? AND sentence_id IS NULL', [sentenceId, l.match_id, userId]);
+  const attached: typeof links = [];
+  for (const l of links)
+    if (dayInTz(l.timezone) === l.day && await run(t, 'UPDATE match_links SET sentence_id = ? WHERE match_id = ? AND author_id = ? AND sentence_id IS NULL', [sentenceId, l.match_id, userId])) attached.push(l);
+  return attached;
 }
 
 export async function todaysSentence(user: AuthUser, lang: LangCode) {

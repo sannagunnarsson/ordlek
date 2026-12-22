@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import type { Context } from 'hono';
 import { buildApp } from './app.ts';
 import { db, get, migrate, resolveDbConfig, describeDb, redactSecrets } from './db.ts';
+import { settleNotifications } from './services/notifications.ts';
+import { startReminderCheck } from './services/reminders.ts';
 import { seedIfEmpty } from './scripts/seed-lib.ts';
 
 // The database must work before the server accepts requests. No fallback: a misconfigured or unreachable database
@@ -60,11 +62,14 @@ const hostname = process.env.HOST ?? (prod ? '0.0.0.0' : undefined);
 const server = serve({ fetch: app.fetch, port, hostname });
 console.log(`Ordlek ${prod ? 'production' : 'development'} server listening on ${hostname ?? 'localhost'}:${port}`);
 
+startReminderCheck();
+
 // Render sends SIGTERM before a restart, deploy or spin-down: stop accepting requests and let open ones finish.
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
   process.once(sig, () => {
     console.log(`[server] ${sig}: shutting down`);
-    server.close(() => process.exit(0));
+    // Notifications on their way out are finished too; the timer below caps the wait.
+    server.close(() => void settleNotifications().finally(() => process.exit(0)));
     setTimeout(() => process.exit(0), 8000).unref();
   });
 }

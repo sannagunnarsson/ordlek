@@ -7,6 +7,9 @@ import { social } from './routes/social.ts';
 import { practice } from './routes/practice.ts';
 import { lexicon } from './routes/lexicon.ts';
 import { input } from './routes/input.ts';
+import { notifications } from './routes/notifications.ts';
+import { reports } from './routes/reports.ts';
+import { cron } from './routes/cron.ts';
 import { all, db, redactSecrets } from './db.ts';
 import { getProvider } from './ai/index.ts';
 import { LANGUAGES } from '../shared/languages.ts';
@@ -78,12 +81,15 @@ export function buildApp() {
     });
   });
 
+  app.route('/api', cron); // first: it has its own secret, and some of the others require a session for everything below /api
   app.route('/api', account);
   app.route('/api', play);
   app.route('/api', social);
   app.route('/api', practice);
   app.route('/api', lexicon);
   app.route('/api', input);
+  app.route('/api', notifications);
+  app.route('/api', reports);
 
   app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'not_found' }, 404) : c.text('Not found', 404)));
   app.onError((err, c) => {

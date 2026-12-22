@@ -1,0 +1,1091 @@
+{
+ "about": "Ordlek curated beginner sentences (original, CC0). Everyday Spanish for A1: present tense, common words, natural phrasing. Drafted with AI assistance; checked by scripts/vocab/grade-sentences.ts (level, grammar, unknown words, length). Not yet reviewed by a native speaker: status 'draft'.",
+ "sentences": [
+  {
+   "id": "ordlek:es:1",
+   "target": "ser",
+   "text": "Soy de Suecia.",
+   "translations": {
+    "en": [
+     "I am from Sweden.",
+     "I'm from Sweden."
+    ],
+    "sv": [
+     "Jag är från Sverige.",
+     "Jag kommer från Sverige."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:2",
+   "target": "familia",
+   "text": "Mi familia es grande.",
+   "translations": {
+    "en": [
+     "My family is big."
+    ],
+    "sv": [
+     "Min familj är stor."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:3",
+   "target": "café",
+   "text": "Quiero un café.",
+   "translations": {
+    "en": [
+     "I want a coffee."
+    ],
+    "sv": [
+     "Jag vill ha en kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:4",
+   "target": "agua",
+   "text": "Bebo mucha agua.",
+   "translations": {
+    "en": [
+     "I drink a lot of water."
+    ],
+    "sv": [
+     "Jag dricker mycket vatten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:5",
+   "target": "comer",
+   "text": "Comemos en casa.",
+   "translations": {
+    "en": [
+     "We eat at home."
+    ],
+    "sv": [
+     "Vi äter hemma."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:6",
+   "target": "casa",
+   "text": "Ella está en casa.",
+   "translations": {
+    "en": [
+     "She is at home."
+    ],
+    "sv": [
+     "Hon är hemma."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:7",
+   "target": "trabajar",
+   "text": "Trabajo aquí.",
+   "translations": {
+    "en": [
+     "I work here."
+    ],
+    "sv": [
+     "Jag arbetar här.",
+     "Jag jobbar här."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:8",
+   "target": "escuela",
+   "text": "Los niños van a la escuela.",
+   "translations": {
+    "en": [
+     "The children go to school."
+    ],
+    "sv": [
+     "Barnen går till skolan.",
+     "Barnen går i skolan."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:9",
+   "target": "perro",
+   "text": "Mi perro es pequeño.",
+   "translations": {
+    "en": [
+     "My dog is small."
+    ],
+    "sv": [
+     "Min hund är liten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:10",
+   "target": "amigo",
+   "text": "Es mi amigo.",
+   "translations": {
+    "en": [
+     "He is my friend."
+    ],
+    "sv": [
+     "Han är min vän.",
+     "Det är min vän."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:11",
+   "target": "madre",
+   "text": "Mi madre habla español.",
+   "translations": {
+    "en": [
+     "My mother speaks Spanish."
+    ],
+    "sv": [
+     "Min mamma talar spanska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:12",
+   "target": "nombre",
+   "text": "¿Cuál es tu nombre?",
+   "translations": {
+    "en": [
+     "What is your name?"
+    ],
+    "sv": [
+     "Vad heter du?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:13",
+   "target": "hora",
+   "text": "¿Qué hora es?",
+   "translations": {
+    "en": [
+     "What time is it?"
+    ],
+    "sv": [
+     "Vad är klockan?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:14",
+   "target": "hoy",
+   "text": "Hoy trabajo en casa.",
+   "translations": {
+    "en": [
+     "Today I work at home.",
+     "Today I'm working at home."
+    ],
+    "sv": [
+     "Idag jobbar jag hemma.",
+     "Idag arbetar jag hemma."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:15",
+   "target": "mañana",
+   "text": "Hasta mañana.",
+   "translations": {
+    "en": [
+     "See you tomorrow."
+    ],
+    "sv": [
+     "Vi ses imorgon."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:16",
+   "target": "gracias",
+   "text": "Muchas gracias.",
+   "translations": {
+    "en": [
+     "Thank you very much.",
+     "Thanks a lot."
+    ],
+    "sv": [
+     "Tack så mycket."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:17",
+   "target": "entender",
+   "text": "No entiendo.",
+   "translations": {
+    "en": [
+     "I don't understand."
+    ],
+    "sv": [
+     "Jag förstår inte."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:18",
+   "target": "saber",
+   "text": "No sé.",
+   "translations": {
+    "en": [
+     "I don't know."
+    ],
+    "sv": [
+     "Jag vet inte."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:19",
+   "target": "coche",
+   "text": "Su coche es rojo.",
+   "translations": {
+    "en": [
+     "His car is red.",
+     "Her car is red."
+    ],
+    "sv": [
+     "Hans bil är röd.",
+     "Hennes bil är röd."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:20",
+   "target": "gustar",
+   "text": "Me gusta la música.",
+   "translations": {
+    "en": [
+     "I like music."
+    ],
+    "sv": [
+     "Jag tycker om musik.",
+     "Jag gillar musik."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:21",
+   "target": "dormir",
+   "text": "El niño duerme.",
+   "translations": {
+    "en": [
+     "The boy is sleeping.",
+     "The child is sleeping."
+    ],
+    "sv": [
+     "Pojken sover.",
+     "Barnet sover."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:22",
+   "target": "frío",
+   "text": "El agua está fría.",
+   "translations": {
+    "en": [
+     "The water is cold."
+    ],
+    "sv": [
+     "Vattnet är kallt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:23",
+   "target": "hija",
+   "text": "Tienen una hija.",
+   "translations": {
+    "en": [
+     "They have a daughter."
+    ],
+    "sv": [
+     "De har en dotter."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:24",
+   "target": "querer",
+   "text": "¿Quieres un café?",
+   "translations": {
+    "en": [
+     "Do you want a coffee?"
+    ],
+    "sv": [
+     "Vill du ha en kaffe?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:25",
+   "target": "dónde",
+   "text": "¿Dónde está el baño?",
+   "translations": {
+    "en": [
+     "Where is the bathroom?",
+     "Where is the toilet?"
+    ],
+    "sv": [
+     "Var är toaletten?",
+     "Var är badrummet?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:26",
+   "target": "dinero",
+   "text": "No tengo dinero.",
+   "translations": {
+    "en": [
+     "I have no money.",
+     "I don't have any money."
+    ],
+    "sv": [
+     "Jag har inga pengar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:27",
+   "target": "tiempo",
+   "text": "No tengo tiempo.",
+   "translations": {
+    "en": [
+     "I don't have time.",
+     "I have no time."
+    ],
+    "sv": [
+     "Jag har inte tid."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:28",
+   "target": "noche",
+   "text": "Buenas noches.",
+   "translations": {
+    "en": [
+     "Good night.",
+     "Good evening."
+    ],
+    "sv": [
+     "God natt.",
+     "God kväll."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:29",
+   "target": "semana",
+   "text": "Trabajo toda la semana.",
+   "translations": {
+    "en": [
+     "I work all week."
+    ],
+    "sv": [
+     "Jag jobbar hela veckan.",
+     "Jag arbetar hela veckan."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:30",
+   "target": "puerta",
+   "text": "La puerta está abierta.",
+   "translations": {
+    "en": [
+     "The door is open."
+    ],
+    "sv": [
+     "Dörren är öppen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:31",
+   "target": "hablar",
+   "text": "¿Hablas español?",
+   "translations": {
+    "en": [
+     "Do you speak Spanish?"
+    ],
+    "sv": [
+     "Talar du spanska?",
+     "Pratar du spanska?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:32",
+   "target": "país",
+   "text": "Es un país bonito.",
+   "translations": {
+    "en": [
+     "It is a beautiful country."
+    ],
+    "sv": [
+     "Det är ett vackert land."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:33",
+   "target": "hermano",
+   "text": "Mi hermano tiene un gato.",
+   "translations": {
+    "en": [
+     "My brother has a cat."
+    ],
+    "sv": [
+     "Min bror har en katt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:34",
+   "target": "esperar",
+   "text": "Espero a mi amiga.",
+   "translations": {
+    "en": [
+     "I am waiting for my friend."
+    ],
+    "sv": [
+     "Jag väntar på min vän.",
+     "Jag väntar på min väninna."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:35",
+   "target": "ir",
+   "text": "Voy al trabajo.",
+   "translations": {
+    "en": [
+     "I am going to work.",
+     "I go to work."
+    ],
+    "sv": [
+     "Jag går till jobbet.",
+     "Jag åker till jobbet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:36",
+   "target": "venir",
+   "text": "¿Vienes conmigo?",
+   "translations": {
+    "en": [
+     "Are you coming with me?"
+    ],
+    "sv": [
+     "Kommer du med mig?",
+     "Följer du med mig?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:37",
+   "target": "difícil",
+   "text": "Es muy difícil.",
+   "translations": {
+    "en": [
+     "It is very difficult.",
+     "It's very hard."
+    ],
+    "sv": [
+     "Det är mycket svårt.",
+     "Det är väldigt svårt."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:38",
+   "target": "nuevo",
+   "text": "Tengo un libro nuevo.",
+   "translations": {
+    "en": [
+     "I have a new book."
+    ],
+    "sv": [
+     "Jag har en ny bok."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:39",
+   "target": "habitación",
+   "text": "Mi habitación es pequeña.",
+   "translations": {
+    "en": [
+     "My room is small."
+    ],
+    "sv": [
+     "Mitt rum är litet."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:40",
+   "target": "feliz",
+   "text": "Estoy muy feliz.",
+   "translations": {
+    "en": [
+     "I am very happy."
+    ],
+    "sv": [
+     "Jag är mycket glad.",
+     "Jag är väldigt glad."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:41",
+   "target": "comprar",
+   "text": "Compro pan.",
+   "translations": {
+    "en": [
+     "I buy bread.",
+     "I am buying bread."
+    ],
+    "sv": [
+     "Jag köper bröd."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:42",
+   "target": "con",
+   "text": "Como con mis amigos.",
+   "translations": {
+    "en": [
+     "I eat with my friends."
+    ],
+    "sv": [
+     "Jag äter med mina vänner."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:43",
+   "target": "ver",
+   "text": "¿Ves la casa?",
+   "translations": {
+    "en": [
+     "Do you see the house?"
+    ],
+    "sv": [
+     "Ser du huset?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:44",
+   "target": "quién",
+   "text": "¿Quién es esa mujer?",
+   "translations": {
+    "en": [
+     "Who is that woman?"
+    ],
+    "sv": [
+     "Vem är den där kvinnan?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:45",
+   "target": "hambre",
+   "text": "Tengo hambre.",
+   "translations": {
+    "en": [
+     "I am hungry.",
+     "I'm hungry."
+    ],
+    "sv": [
+     "Jag är hungrig."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:46",
+   "target": "sol",
+   "text": "Hoy hace sol.",
+   "translations": {
+    "en": [
+     "It is sunny today."
+    ],
+    "sv": [
+     "Det är soligt idag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:47",
+   "target": "leer",
+   "text": "Leo por la noche.",
+   "translations": {
+    "en": [
+     "I read at night.",
+     "I read in the evening."
+    ],
+    "sv": [
+     "Jag läser på kvällen.",
+     "Jag läser på natten."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:48",
+   "target": "escribir",
+   "text": "Escribo una carta.",
+   "translations": {
+    "en": [
+     "I am writing a letter.",
+     "I write a letter."
+    ],
+    "sv": [
+     "Jag skriver ett brev."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:49",
+   "target": "ciudad",
+   "text": "Vivo en una ciudad pequeña.",
+   "translations": {
+    "en": [
+     "I live in a small town.",
+     "I live in a small city."
+    ],
+    "sv": [
+     "Jag bor i en liten stad."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:50",
+   "target": "vivir",
+   "text": "¿Dónde vives?",
+   "translations": {
+    "en": [
+     "Where do you live?"
+    ],
+    "sv": [
+     "Var bor du?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:51",
+   "target": "año",
+   "text": "Tengo veinte años.",
+   "translations": {
+    "en": [
+     "I am twenty years old."
+    ],
+    "sv": [
+     "Jag är tjugo år gammal.",
+     "Jag är tjugo år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:52",
+   "target": "hijo",
+   "text": "Mi hijo tiene diez años.",
+   "translations": {
+    "en": [
+     "My son is ten years old."
+    ],
+    "sv": [
+     "Min son är tio år gammal.",
+     "Min son är tio år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:53",
+   "target": "calle",
+   "text": "La calle es larga.",
+   "translations": {
+    "en": [
+     "The street is long."
+    ],
+    "sv": [
+     "Gatan är lång."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:54",
+   "target": "comida",
+   "text": "La comida está muy buena.",
+   "translations": {
+    "en": [
+     "The food is very good."
+    ],
+    "sv": [
+     "Maten är mycket god.",
+     "Maten är väldigt god."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:55",
+   "target": "teléfono",
+   "text": "¿Dónde está mi teléfono?",
+   "translations": {
+    "en": [
+     "Where is my phone?"
+    ],
+    "sv": [
+     "Var är min telefon?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:56",
+   "target": "ayuda",
+   "text": "Necesito ayuda.",
+   "translations": {
+    "en": [
+     "I need help."
+    ],
+    "sv": [
+     "Jag behöver hjälp."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:57",
+   "target": "padre",
+   "text": "Mi padre trabaja mucho.",
+   "translations": {
+    "en": [
+     "My father works a lot."
+    ],
+    "sv": [
+     "Min pappa jobbar mycket.",
+     "Min pappa arbetar mycket."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:58",
+   "target": "cómo",
+   "level": "A1",
+   "text": "¿Cómo estás?",
+   "translations": {
+    "en": [
+     "How are you?"
+    ],
+    "sv": [
+     "Hur mår du?",
+     "Hur är det?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:59",
+   "target": "bien",
+   "level": "A1",
+   "text": "Estoy bien, gracias.",
+   "translations": {
+    "en": [
+     "I'm fine, thank you.",
+     "I'm well, thanks."
+    ],
+    "sv": [
+     "Jag mår bra, tack."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:60",
+   "target": "hablar",
+   "level": "A1",
+   "text": "No hablo inglés.",
+   "translations": {
+    "en": [
+     "I don't speak English."
+    ],
+    "sv": [
+     "Jag pratar inte engelska.",
+     "Jag talar inte engelska."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:61",
+   "target": "querer",
+   "level": "A1",
+   "text": "¿Quién quiere una manzana?",
+   "translations": {
+    "en": [
+     "Who wants an apple?"
+    ],
+    "sv": [
+     "Vem vill ha ett äpple?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:62",
+   "target": "gustar",
+   "level": "A1",
+   "text": "No me gusta el café.",
+   "translations": {
+    "en": [
+     "I don't like coffee."
+    ],
+    "sv": [
+     "Jag tycker inte om kaffe.",
+     "Jag gillar inte kaffe."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:63",
+   "target": "visitar",
+   "level": "A2",
+   "text": "Ayer visitamos un museo.",
+   "translations": {
+    "en": [
+     "Yesterday we visited a museum."
+    ],
+    "sv": [
+     "I går besökte vi ett museum."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:64",
+   "target": "perder",
+   "level": "A2",
+   "text": "He perdido mis llaves.",
+   "translations": {
+    "en": [
+     "I have lost my keys.",
+     "I've lost my keys."
+    ],
+    "sv": [
+     "Jag har tappat bort mina nycklar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:65",
+   "target": "vacación",
+   "level": "A2",
+   "text": "Mañana vamos de vacaciones.",
+   "translations": {
+    "en": [
+     "Tomorrow we are going on holiday.",
+     "Tomorrow we're going on vacation."
+    ],
+    "sv": [
+     "I morgon åker vi på semester."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:66",
+   "target": "cocinar",
+   "level": "A2",
+   "text": "Mi hermano cocina los domingos.",
+   "translations": {
+    "en": [
+     "My brother cooks on Sundays."
+    ],
+    "sv": [
+     "Min bror lagar mat på söndagar."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:67",
+   "target": "buscar",
+   "level": "A2",
+   "text": "Busco un regalo para mi hermana.",
+   "translations": {
+    "en": [
+     "I'm looking for a present for my sister.",
+     "I'm looking for a gift for my sister."
+    ],
+    "sv": [
+     "Jag letar efter en present till min syster."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:68",
+   "target": "más",
+   "level": "A2",
+   "text": "Este bolso es más caro que el otro.",
+   "translations": {
+    "en": [
+     "This bag is more expensive than the other one."
+    ],
+    "sv": [
+     "Den här väskan är dyrare än den andra."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:69",
+   "target": "empezar",
+   "level": "A2",
+   "text": "La película empieza en diez minutos.",
+   "translations": {
+    "en": [
+     "The film starts in ten minutes.",
+     "The movie starts in ten minutes."
+    ],
+    "sv": [
+     "Filmen börjar om tio minuter."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:70",
+   "target": "enfermo",
+   "level": "A2",
+   "text": "Está enferma y se queda en la cama.",
+   "translations": {
+    "en": [
+     "She is ill and is staying in bed.",
+     "She's sick and stays in bed."
+    ],
+    "sv": [
+     "Hon är sjuk och stannar i sängen."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:71",
+   "target": "viaje",
+   "level": "A2",
+   "text": "Preparamos nuestro viaje a Italia.",
+   "translations": {
+    "en": [
+     "We are preparing our trip to Italy."
+    ],
+    "sv": [
+     "Vi förbereder vår resa till Italien."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:72",
+   "target": "comprar",
+   "level": "A2",
+   "text": "Compré fruta en el mercado.",
+   "translations": {
+    "en": [
+     "I bought fruit at the market."
+    ],
+    "sv": [
+     "Jag köpte frukt på marknaden."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:73",
+   "target": "aprender",
+   "level": "A2",
+   "text": "Aprendo español desde hace un año.",
+   "translations": {
+    "en": [
+     "I have been learning Spanish for a year."
+    ],
+    "sv": [
+     "Jag har lärt mig spanska i ett år.",
+     "Jag har läst spanska i ett år."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:74",
+   "target": "ayudar",
+   "level": "A2",
+   "text": "¿Me puedes ayudar con esta mesa?",
+   "translations": {
+    "en": [
+     "Can you help me with this table?"
+    ],
+    "sv": [
+     "Kan du hjälpa mig med det här bordet?"
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:75",
+   "target": "levantar",
+   "level": "A2",
+   "text": "Me levanto a las siete todos los días.",
+   "translations": {
+    "en": [
+     "I get up at seven every day.",
+     "I get up at seven o'clock every day."
+    ],
+    "sv": [
+     "Jag går upp klockan sju varje dag."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:76",
+   "target": "tener",
+   "level": "A2",
+   "text": "Tengo que ir al médico.",
+   "translations": {
+    "en": [
+     "I have to go to the doctor."
+    ],
+    "sv": [
+     "Jag måste gå till läkaren."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:77",
+   "target": "llover",
+   "level": "A2",
+   "text": "Mañana va a llover.",
+   "translations": {
+    "en": [
+     "It is going to rain tomorrow.",
+     "Tomorrow it's going to rain."
+    ],
+    "sv": [
+     "Det kommer att regna i morgon."
+    ]
+   }
+  },
+  {
+   "id": "ordlek:es:78",
+   "target": "tarde",
+   "level": "A2",
+   "text": "El tren llegó muy tarde.",
+   "translations": {
+    "en": [
+     "The train arrived very late."
+    ],
+    "sv": [
+     "Tåget kom mycket sent.",
+     "Tåget kom väldigt sent."
+    ]
+   }
+  }
+ ]
+}

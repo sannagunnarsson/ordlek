@@ -1,3 +1,4 @@
+import { ReportProblem, WORD_PROBLEMS } from '../EvaluationNote';
 import { useT, POS_LABEL, type Key } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { getGrammar } from '../../../shared/grammar';
@@ -74,6 +75,7 @@ export function WordMore({ word, note }: { word: Word; note?: { note: string; mn
       {note && (note.note || note.mnemonic) && (
         <div className="rounded-2xl bg-accent/30 p-3"><p className="font-semibold">{t('prYourNote')}</p>{note.mnemonic && <p>{note.mnemonic}</p>}{note.note && <p>{note.note}</p>}</div>
       )}
+      <ReportProblem vocabId={word.id} exercise="flashcard" categories={WORD_PROBLEMS} label={t('rpProblem')} />
       {sources.length > 0 && <p className="text-xs text-ink-soft"><span className="font-semibold">{t('prSourcesTitle')}:</span> {sources.join(' · ')}</p>}
     </div>
   );

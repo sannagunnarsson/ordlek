@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ReportEvaluation, useEvaluationMessage, type Evaluation } from '../components/EvaluationNote';
+import { InstallBanner, PushInvite } from '../components/Install';
+import { hasLearned } from '../lib/pwa';
+import { isInstalled } from '../lib/platform';
+import { EvaluationExamples, ReportEvaluation, ReportProblem, WORD_PROBLEMS, useEvaluationMessage, type Evaluation } from '../components/EvaluationNote';
 import { Link } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError, enqueue } from '../lib/api';
@@ -91,6 +94,7 @@ export function Today() {
   if (today.error && !data) return <Shell><div className="space-y-3"><p className="font-bold">{t('loadFailedToday')}</p><ErrorNote code={today.error.code} onRetry={today.reload} /></div></Shell>;
   if (!data) return null;
   const p = data.progress;
+  const idle = data.completed || data.words.every((w) => w.status === 'new');
   const patchSlot = (slot: number, patch: Partial<Slot>) => {
     // stay on Learn so the last answer's feedback stays visible; the learner moves on with its Next button
     setStage((cur) => cur ?? 'learn');
@@ -142,6 +146,10 @@ export function Today() {
         {fill(t('xpToday'), { n: p.todayXp })} · {t('streak')}: {p.streak.current}
       </p>
       <div className="mb-5 xl:hidden">{stats.data && <WeekStrip stats={stats.data} compact />}</div>
+
+      {/* Suggestions wait until something has been finished and nothing is in progress. */}
+      {idle && <InstallBanner ready={hasLearned() || p.streak.longest > 0} />}
+      {current === 'duel' && duel === 'waitingThem' ? <PushInvite reason="waiting" /> : idle && isInstalled() && <PushInvite reason="installed" />}
 
       <StageBar current={current} states={states} onSelect={setStage} />
 
@@ -347,7 +355,7 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
   const [error, setError] = useState<string | null>(null);
   const [unsure, setUnsure] = useState<Word | null>(null);
   const [more, setMore] = useState(false);
-  const [judged, setJudged] = useState<{ answer: string; verdict: string } | null>(null);
+  const [judged, setJudged] = useState<{ answer: string; verdict: string; evaluation?: Evaluation } | null>(null);
   const evaluationMessage = useEvaluationMessage();
   const resultRef = useRef<HTMLDivElement>(null);
   const done = s.status !== 'new';
@@ -381,8 +389,8 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
         setNote(t('selfCheckWord'));
         return;
       }
-      setNote(r.method === 'ai' ? `${t('aiJudged')}${r.explanation ? ': ' + r.explanation : ''}` : evaluationMessage(r.evaluation) ?? (r.method === 'dictionary_typo' ? t('typoNote') : r.method === 'dictionary' ? t('dictionaryMatch') : null));
-      setJudged({ answer, verdict: r.evaluation?.verdict ?? r.verdict });
+      setNote(r.method === 'ai' ? `${t('aiJudged')}${r.explanation ? ': ' + r.explanation : ''}` : evaluationMessage(r.evaluation, answer, r.word) ?? (r.method === 'dictionary_typo' ? t('typoNote') : r.method === 'dictionary' ? t('dictionaryMatch') : null));
+      setJudged({ answer, verdict: r.evaluation?.verdict ?? r.verdict, evaluation: r.evaluation });
       onPatch({ status: r.verdict, lastAnswer: answer, word: r.word });
     } catch (e2) {
       const ae = e2 as ApiError;
@@ -409,7 +417,7 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
     await api(`/today/words/${s.slot}/known`, { body: { lang } });
     onReplaced();
   });
-  const verdictCls = s.status === 'correct' ? 'bg-accent text-accent-ink' : s.status === 'incorrect' ? 'bg-white text-bad' : 'bg-white/15 text-white';
+  const verdictCls = s.status === 'correct' ? 'bg-accent text-accent-ink' : s.status === 'incorrect' ? (judged?.verdict === 'near_miss' ? 'bg-white text-ink' : 'bg-white text-bad') : 'bg-white/15 text-white';
   const tl = me?.translationLang ?? 'en';
   const means = meanings(s.word, tl);
 
@@ -418,7 +426,7 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
       <div className={`ticket ${['-rotate-[0.6deg]', 'rotate-[0.5deg]', '-rotate-[0.3deg]'][index % 3]} relative px-6 pb-6 pt-5 sm:px-8`}>
         <div className="flex items-center justify-between text-sm text-white/60">
           <span>{fill(t('wordOf'), { n: index + 1 })}</span>
-          {done && <span className={`rounded-full px-3 py-1 text-sm font-bold ${verdictCls}`}>{s.status === 'correct' ? t('correct') : s.status === 'incorrect' ? t('incorrect') : t('revealed')}</span>}
+          {done && <span className={`rounded-full px-3 py-1 text-sm font-bold ${verdictCls}`}>{s.status === 'correct' ? t('correct') : s.status === 'incorrect' ? t(judged?.verdict === 'near_miss' ? 'evNear' : 'incorrect') : t('revealed')}</span>}
         </div>
         <p className={`mt-3 break-words font-extrabold leading-none tracking-tight text-accent ${isCjk(lang) ? 'text-[clamp(3.5rem,14vw,6rem)]' : 'text-[clamp(2.75rem,11vw,5rem)]'}`}>
           <Headword lemma={s.word.lemma} reading={s.word.reading} lang={lang} traditional={s.word.traditional} />
@@ -449,8 +457,9 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
       </div>
       <div ref={resultRef} tabIndex={-1} aria-live="polite" className="outline-none">
         {note && <p className="mx-4 mt-3 text-sm text-ink-soft">{note}</p>}
-        {judged && done && (s.status === 'incorrect' || judged.verdict !== 'correct') && (
-          <div className="mx-4"><ReportEvaluation vocabId={s.word.id} source="daily" exercise="daily_meaning" answer={judged.answer} expected={means.slice(0, 3).join(', ')} verdict={judged.verdict} /></div>
+        {judged && done && <div className="mx-4 mb-4"><EvaluationExamples ev={judged.evaluation} lang={lang} /></div>}
+        {judged && done && s.status === 'incorrect' && (
+          <div className="mx-4"><ReportEvaluation vocabId={s.word.id} exercise="daily_meaning" answer={judged.answer} verdict={judged.verdict} /></div>
         )}
         {error && <p role="alert" className="mx-4 mt-3 text-bad">{err(error)}</p>}
         {unsure && !done && (
@@ -465,7 +474,7 @@ function WordTicket({ s, index, lang, onPatch, onReplaced }: { s: Slot; index: n
         {done && s.word.translations && (
           <div className="mx-2 -mt-1 rounded-b-[28px] rounded-t-md bg-white px-5 pb-4 pt-6 ring-1 ring-line">
             {more ? (
-              <WordDetails word={s.word} />
+              <><WordDetails word={s.word} /><ReportProblem vocabId={s.word.id} exercise="daily_word" categories={WORD_PROBLEMS} label={t('rpProblem')} /></>
             ) : (
               <>
                 <p className="text-sm text-ink-soft">{t('meaning')}</p>
@@ -892,6 +901,8 @@ function SoloCard({ c, lang, ai, onDone }: { c: Challenge; lang: string; ai: boo
             <p className="text-sm text-ink-soft">{t('references')}</p>
             <ul>{result.references.map((r) => <li key={r}>{r}</li>)}</ul>
           </div>
+          {result.verdict !== 'pending' && <ReportProblem sentenceId={c.id} lang={lang} exercise="solo_sentence" answer={c.answer ?? answer} verdict={result.verdict} label={t('rpProblem')}
+            categories={[...(result.verdict.endsWith('incorrect') ? ['answer' as const] : []), 'translation', 'difficulty', 'other']} />}
           {result.verdict === 'pending' && (
             <div>
               {!ai && <p className="text-sm">{t('soloSelfAssess')}</p>}

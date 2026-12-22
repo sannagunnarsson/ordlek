@@ -7,9 +7,13 @@
 //   unknown  words that are in no level list (rare words, unsegmentable runs). Names and numbers are not counted.
 //   len      length in characters (zh, ja) or words (other languages)
 //   clauses  subordinate-clause markers and clause-separating punctuation: a rough grammar-complexity count
+//   gram     the level of the hardest tense, mood or construction (shared/sentence-grammar.ts)
+//   marked   1 for slang, idioms and heavy themes, which beginner levels never get
 import type { LangCode } from './languages.ts';
 
-export interface Grade { lv: number; unknown: number; len: number; clauses: number }
+import { grammarLevel } from './sentence-grammar.ts';
+
+export interface Grade { lv: number; unknown: number; len: number; clauses: number; gram?: number; marked?: number }
 
 /** Word list for grading: written form (lower-cased) → level index (0 = easiest level of the language). */
 export interface LevelLexicon {
@@ -19,6 +23,8 @@ export interface LevelLexicon {
   maxLen: number;
   /** names that Tatoeba uses as placeholders (Tom, Mary, 汤姆): known, level 0 */
   names: Set<string>;
+  /** written verb form → level of its tense or mood (verbFormLevels); optional */
+  verbForms?: ReadonlyMap<string, number>;
 }
 
 // ---- grammar words ----------------------------------------------------------------------------------------------------
@@ -57,6 +63,9 @@ const GRAMMAR: Record<LangCode, string> = {
   zh: `的 了 吗 呢 吧 啊 个 们 和 也 都 很 不 没 是 在 有 这 那 这个 那个 里 上 下 过 着 得 地`,
   ja: `は が を に へ で と も の や か よ ね な から まで より って けど し だ です ます`,
 };
+
+/** The closed-class words of a language (every level). */
+export const grammarWords = (lang: LangCode): string[] => GRAMMAR[lang].split(/[\s|]+/).filter(Boolean);
 
 // Japanese inflection endings and particles that follow a word inside one written run (食べ|ました, 私|は). A kana run
 // that splits completely into these is grammar, not an unknown word. Level index: 0 = N5, 1 = N4, 2 = N3.
@@ -119,6 +128,7 @@ function svBase(lex: LevelLexicon, w: string): number | undefined {
 /** `unknownOut`, when given, receives the unknown words (for audits). */
 export function gradeSentence(lex: LevelLexicon, text: string, unknownOut?: string[]): Grade {
   const lang = lex.lang;
+  const gram = grammarLevel(lang, text, lex.verbForms);
   let lv = 0, unknown = 0, len = 0, clauses = (text.match(CLAUSE_PUNCT) ?? []).length;
   if (lang === 'zh' || lang === 'ja') {
     // Minimum-cost segmentation (dynamic programming): fewest known words first (a known word or ending costs 1, plus
@@ -163,7 +173,7 @@ export function gradeSentence(lex: LevelLexicon, text: string, unknownOut?: stri
       if (CLAUSE[lang].has(t.word)) clauses++;
     }
     flush();
-    return { lv, unknown, len, clauses };
+    return { lv, unknown, len, clauses, gram };
   }
   // Latin-script languages: words, elisions split (l'homme → l + homme), names and numbers not counted
   let first = true;
@@ -188,7 +198,7 @@ export function gradeSentence(lex: LevelLexicon, text: string, unknownOut?: stri
     unknownOut?.push(raw);
     first = false;
   }
-  return { lv, unknown, len, clauses };
+  return { lv, unknown, len, clauses, gram };
 }
 
 // ---- the level rule -----------------------------------------------------------------------------------------------------
@@ -204,14 +214,18 @@ export const allowedUnknown = (L: number) => (L <= 1 ? 0 : L <= 3 ? 1 : 2);
 /** Clause markers + clause punctuation allowed at level index L. */
 export const allowedClauses = (L: number) => (L === 0 ? 1 : L <= 2 ? 2 : 4);
 
+/** Slang, idioms and heavy themes start at the fourth level (B2, HSK4, N2). */
+const MARKED_FROM = 3;
+
 /**
- * Whether a graded sentence suits a learner at level index L: no word above their level, few or no unknown words, a
- * sentence length and clause count that fit the level. An ungraded sentence never fits: it is not shown in its place.
+ * Whether a graded sentence suits a learner at level index L: no word and no grammar above their level, few or no
+ * unknown words, a sentence length and clause count that fit the level, and no slang below B2/HSK4/N2. An ungraded sentence never fits: it is not shown in its place.
  */
 export function fitsLevel(lang: LangCode, L: number, g: Grade | null | undefined): boolean {
   if (!g || L < 0) return false;
-  return g.lv <= L && g.unknown <= allowedUnknown(L) && g.len <= maxLength(lang, L) && g.clauses <= allowedClauses(L);
+  return g.lv <= L && g.unknown <= allowedUnknown(L) && g.len <= maxLength(lang, L) && g.clauses <= allowedClauses(L)
+    && (g.gram ?? 0) <= L && (!g.marked || L >= MARKED_FROM);
 }
 
 /** Sort key: easier first (level, then unknown words, then length). */
-export const easeKey = (g: Grade) => g.lv * 1000 + g.unknown * 100 + g.len;
+export const easeKey = (g: Grade) => g.lv * 1000 + (g.gram ?? 0) * 300 + g.unknown * 100 + g.len;

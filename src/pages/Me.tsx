@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi, useSession, type Me as MeT } from '../lib/session';
-import { requestNotificationPermission } from '../lib/reminders';
 import { Avatar } from '../components/art';
 import { BreakableName, LANG_NAME, LEVELS, PageTitle, Segmented, Shell } from '../components/ui';
 import { Placement } from '../components/Placement';
-import { useInstallPrompt } from '../lib/pwa';
+import { NotificationSettings } from '../components/NotificationSettings';
+import { disablePush } from '../lib/push';
+import { InstallGuide } from '../components/Install';
 
 const AVATARS = ['sun', 'moon', 'cloud', 'leaf', 'fish', 'bird', 'cat', 'mushroom', 'star', 'snail'];
 const COLORS = ['lime', 'lavender', 'sky', 'coral', 'butter', 'mint'];
@@ -15,9 +16,9 @@ const TIMEZONES: string[] = (Intl as unknown as { supportedValuesOf?: (k: string
 
 interface Meta { ai: { provider: string; model: string } | null; sources: { id: string; name: string; url: string; license: string; licenseUrl: string; attribution: string; usedFor: string }[] }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="border-t-2 border-ink pt-5">
+    <section id={id} className="scroll-mt-4 border-t-2 border-ink pt-5">
       <h2 className="mb-4 text-2xl font-extrabold tracking-tight">{title}</h2>
       {children}
     </section>
@@ -36,7 +37,9 @@ export default function Me() {
   const [addLevel, setAddLevel] = useState('');
   const [placingFor, setPlacingFor] = useState<string | null>(null);
   const [pw, setPw] = useState('');
-  const install = useInstallPrompt();
+  const { hash } = useLocation();
+  // A link to one section (/me#notifications). The sections above are already laid out, so one scroll is enough.
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
   if (!me) return null;
 
   const patch = async (body: Partial<MeT> & Record<string, unknown>) => {
@@ -56,14 +59,8 @@ export default function Me() {
       setFail((e as ApiError).code);
     }
   };
-  async function reminders(enabled: boolean, time = me!.notifications.reminderTime) {
-    if (enabled) {
-      const perm = await requestNotificationPermission();
-      if (perm !== 'granted') return setFail(perm === 'unsupported' ? 'offline' : 'notifications_blocked');
-    }
-    setMe(await api<MeT>('/me/notifications', { method: 'PUT', body: { enabled, reminderTime: time, matchUpdates: me!.notifications.matchUpdates } }));
-  }
   async function logout() {
+    await disablePush(); // needs the session, so before logging out
     await api('/auth/logout', { body: {} }).catch(() => null);
     clearOfflineData();
     setMe(null);
@@ -89,7 +86,7 @@ export default function Me() {
       <PageTitle art={<Avatar avatar={me.avatar} color={me.avatarColor} size={80} title="" />} sub={<Link className="underline underline-offset-4" to={`/u/${me.username}`}>@<BreakableName name={me.username} /></Link>}>
         <BreakableName name={me.displayName} />
       </PageTitle>
-      <div aria-live="polite" className="h-6 text-sm font-semibold">{note}{fail && <span role="alert" className="text-bad">{fail === 'notifications_blocked' ? t('notificationsBlocked') : err(fail)}</span>}</div>
+      <div aria-live="polite" className="h-6 text-sm font-semibold">{note}{fail && <span role="alert" className="text-bad">{err(fail)}</span>}</div>
 
       <div className="space-y-10">
         <Section title={t('languages')}>
@@ -182,21 +179,12 @@ export default function Me() {
           </div>
         </Section>
 
-        <Section title={t('reminders')}>
-          <p className="mb-3 text-ink-soft">{t('remindersHelp')}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="sr-only" htmlFor="rt">{t('reminders')}</label>
-            <input id="rt" type="time" className="rounded-full bg-white px-4 py-2 ring-1 ring-line" value={me.notifications.reminderTime} onChange={(e) => reminders(me.notifications.enabled, e.target.value)} />
-            <button className={me.notifications.enabled ? 'btn-ghost' : 'btn-ink'} onClick={() => reminders(!me.notifications.enabled)}>
-              {me.notifications.enabled ? t('disableReminders') : t('enableReminders')}
-            </button>
-          </div>
-          {install.available && (
-            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[24px] bg-accent/40 p-4">
-              <p className="flex-1">{t('installHelp')}</p>
-              <button className="btn-ink" onClick={install.prompt}>{t('install')}</button>
-            </div>
-          )}
+        <Section id="notifications" title={t('ntTitle')}>
+          <NotificationSettings />
+        </Section>
+
+        <Section id="install" title={t('inTitle')}>
+          <InstallGuide />
         </Section>
 
         <Section title={t('aiStatus')}>

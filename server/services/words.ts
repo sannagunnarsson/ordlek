@@ -5,8 +5,8 @@ import { isLang, levelIndex, levelsUpTo, type LangCode, type TranslationLang } f
 import { fitsLevel } from '../../shared/difficulty.ts';
 import { curatedExamplesFor, gradeOf } from './sentence-catalog.ts';
 import { normalizeAnswer } from '../../shared/text.ts';
-import { evaluateMeaning } from '../../shared/evaluate.ts';
-import { acceptFor } from './accept.ts';
+import { evaluateAnswer } from './accept.ts';
+import type { MeaningResult } from '../../shared/evaluate.ts';
 import { cachedVocab } from './vocab-cache.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
@@ -19,7 +19,9 @@ export interface VocabRow {
   illustration: string | null; sources: string; senses?: string | null;
 }
 
-type SenseRow = { pos: string; en: string[]; sv?: string[]; examples?: number[] };
+type SenseRow = { pos: string; en: string[]; sv?: string[]; examples?: unknown[] };
+/** Indexes into the entry's examples (a sense may also carry short examples written out on the sense itself). */
+const exampleIndexes = (s: SenseRow) => (s.examples ?? []).filter((i): i is number => typeof i === 'number');
 const STOP = new Set(['to', 'a', 'an', 'the', 'be', 'of', 'sb', 'sth', 'something', 'someone']);
 const stem = (w: string) => { const a = w.length > 5 ? w.replace(/(ing|ed)$/, '') : w; return a.length > 3 ? a.replace(/(es|s)$/, '') : a; };
 /** Words of the first glosses, for matching an example's English translation to the meaning being taught. */
@@ -30,7 +32,7 @@ export function tagExamples<E extends object>(examples: E[], sensesJson: string 
   const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
   if (!senses?.length) return examples;
   const senseOf = new Map<number, number>();
-  senses.forEach((s, si) => (s.examples ?? []).forEach((i) => { if (!senseOf.has(i)) senseOf.set(i, si); }));
+  senses.forEach((s, si) => exampleIndexes(s).forEach((i) => { if (!senseOf.has(i)) senseOf.set(i, si); }));
   const senseWords = senses.map((s) => new Set(glossWords(s.en ?? [])));
   // An example no sense lists is placed by its English translation, but only when that is unambiguous: it shares a
   // word with another sense and none with the taught one (你说得对 "You're right" → 对 "right", not "towards").
@@ -59,7 +61,7 @@ export function tagExamples<E extends object>(examples: E[], sensesJson: string 
  */
 export function orderExamples(examples: { text: string; translations?: Record<string, string>; translation?: string | null; sense?: number; otherSense?: unknown }[], sensesJson: string | null | undefined, translations: Record<string, string[]>): number[] {
   const senses = json<SenseRow[] | null>(sensesJson ?? null, null);
-  const curated = Boolean(senses?.some((s) => s.examples?.length));
+  const curated = Boolean(senses?.some((s) => exampleIndexes(s).length));
   const words = new Set(glossWords(senses?.[0]?.en ?? translations.en ?? []));
   const rank = (e: (typeof examples)[number]) => {
     if (curated) return e.sense === 0 ? 0 : e.otherSense ? 2 : 1;
@@ -237,11 +239,11 @@ export async function answerWord(user: AuthUser, lang: LangCode, slot: number, a
   const glosses = json<Record<string, string[]>>(row.translations, {});
   const lists = [glosses[tl], tl !== 'en' ? glosses.en : undefined].filter((x): x is string[] => Array.isArray(x) && x.length > 0);
   // The daily word is shown on its own: isolated recall, every meaning the data supports counts (shared/evaluate.ts).
-  const evaluation = evaluateMeaning(answer, { lang: row.lang, pos: row.pos, glosses, senses: json<SenseRow[] | null>(row.senses ?? null, null), accept: acceptFor(row.id) }, tl);
+  const evaluation = await evaluateAnswer(answer, row.id, { lang: row.lang, lemma: row.lemma, reading: row.reading, pos: row.pos, glosses, senses: json<SenseRow[] | null>(row.senses ?? null, null) }, tl);
   let verdict: 'correct' | 'incorrect' = evaluation.correct ? 'correct' : 'incorrect';
   let method: 'dictionary' | 'dictionary_typo' | 'ai' = evaluation.reason === 'typo' ? 'dictionary_typo' : 'dictionary';
   let explanation: string | null = null;
-  if (verdict === 'incorrect' && getProvider() && normalizeAnswer(answer, tl).length > 0) {
+  if (evaluation.verdict === 'incorrect' && getProvider() && normalizeAnswer(answer, tl).length > 0) {
     const key = `word:${row.id}:${tl}:${normalizeAnswer(answer, tl)}`;
     const cached = await get<{ result: string }>(q, 'SELECT result FROM ai_cache WHERE key = ?', [key]);
     let res = cached ? json<{ verdict: 'correct' | 'incorrect'; explanation: string } | null>(cached.result, null) : null;
@@ -262,14 +264,17 @@ export async function answerWord(user: AuthUser, lang: LangCode, slot: number, a
 
   // No glosses in the learner's translation language and nothing (dictionary or AI) could confirm it: don't
   // mark it wrong. Show the meaning and let the learner self-assess via selfAssessWord().
-  if (verdict === 'incorrect' && method !== 'ai' && tl !== 'en' && !glosses[tl]?.length) {
+  if (evaluation.verdict === 'incorrect' && verdict === 'incorrect' && method !== 'ai' && tl !== 'en' && !glosses[tl]?.length) {
     // Lock in the answer before the meaning is shown, so self-assessment judges what was typed *before* seeing it.
     await run(db(), "UPDATE daily_words SET last_answer = ? WHERE assignment_id = ? AND slot = ? AND status = 'new' AND last_answer IS NULL", [answer, assignmentId, slot]);
     return { verdict: 'unsure' as const, method: 'needs_self', explanation: null, answer, word: vocabOut(row, true, row.assignment_level) };
   }
   await recordWordAnswer(user, lang, assignmentId, day, row.id, slot, answer, verdict, method, clientKey);
-  return { verdict, method, explanation, evaluation: method === 'ai' ? undefined : { verdict: evaluation.verdict, reason: evaluation.reason, matched: evaluation.matched, taught: evaluation.taught }, word: vocabOut(row, true, row.assignment_level) };
+  return { verdict, method, explanation, evaluation: method === 'ai' ? undefined : evaluationOut(evaluation), word: vocabOut(row, true, row.assignment_level) };
 }
+
+/** What the client needs to explain a verdict. */
+export const evaluationOut = (e: MeaningResult) => ({ verdict: e.verdict, reason: e.reason, matched: e.matched, taught: e.taught, near: e.near, example: e.example });
 
 /** Learner's own judgement, only allowed when automatic grading wasn't possible (see answerWord). */
 export async function selfAssessWord(user: AuthUser, lang: LangCode, slot: number, correct: boolean) {

@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useT } from '../../lib/i18n';
+import { markLearned } from '../../lib/pwa';
 import { useSession } from '../../lib/session';
 import { Mascot } from '../art';
 import { Headword } from '../ui';
@@ -15,6 +17,7 @@ export function formatDuration(ms: number, t: (k: 'prMinSec' | 'prSec') => strin
 export function Summary({ data, onRepeatMistakes, onMore, onEnd }: { data: FinishData; onRepeatMistakes: () => void; onMore: () => void; onEnd: () => void }) {
   const { t, n } = useT();
   const { me } = useSession();
+  useEffect(() => { if (data.answered) markLearned(); }, [data.answered]);
   const tl = me?.translationLang ?? 'en';
   const goalDone = data.goal.doneToday >= data.goal.dailyCards;
   const stat = (label: string, value: string | number, tone = '') => (

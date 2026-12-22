@@ -32,6 +32,8 @@ test('sign up, onboard, answer a word and see it in the dictionary', async ({ pa
   // Refresh keeps the same words and progress.
   const lemma = await page.locator('.ticket p.text-accent').first().innerText();
   await page.reload();
+  // The page opens on the next unanswered word; go back to the first one.
+  await page.getByRole('tab').first().click();
   await expect(page.locator('.ticket p.text-accent').first()).toHaveText(lemma);
   await expect(page.getByText(/^revealed$|^visat$/i).first()).toBeVisible();
 

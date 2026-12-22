@@ -39,32 +39,65 @@ async function sentencesById(lang: LangCode, ids: string[]): Promise<Map<string,
   return out;
 }
 
+const BEGINNER_LEVELS = 2;
+const MAX_NEW_WORDS = 1;
+const lemmaOf = (vocabId: string) => vocabId.split(':')[1] ?? vocabId;
+/** How many words of a sentence are new to a learner who knows `known` (lemmas). */
+export const newWords = (s: Pick<CatalogSentence, 'rare'>, known: ReadonlySet<string>): number =>
+  (s.rare ?? []).filter((w) => !w.split('|').some((l) => known.has(l))).length;
+
+/** From the third level up: today's words, then near the learner's level, then easier. */
+function levelOrder(fitting: readonly CatalogSentence[], todays: ReadonlySet<string>, L: number, rng: () => number): CatalogSentence[] {
+  const withWord = new Set(fitting.filter((s) => s.words?.some((w) => todays.has(w))));
+  const others = fitting.filter((s) => !withWord.has(s));
+  const near = shuffle(others.filter((s) => (s.grade?.lv ?? 0) >= L - 1).slice(0, 400), rng);
+  const easier = shuffle(others.filter((s) => (s.grade?.lv ?? 0) < L - 1).slice(0, 200), rng);
+  return [...shuffle([...withWord].slice(0, 80), rng), ...near, ...easier];
+}
+
+/** Lowest tier first; shuffled within a tier. Curated sentences are written for the first level, so they lead there. */
+function beginnerOrder(fitting: readonly CatalogSentence[], todays: ReadonlySet<string>, known: ReadonlySet<string>, L: number, rng: () => number): CatalogSentence[] {
+  const tier = (s: CatalogSentence) => {
+    const n = newWords(s, known);
+    if (n > MAX_NEW_WORDS) return 10 + n;
+    const today = s.words?.some((w) => todays.has(w)) ?? false;
+    const curated = L === 0 && s.source === 'ordlek';
+    return today ? (curated ? 0 : n === 0 ? 1 : 3) : curated ? 2 : 4 + n;
+  };
+  const tiers = new Map<number, CatalogSentence[]>();
+  for (const s of fitting) { const t = tier(s); (tiers.get(t) ?? tiers.set(t, []).get(t)!).push(s); }
+  return [...tiers.keys()].sort((a, b) => a - b).flatMap((t) => shuffle(tiers.get(t)!, rng));
+}
+
 /**
  * Prewritten challenges from the shipped sentence bank (Tatoeba + curated drafts). Deterministic per user-day.
  * Only sentences graded as fitting the learner's level are offered (shared/difficulty.ts `fitsLevel`); when fewer fit
  * than the daily count, fewer are shown, and when none fit, `empty` says why. Never a harder sentence as a fallback.
- * Preference: sentences with today's words, then sentences near the learner's level (not only the very easiest).
+ * Beginners (first two levels): at most one word the learner has not met and that is not a very common one, besides
+ * today's words. Order at the first level: today's words with nothing else new, curated sentences, then the other
+ * Tatoeba sentences. A sentence with more new words (still graded for the level) is only used when nothing better is left.
+ * From the third level: sentences with today's words, then sentences near the learner's level.
  */
 export async function soloChallenges(user: AuthUser, lang: LangCode) {
   const q = db();
   const { assignmentId, day } = await ensureAssignment(user, lang);
-  const [todays, done, level] = await Promise.all([
+  const [todays, done, level, met] = await Promise.all([
     all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM daily_words WHERE assignment_id = ?', [assignmentId]).then((r) => new Set(r.map((x) => x.vocab_id))),
     all<{ bank_id: string; day: string; answer: string; verdict: string; method: string; feedback: string | null }>(
       q, 'SELECT bank_id, day, answer, verdict, method, feedback FROM solo_attempts WHERE user_id = ?', [user.id]),
     userLevel(q, user.id, lang),
+    // Words met before today (today's come from the assignment), so the day's choice does not shift while practising.
+    all<{ vocab_id: string }>(q, 'SELECT vocab_id FROM user_vocab WHERE user_id = ? AND vocab_id LIKE ? AND first_seen_day < ?', [user.id, `${lang}:%`, day]),
   ]);
   const L = levelIndex(lang, level);
   const doneIds = new Set(done.map((d) => d.bank_id));
   const todayDone = done.filter((d) => d.day === day);
   const fitting = bankFor(lang).filter((s) => !doneIds.has(s.id) && fitsLevel(lang, L, s.grade));
-  const withWord = fitting.filter((s) => s.words?.some((w) => todays.has(w)));
-  const others = fitting.filter((s) => !withWord.includes(s));
   const rng = seededRng(`solo:${user.id}:${day}`);
-  const near = shuffle(others.filter((s) => (s.grade?.lv ?? 0) >= L - 1).slice(0, 400), rng);
-  const easier = shuffle(others.filter((s) => (s.grade?.lv ?? 0) < L - 1).slice(0, 200), rng);
   const need = Math.max(0, SOLO_CHALLENGES_PER_DAY - todayDone.length);
-  const fresh = [...shuffle(withWord.slice(0, 80), rng), ...near, ...easier].slice(0, need).map(fromCatalog);
+  const known = new Set([...met.map((r) => r.vocab_id), ...todays].map(lemmaOf));
+  const order = L < BEGINNER_LEVELS ? beginnerOrder(fitting, todays, known, L, rng) : levelOrder(fitting, todays, L, rng);
+  const fresh = order.slice(0, need).map(fromCatalog);
   const doneRows = await sentencesById(lang, todayDone.map((d) => d.bank_id));
   const challenges = [
     ...todayDone.flatMap((a) => {

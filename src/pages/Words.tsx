@@ -1,3 +1,4 @@
+import { ReportProblem, WORD_PROBLEMS } from '../components/EvaluationNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useT, POS_LABEL } from '../lib/i18n';
@@ -272,6 +273,7 @@ function EntryPanel({ id, onChange, onClose, standalone = false }: { id: string;
             </>
           )}
         </div>
+        {!data.pending && <div className="px-1"><ReportProblem key={id} vocabId={id} exercise="dictionary" categories={WORD_PROBLEMS} label={t('rpProblem')} /></div>}
       </div>
     </div>
   );
@@ -302,7 +304,8 @@ function Overview({ data, w, tl }: { data: Lexicon; w: Word | null; tl: string }
   void extraGlosses;
   return (
     <div className="space-y-6">
-      {rest.length > 0 && <Senses senses={rest} examples={[]} lang={data.lang} translationLang={tl} showTitle={false} startAt={2} />}
+      {data.displaySenses[0]?.exampleItems?.length ? <Senses senses={data.displaySenses} examples={[]} lang={data.lang} translationLang={tl} showTitle={false} />
+        : rest.length > 0 && <Senses senses={rest} examples={[]} lang={data.lang} translationLang={tl} showTitle={false} startAt={2} />}
       {rest.length > 0 && <h3 className="sr-only">{t('dictOtherMeanings')}</h3>}
       {rest.length === 0 && data.displaySenses[0] && (data.displaySenses[0].en.length > 1) && (
         <p className="text-ink-soft">{(tl === 'sv' && data.displaySenses[0].sv?.length ? data.displaySenses[0].sv : data.displaySenses[0].en).slice(3).join(', ')}</p>

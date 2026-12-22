@@ -308,7 +308,10 @@ export function Senses({ senses, examples, lang, translationLang, showTitle = tr
                 {(s.examples ?? []).filter((x) => examples[x]).map((x) => (
                   <p key={x} lang={lang} className={`${cjk} text-sm text-ink-soft`}>{examples[x].text}</p>
                 ))}
-                {(s.exampleItems ?? []).map((x, k) => <p key={`i${k}`} lang={lang} className={`${cjk} text-sm text-ink-soft`}>{x.text}</p>)}
+                {(s.exampleItems ?? []).map((x, k) => {
+                  const tr = x.translation?.[translationLang] ?? x.translation?.en;
+                  return <p key={`i${k}`} className="mt-1 text-sm"><span lang={lang} className={`${cjk} font-semibold`}>{x.text}</span>{tr && tr !== x.text && <span className="text-ink-soft"> {tr}</span>}</p>;
+                })}
               </div>
             </li>
           );

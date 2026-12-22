@@ -113,7 +113,7 @@ export function WordDetails({ word, compact = false, memoryAids = true }: { word
           {tl !== 'en' && !word.translations?.[tl]?.length && <p className="mt-1 text-xs text-ink-soft">{t('glossesInEnglish')}</p>}
         </div>
       </div>
-      {senses && senses.length > 1 && <Senses senses={senses} examples={allExamples} lang={word.lang} translationLang={tl} />}
+      {senses && (senses.length > 1 || senses[0]?.note || senses[0]?.exampleItems?.length) && <Senses senses={senses} examples={allExamples} lang={word.lang} translationLang={tl} />}
       <WordArt vocabId={word.id} compact={compact} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {senses?.length ? [...new Set(senses.map((x) => x.pos))].map((p) => <span key={p} className="chip"><PosLabel pos={p} /></span>) : <span className="chip"><PosLabel pos={word.pos} /></span>}

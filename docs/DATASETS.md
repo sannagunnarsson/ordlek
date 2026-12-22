@@ -4,6 +4,38 @@ All data in `data/vocab/`, `data/sentences/` and `public/illustrations/` is gene
 Only licences that allow commercial reuse were accepted (no NC, no unclear terms). Licences were read from each
 source's own page or LICENSE file (see "Verification" below).
 
+## Corrected meanings and sentence grading (iteration 6)
+
+**Why "pas" showed "don't, doesn't, etc, mostly with voilà".** Three causes, all in the import rather than in single words:
+
+1. Glosses were split at commas after a one-level removal of brackets, so usage notes were cut into pieces that looked like
+   translations. `goodWiktGloss` (scripts/vocab/lib.mjs) now removes nested brackets and drops a note as a whole.
+2. The filter against grammar notes also dropped glosses that *are* a function word ("when", "which", "some"), so the core
+   meaning was lost and a marginal one was left (`quand` = "whenever"). Those words are now always kept (`FUNCTION_GLOSS`).
+3. The sources list meanings in historical order, so an old or rare one came first (`chef` = "article", 第 = "residence of a
+   high official"). This cannot be fixed by a rule; it is corrected by hand.
+
+`glossIssue` (shared/text.ts) recognises leftover notes, including the 97 Italian entries such as *dimmi* that said "to compound of
+di'". `data/vocab/overrides/<lang>.json` holds the corrected meanings, with short notes and simple examples for words with several
+functions. `seedLexicon` writes them at startup, only to rows that differ. They are drafted with AI assistance and **not reviewed by a native speaker**.
+The raw Wiktionary files are not in the repository, so the vocabulary was not rebuilt: the new import rules take effect at the
+next full build, and words the old filter removed entirely (such as French *que*) are still missing.
+
+**Accepted answers.** What a word *shows* and what it *accepts* are separate. `shared/evaluate.ts` compares an answer with the shown
+translations, the word's other meanings, `data/vocab/accept.json` (never shown) and answers an administrator approved
+(`vocab_corrections`). `shared/near-miss.ts` recognises related but wrong forms (*mine* for *mon*, *houses* for *maison*) and explains
+them; the same form is right for a language that does not make the distinction. A misspelling counts as a slip only if the
+answer is not itself a word: `data/vocab/answer-words.json`, rebuilt with `npm run vocab:answer-words` after changing vocabulary or overrides.
+
+**Explanations** (`note` in the overrides) say when a word is used, in both languages, with an example. About 100 beginner
+words have one. Words without a useful explanation show none. They too are AI-assisted drafts.
+
+**Sentence grading** (shared/difficulty.ts, shared/sentence-grammar.ts) looks at the whole sentence: hardest word, words outside the
+level lists, length, clauses, hardest tense/mood/construction, and slang, idioms or heavy themes (excluded below B2/HSK4/N2).
+`data/levels/starter.json` lists everyday first-lesson words that subtitle-based frequency lists rank too late (*fatigué*, *gatto*). It only
+affects grading. `rare` on a bank sentence lists its less common words; the server compares them with what the learner has met
+and offers beginners at most one new word whenever possible. Selection order: server/services/solo.ts.
+
 ## Rebuild
 
 ```
@@ -218,11 +250,11 @@ caught when a list has them; the segmentation leans toward harder readings (有�
 
 ## Curated beginner sentences (`data/curated/<lang>.json`)
 
-Where Tatoeba had too few fitting examples for the lowest level (zh HSK1, ja N5, sv A1), short sentences were drafted with AI
-assistance for words that had none. They are CC0, marked `source: 'ordlek'`, `status: 'draft'`, and **not reviewed by a native
+Short everyday sentences for the two lowest levels of every language (fr 85, es 78, it 80, sv 55, zh 70, ja 67) were drafted with AI
+assistance where Tatoeba had few fitting ones. They are CC0, marked `source: 'ordlek'`, `status: 'draft'`, and **not reviewed by a native
 speaker**; the app credits them as drafts. `npm run sentences:check` validates every one (id format and uniqueness, target word
 present and in the vocabulary, English (+ Swedish for zh/ja) translations, content filter, duplicates, and that it fits its target's
-level) and fails the build on any problem; `npm run sentences:grade` regrades everything and merges them into the bank and the word
+level, or the optional `level` of the sentence) and fails the build on any problem; `npm run sentences:grade` regrades everything and merges them into the bank and the word
 examples. Coverage and counts per language: `docs/SENTENCE_AUDIT.md`.
 
 ## Illustrations

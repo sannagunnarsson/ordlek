@@ -51,24 +51,13 @@ describe('daily answers use the language-aware evaluator', () => {
 });
 
 describe('evaluation reports', () => {
-  it('are stored once per answer, validated, and readable by site admins only', async () => {
+  it('the address used by older app versions still stores a report', async () => {
     const a = await signup('anna');
     const body = { vocabId: 'fr:chat:noun', source: 'daily', exercise: 'daily_word', answer: 'kitty', expected: 'cat', verdict: 'incorrect' };
     expect((await new Agent(ctx.app).post('/api/evaluation-reports', body)).status).toBe(401);
     expect((await a.post('/api/evaluation-reports', { ...body, vocabId: 'fr:nope:noun' })).status).toBe(400);
-    expect((await a.post('/api/evaluation-reports', { ...body, source: 'duel' })).status).toBe(400);
     expect((await a.post('/api/evaluation-reports', body)).status).toBe(200);
-    expect((await a.post('/api/evaluation-reports', { ...body, comment: 'kitty is a cat' })).status).toBe(200);
-    const rows = await all<{ comment: string; status: string }>(ctx.client, 'SELECT comment, status FROM evaluation_reports');
-    expect(rows).toEqual([{ comment: 'kitty is a cat', status: 'open' }]);
-    expect((await a.get('/api/admin/evaluation-reports')).status).toBe(403);
-    const admin = await signup('siteadmin');
-    const list = await admin.get('/api/admin/evaluation-reports');
-    expect(list.status).toBe(200);
-    expect(list.data.reports[0]).toMatchObject({ lemma: 'chat', answer: 'kitty' });
-    expect(JSON.stringify(list.data)).not.toContain('@example.test');
-    // a report never touches statistics or XP
-    expect(await all(ctx.client, "SELECT * FROM xp_events WHERE kind LIKE 'report%'")).toHaveLength(0);
+    expect(await all(ctx.client, 'SELECT category, answer, status FROM content_reports')).toEqual([{ category: 'answer', answer: 'kitty', status: 'open' }]);
   });
 });
 

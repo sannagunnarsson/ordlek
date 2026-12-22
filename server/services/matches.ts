@@ -9,6 +9,7 @@ import { bad, conflict, forbidden, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
 import { awardXp, takeAiQuota } from './progress.ts';
 import { getProvider, gradeTranslation } from '../ai/index.ts';
+import { challengeKey, notifyChallenges, notifyResponse, notifyVerdict, resolveNotifications } from './notifications.ts';
 
 interface GroupRow { id: string; name: string; timezone: string; allow_mixed_languages: number; lang: string | null }
 
@@ -36,8 +37,9 @@ async function memberLangs(q: Q, g: GroupRow): Promise<(MatchPlayer & { active: 
 /**
  * Lazily create today's matches for a group (idempotent). Eligible: members who learn a compatible language
  * and were active in the last 7 days. Players who show up after matches were made are matched among themselves.
+ * `viewerId`: the member whose visit triggers this (they see their own challenge at once, so it is not pushed to them).
  */
-export async function ensureGroupDay(groupId: string) {
+export async function ensureGroupDay(groupId: string, viewerId?: string) {
   const q = db();
   const g = await get<GroupRow>(q, 'SELECT id, name, timezone, allow_mixed_languages, lang FROM groups WHERE id = ?', [groupId]);
   if (!g) throw notFound();
@@ -78,9 +80,11 @@ export async function ensureGroupDay(groupId: string) {
     ? (await all<{ id: string; timezone: string }>(q, `SELECT id, timezone FROM users WHERE id IN (${authors.map(() => '?').join(',')})`, authors)).map((r) => [r.id, r.timezone])
     : []);
   const stmts: InStatement[] = [];
+  const made: string[] = [];
   if (!dayRow) stmts.push({ sql: 'INSERT OR IGNORE INTO group_days (group_id, day, created_at, notes) VALUES (?, ?, ?, ?)', args: [groupId, day, now(), '[]'] });
   for (const m of plan.matches) {
     const mid = id();
+    made.push(mid);
     stmts.push({
       sql: `INSERT INTO matches (id, group_id, day, week, lang, kind, created_at) SELECT ?, ?, ?, ?, ?, ?, ?
              WHERE NOT EXISTS (SELECT 1 FROM match_links l JOIN matches m ON m.id = l.match_id
@@ -98,6 +102,9 @@ export async function ensureGroupDay(groupId: string) {
   stmts.push({ sql: 'UPDATE group_days SET notes = ? WHERE group_id = ? AND day = ?', args: [JSON.stringify(plan.unmatched), groupId, day] });
   if (plan.matches.length) stmts.push({ sql: 'UPDATE groups SET last_activity_at = ? WHERE id = ?', args: [now(), groupId] });
   await batch(q, stmts);
+  // Sentences written before the match existed are challenges now. (A sentence written later: services/sentences.ts.)
+  if (made.length) notifyChallenges(() => all(q, `SELECT l.match_id, m.group_id, m.day, l.author_id, l.translator_id FROM match_links l JOIN matches m ON m.id = l.match_id
+      WHERE l.match_id IN (${made.map(() => '?').join(',')}) AND l.sentence_id IS NOT NULL`, made), viewerId);
   return day;
 }
 
@@ -190,6 +197,7 @@ export async function submitTranslation(user: AuthUser, matchId: string, text: s
     await awardXp(t, user.id, 'match_translation', `day:${dayInTz(user.timezone)}`, dayInTz(user.timezone));
   });
   if (!inserted) throw conflict('already_translated');
+  let verdict: string = exact ? 'correct' : 'pending';
   if (!exact) {
     const g = await aiGrade(user, link, text, 'grade');
     if (g) {
@@ -197,9 +205,12 @@ export async function submitTranslation(user: AuthUser, matchId: string, text: s
         const cur = await currentEvaluation(t, tid);
         if (cur?.verdict !== 'pending') return; // the author reviewed it meanwhile
         await recordEvaluation(t, tid, { method: 'ai', verdict: g.verdict, explanation: g.explanation, suggested: g.suggested, mistakes: g.mistakes, confidence: g.confidence, model: getProvider()?.model });
+        verdict = g.verdict;
       });
     }
   }
+  resolveNotifications(user.id, challengeKey(matchId, link.author_id));
+  notifyResponse(link, tid, verdict);
   return { translationId: tid };
 }
 
@@ -208,14 +219,15 @@ export async function authorReview(user: AuthUser, translationId: string, verdic
   const q = db();
   const link = await linkForTranslation(q, translationId);
   if (link.author_id !== user.id) throw forbidden();
-  let ok = false;
+  let evalId = '';
   await tx(q, async (t) => {
     const cur = await currentEvaluation(t, translationId);
     if (cur?.verdict !== 'pending') return;
-    await recordEvaluation(t, translationId, { method: 'author', verdict, decidedBy: user.id });
-    ok = true;
+    evalId = await recordEvaluation(t, translationId, { method: 'author', verdict, decidedBy: user.id });
   });
-  if (!ok) throw conflict('already_evaluated');
+  if (!evalId) throw conflict('already_evaluated');
+  resolveNotifications(user.id, `answer:${translationId}`);
+  notifyVerdict(link, evalId, verdict, user.id);
 }
 
 export async function createAppeal(user: AuthUser, translationId: string, reason: string) {
@@ -237,12 +249,15 @@ export async function createAppeal(user: AuthUser, translationId: string, reason
   const g = await aiGrade(user, link, link.translation_text, 'appeal', { by, reason, previousVerdict: cur.verdict, previousExplanation: cur.explanation ?? '' });
   // The appeal is stored as 'needs_manual' up front, so an AI failure or crash leaves it resolvable by people.
   if (g && g.confidence >= 0.6) {
+    let decided = '';
     await tx(q, async (t) => {
       const open = await get(t, `SELECT 1 FROM appeals WHERE id = ? AND status = 'needs_manual'`, [appealId]);
       if (!open) return; // resolved manually meanwhile
       const evalId = await recordEvaluation(t, translationId, { method: 'ai', verdict: g.verdict, explanation: g.explanation, suggested: g.suggested, mistakes: g.mistakes, confidence: g.confidence, model: getProvider()?.model });
       await run(t, `UPDATE appeals SET status = 'resolved', reassessment_evaluation_id = ?, final_evaluation_id = ?, resolved_by = 'ai', resolved_at = ? WHERE id = ? AND status = 'needs_manual'`, [evalId, evalId, now(), appealId]);
+      decided = evalId;
     });
+    if (decided && (g.verdict === 'correct' || g.verdict === 'incorrect')) notifyVerdict(link, decided, g.verdict, user.id);
   }
   return { appealId };
 }
@@ -270,16 +285,17 @@ export async function resolveAppeal(user: AuthUser, appealId: string, verdict: '
     if (role === 'member' && neutralAdmins.length > 0) throw forbidden('admins_resolve_appeals');
     method = 'admin';
   }
-  let done = false;
+  let done = '';
   await tx(q, async (t) => {
     // claim the appeal first; a concurrent resolver (or the AI pass) that got there first wins
     const claimed = await run(t, `UPDATE appeals SET status = 'resolved', resolved_by = ?, resolved_at = ? WHERE id = ? AND status = 'needs_manual'`, [user.id, now(), appealId]);
     if (!claimed) return;
     const evalId = await recordEvaluation(t, ap.translation_id, { method, verdict, decidedBy: user.id, explanation: null });
     await run(t, 'UPDATE appeals SET final_evaluation_id = ? WHERE id = ?', [evalId, appealId]);
-    done = true;
+    done = evalId;
   });
   if (!done) throw conflict('appeal_not_open');
+  notifyVerdict(link, done, verdict, user.id);
 }
 
 // ---------------------------------------------------------------------------
@@ -349,7 +365,7 @@ async function viewerFinished(q: Q, viewerId: string, links: LinkRow[], groupDay
 export async function groupDayView(viewerId: string, groupId: string, day?: string) {
   const q = db();
   await requireMember(q, groupId, viewerId);
-  const today = await ensureGroupDay(groupId);
+  const today = await ensureGroupDay(groupId, viewerId);
   const d = day ?? today;
   const cutoff = addDays(today, -7);
   const [[finished, exchanges], notes, eligible] = await Promise.all([
@@ -376,7 +392,7 @@ export async function myMatchesToday(user: AuthUser) {
   const groups = await all<{ id: string; name: string; timezone: string }>(q, 'SELECT g.id, g.name, g.timezone FROM groups g JOIN group_members m ON m.group_id = g.id WHERE m.user_id = ?', [user.id]);
   const out = [];
   for (const { timezone, ...g } of groups) {
-    const day = await ensureGroupDay(g.id);
+    const day = await ensureGroupDay(g.id, user.id);
     const links = (await linksFor(q, g.id, day)).filter((l) => l.author_id === user.id || l.translator_id === user.id);
     // This week's points for everyone in the viewer's exchanges (shown on the duel card), plus round timing.
     const week = isoWeek(day);
