@@ -5,8 +5,7 @@ import { bad, conflict, readJson, str, oneOf, bool, HttpError } from '../http.ts
 import { isValidTimeZone, dayInTz } from '../../shared/dates.ts';
 import { LANG_CODES, LANGUAGES, isLang, isLevel, type LangCode } from '../../shared/languages.ts';
 import { seededRng, shuffle } from '../../shared/rng.ts';
-import { evaluateMeaning } from '../../shared/evaluate.ts';
-import { acceptFor } from '../services/accept.ts';
+import { evaluateAnswer } from '../services/accept.ts';
 import { json } from '../db.ts';
 import { awardXp } from '../services/progress.ts';
 
@@ -211,12 +210,12 @@ account.post('/placement/:lang', async (c) => {
   const answers = (b.answers && typeof b.answers === 'object' ? b.answers : {}) as Record<string, unknown>;
   const ids = Object.keys(answers).slice(0, 60);
   if (!ids.length) throw bad('no_answers');
-  const rows = await all<{ id: string; level: string; translations: string; pos: string; senses: string | null }>(db(), `SELECT id, level, translations, pos, senses FROM vocabulary WHERE lang = ? AND id IN (${ids.map(() => '?').join(',')})`, [lang, ...ids]);
+  const rows = await all<{ id: string; lemma: string; reading: string | null; level: string; translations: string; pos: string; senses: string | null }>(db(), `SELECT id, lemma, reading, level, translations, pos, senses FROM vocabulary WHERE lang = ? AND id IN (${ids.map(() => '?').join(',')})`, [lang, ...ids]);
   const perLevel = new Map<string, { right: number; total: number }>();
   for (const r of rows) {
     const t = json<Record<string, string[]>>(r.translations, {});
     const ans = typeof answers[r.id] === 'string' ? (answers[r.id] as string).slice(0, 100) : '';
-    const ok = evaluateMeaning(ans, { lang, pos: r.pos, glosses: t, senses: json(r.senses, null), accept: acceptFor(r.id) }, user.translation_lang).correct;
+    const ok = (await evaluateAnswer(ans, r.id, { lang, lemma: r.lemma, reading: r.reading, pos: r.pos, glosses: t, senses: json(r.senses, null) }, user.translation_lang)).correct;
     const s = perLevel.get(r.level) ?? { right: 0, total: 0 };
     perLevel.set(r.level, { right: s.right + (ok ? 1 : 0), total: s.total + 1 });
   }

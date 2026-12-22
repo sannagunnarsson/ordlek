@@ -4,10 +4,11 @@ import { useT } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
 import { useApi, useSession } from '../lib/session';
 import { Mascot } from '../components/art';
-import { ErrorNote, PageTitle, Shell, Spinner } from '../components/ui';
+import { ErrorNote, PageTitle, Segmented, Shell, Spinner } from '../components/ui';
 import { Discover } from '../components/groups/Discover';
 import { GroupSettingsForm, valueFromGroup } from '../components/groups/SettingsForm';
 import { ReportsList } from '../components/groups/Reports';
+import { ContentReports, Corrections } from '../components/groups/ContentReports';
 import { EmptyState, TabBar, fill, langName, levelText, relTime, useGerr } from '../components/groups/shared';
 
 interface GroupRow {
@@ -42,10 +43,21 @@ export default function Groups() {
           {tab === 'mine' && <Mine data={data} reload={reload} onDiscover={() => setTab('discover')} onCreate={() => setTab('create')} />}
           {tab === 'discover' && <Discover onJoined={(id) => nav(`/groups/${id}`)} onCreate={() => setTab('create')} onRequested={reload} />}
           {tab === 'create' && <CreateGroup onCreated={(id) => nav(`/groups/${id}`)} />}
-          {tab === 'reports' && data.siteAdmin && <ReportsList path="/admin/reports" help={t('grAdminHelp')} />}
+          {tab === 'reports' && data.siteAdmin && <AdminReports />}
         </>
       )}
     </Shell>
+  );
+}
+
+function AdminReports() {
+  const { t } = useT();
+  const [view, setView] = useState<'content' | 'people' | 'corrections'>('content');
+  return (
+    <div className="space-y-4">
+      <Segmented label={t('gTabReports')} value={view} onChange={setView} options={[{ value: 'content', label: t('rpTabContent') }, { value: 'people', label: t('rpTabPeople') }, { value: 'corrections', label: t('rpTabCorrections') }]} />
+      {view === 'content' ? <ContentReports /> : view === 'people' ? <ReportsList path="/admin/reports" help={t('grAdminHelp')} /> : <Corrections />}
+    </div>
   );
 }
 

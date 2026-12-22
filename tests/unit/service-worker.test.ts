@@ -48,3 +48,51 @@ describe('service worker: push', () => {
     expect(sw.showNotification).toHaveBeenCalledWith('x', expect.objectContaining({ data: { url: '/notifications', id: undefined } }));
   });
 });
+
+describe('service worker: what is kept', () => {
+  function withCaches(response: () => Response) {
+    const on: Record<string, (e: any) => void> = {};
+    const stores = new Map<string, Map<string, Response>>([['ordlek-shell-v1', new Map([['/', new Response('old')]])], ['ordlek-data-v1', new Map()], ['someone-elses', new Map()]]);
+    const open = async (n: string) => {
+      const m = stores.get(n) ?? stores.set(n, new Map()).get(n)!;
+      const key = (r: any) => (typeof r === 'string' ? r : r.url);
+      return { put: async (r: any, v: Response) => { m.set(key(r), v); }, match: async (r: any) => m.get(key(r)), keys: async () => [...m.keys()], delete: async (r: any) => m.delete(key(r)), addAll: async () => {} };
+    };
+    const caches = { open, keys: async () => [...stores.keys()], delete: async (n: string) => stores.delete(n), match: async (r: any) => { for (const m of stores.values()) { const h = m.get(typeof r === 'string' ? r : r.url); if (h) return h; } } };
+    const self = { addEventListener: (n: string, f: (e: any) => void) => { on[n] = f; }, registration: {}, clients: { claim: vi.fn() }, skipWaiting: vi.fn() };
+    vm.runInNewContext(readFileSync('public/sw.js', 'utf8'), { self, caches, fetch: async () => response(), location: { origin: 'https://ordlek.test' }, URL, Response, Promise, JSON, console, Math });
+    const get = async (path: string, mode = 'cors') => { let r: Promise<Response> | undefined; on.fetch({ request: { method: 'GET', url: `https://ordlek.test${path}`, mode }, respondWith: (x: Promise<Response>) => { r = x; } }); const res = await r; await new Promise((ok) => setTimeout(ok, 5)); return res; };
+    const fire = async (n: string, e = {}) => { let p: Promise<unknown> = Promise.resolve(); on[n]({ ...e, waitUntil: (x: Promise<unknown>) => { p = x; } }); await p; };
+    return { stores, get, fire };
+  }
+  it('a new version drops the old shell, and leaves caches that are not its own', async () => {
+    const sw = withCaches(() => new Response('x'));
+    await sw.fire('activate');
+    expect([...sw.stores.keys()].sort()).toEqual(['ordlek-data-v1', 'someone-elses']);
+  });
+  it('keeps the app page, but not an error page or the host’s own waiting page', async () => {
+    let r = () => new Response('app', { headers: { 'x-frame-options': 'SAMEORIGIN' } });
+    const sw = withCaches(() => r());
+    await sw.get('/today', 'navigate');
+    expect(await sw.stores.get('ordlek-shell-v2')!.get('/')!.text()).toBe('app');
+    sw.stores.get('ordlek-shell-v2')!.clear();
+    r = () => new Response('Service waking up');
+    await sw.get('/today', 'navigate');
+    r = () => new Response('bad gateway', { status: 502, headers: { 'x-frame-options': 'SAMEORIGIN' } });
+    await sw.get('/today', 'navigate');
+    expect(sw.stores.get('ordlek-shell-v2')!.size).toBe(0);
+  });
+  it('never touches other people’s content, and forgets the account’s data at log out', async () => {
+    const sw = withCaches(() => Response.json({ secret: 1 }));
+    for (const p of ['/api/groups/g1', '/api/notifications', '/api/notifications/settings', '/api/matches/today', '/api/admin/content/reports']) expect(await sw.get(p), p).toBeUndefined();
+    await sw.get('/api/me');
+    expect(sw.stores.get('ordlek-data-v1')!.size).toBe(1);
+    await sw.fire('message', { data: { type: 'logout' } });
+    expect(sw.stores.has('ordlek-data-v1')).toBe(false);
+  });
+  it('does not collect the files of old versions for ever', async () => {
+    const sw = withCaches(() => new Response('js'));
+    for (let i = 0; i < 160; i++) await sw.get(`/assets/f${i}.js`);
+    expect(sw.stores.get('ordlek-assets-v1')!.size).toBe(150);
+  }, 20_000);
+});

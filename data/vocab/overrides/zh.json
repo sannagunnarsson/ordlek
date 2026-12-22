@@ -914,27 +914,110 @@
     "reading": "ma",
     "translations": {
       "en": [
-        "(question particle for \"yes-no\" questions)"
+        "(makes a yes/no question)"
+      ],
+      "sv": [
+        "(gör en ja/nej-fråga)"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "(makes a yes/no question)"
+        ],
+        "sv": [
+          "(gör en ja/nej-fråga)"
+        ],
+        "note": {
+          "en": "Put at the end of a sentence to make a yes/no question.",
+          "sv": "Läggs sist i en mening för att göra en ja/nej-fråga."
+        },
+        "examples": [
+          {
+            "text": "你好吗？",
+            "translation": {
+              "en": "How are you?",
+              "sv": "Hur mår du?"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:呢:particle": {
     "translations": {
       "en": [
-        "(sentence-final particle) used in questions to link back to prior context (\"what about...?\", \"and...?\")",
-        "(sentence-final particle) indicating that a state or situation still holds"
+        "and …?",
+        "what about …?"
+      ],
+      "sv": [
+        "och …?"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "and …?",
+          "what about …?"
+        ],
+        "sv": [
+          "och …?"
+        ],
+        "note": {
+          "en": "\"And …?\": returns the question.",
+          "sv": "\"Och …?\": skickar tillbaka frågan."
+        },
+        "examples": [
+          {
+            "text": "我很好，你呢？",
+            "translation": {
+              "en": "I'm fine, and you?",
+              "sv": "Jag mår bra, och du?"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:吧:particle": {
     "translations": {
       "en": [
-        "(modal particle indicating suggestion or surmise)",
-        "...right?",
-        "...OK?",
-        "...I presume."
+        "let's (suggestion)",
+        "right?"
+      ],
+      "sv": [
+        "ska vi (förslag)",
+        "väl?"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "let's (suggestion)",
+          "right?"
+        ],
+        "sv": [
+          "ska vi (förslag)",
+          "väl?"
+        ],
+        "note": {
+          "en": "At the end of a sentence: a suggestion, \"let's\".",
+          "sv": "Sist i en mening: ett förslag, \"ska vi\"."
+        },
+        "examples": [
+          {
+            "text": "我们走吧。",
+            "translation": {
+              "en": "Let's go.",
+              "sv": "Ska vi gå?"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:跟:preposition": {
     "senses": [
@@ -1151,7 +1234,33 @@
         "mycket",
         "väldigt"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "very",
+          "quite"
+        ],
+        "sv": [
+          "mycket",
+          "väldigt"
+        ],
+        "note": {
+          "en": "Often just links the subject to an adjective and is not translated.",
+          "sv": "Binder ofta bara ihop subjekt och adjektiv och översätts då inte."
+        },
+        "examples": [
+          {
+            "text": "他很高。",
+            "translation": {
+              "en": "He is tall.",
+              "sv": "Han är lång."
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:什么:pronoun": {
     "translations": {
@@ -1187,7 +1296,33 @@
         "har inte",
         "inte"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "have not",
+          "not"
+        ],
+        "sv": [
+          "har inte",
+          "inte"
+        ],
+        "note": {
+          "en": "Negates 有, and actions that did not happen.",
+          "sv": "Nekar 有, och handlingar som inte har hänt."
+        },
+        "examples": [
+          {
+            "text": "我没有时间。",
+            "translation": {
+              "en": "I don't have time.",
+              "sv": "Jag har inte tid."
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:中:noun": {
     "translations": {
@@ -1209,7 +1344,31 @@
       "sv": [
         "två"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "numeral",
+        "en": [
+          "two"
+        ],
+        "sv": [
+          "två"
+        ],
+        "note": {
+          "en": "\"Two\" before a measure word: 两个人. When counting: 二.",
+          "sv": "\"Två\" före ett måttord: 两个人. När man räknar: 二."
+        },
+        "examples": [
+          {
+            "text": "我有两个孩子。",
+            "translation": {
+              "en": "I have two children.",
+              "sv": "Jag har två barn."
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:等:verb": {
     "translations": {
@@ -1245,7 +1404,33 @@
         "för",
         "alltför"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "too",
+          "very"
+        ],
+        "sv": [
+          "för",
+          "alltför"
+        ],
+        "note": {
+          "en": "太 + adjective + 了: too, or so (praise).",
+          "sv": "太 + adjektiv + 了: för, eller så (beröm)."
+        },
+        "examples": [
+          {
+            "text": "太贵了！",
+            "translation": {
+              "en": "Too expensive!",
+              "sv": "För dyrt!"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:次:adjective": {
     "pos": "classifier",
@@ -1331,7 +1516,33 @@
         "eller",
         "fortfarande"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "conjunction",
+        "en": [
+          "or (in questions)",
+          "still"
+        ],
+        "sv": [
+          "eller",
+          "fortfarande"
+        ],
+        "note": {
+          "en": "\"Or\" in questions. In statements, \"or\" is 或者.",
+          "sv": "\"Eller\" i frågor. I påståenden är \"eller\" 或者."
+        },
+        "examples": [
+          {
+            "text": "你喝茶还是咖啡？",
+            "translation": {
+              "en": "Do you want tea or coffee?",
+              "sv": "Vill du ha te eller kaffe?"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:觉得:verb": {
     "translations": {
@@ -1390,7 +1601,33 @@
         "hur många",
         "några"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "numeral",
+        "en": [
+          "how many",
+          "several"
+        ],
+        "sv": [
+          "hur många",
+          "några"
+        ],
+        "note": {
+          "en": "Asks about a small number and needs a measure word: 几个.",
+          "sv": "Frågar om ett litet antal och kräver måttord: 几个."
+        },
+        "examples": [
+          {
+            "text": "你有几本书？",
+            "translation": {
+              "en": "How many books do you have?",
+              "sv": "Hur många böcker har du?"
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:见:verb": {
     "translations": {
@@ -1428,7 +1665,35 @@
         "kalla",
         "ropa"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "verb",
+        "en": [
+          "to be called",
+          "to call",
+          "to shout"
+        ],
+        "sv": [
+          "heta",
+          "kalla",
+          "ropa"
+        ],
+        "note": {
+          "en": "Used to say your name.",
+          "sv": "Används för att säga vad man heter."
+        },
+        "examples": [
+          {
+            "text": "我叫安娜。",
+            "translation": {
+              "en": "My name is Anna.",
+              "sv": "Jag heter Anna."
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:请:verb": {
     "translations": {
@@ -1453,7 +1718,31 @@
       "sv": [
         "(måttord för böcker)"
       ]
-    }
+    },
+    "senses": [
+      {
+        "pos": "classifier",
+        "en": [
+          "(measure word for books)"
+        ],
+        "sv": [
+          "(måttord för böcker)"
+        ],
+        "note": {
+          "en": "The measure word for books: number + 本 + 书.",
+          "sv": "Måttordet för böcker: tal + 本 + 书."
+        },
+        "examples": [
+          {
+            "text": "我有三本书。",
+            "translation": {
+              "en": "I have three books.",
+              "sv": "Jag har tre böcker."
+            }
+          }
+        ]
+      }
+    ]
   },
   "zh:回:verb": {
     "translations": {
@@ -2305,5 +2594,121 @@
         "oss (inklusive dig)"
       ]
     }
+  },
+  "zh:的:particle": {
+    "translations": {
+      "en": [
+        "(links owner and thing)",
+        "of",
+        "'s"
+      ],
+      "sv": [
+        "(binder ihop ägare och sak)",
+        "av"
+      ]
+    },
+    "senses": [
+      {
+        "pos": "particle",
+        "en": [
+          "(links owner and thing)",
+          "of",
+          "'s"
+        ],
+        "sv": [
+          "(binder ihop ägare och sak)",
+          "av"
+        ],
+        "note": {
+          "en": "Links an owner or description to a noun: A 的 B.",
+          "sv": "Binder ihop ägare eller beskrivning med ett substantiv: A 的 B."
+        },
+        "examples": [
+          {
+            "text": "这是我的书。",
+            "translation": {
+              "en": "This is my book.",
+              "sv": "Det här är min bok."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh:不:adverb": {
+    "translations": {
+      "en": [
+        "not",
+        "no"
+      ],
+      "sv": [
+        "inte",
+        "nej"
+      ]
+    },
+    "senses": [
+      {
+        "pos": "adverb",
+        "en": [
+          "not",
+          "no"
+        ],
+        "sv": [
+          "inte",
+          "nej"
+        ],
+        "note": {
+          "en": "Placed before the verb or adjective. With 有, use 没.",
+          "sv": "Står före verbet eller adjektivet. Med 有 används 没."
+        },
+        "examples": [
+          {
+            "text": "我不喝茶。",
+            "translation": {
+              "en": "I don't drink tea.",
+              "sv": "Jag dricker inte te."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "zh:多少:pronoun": {
+    "translations": {
+      "en": [
+        "how much",
+        "how many"
+      ],
+      "sv": [
+        "hur mycket",
+        "hur många"
+      ]
+    },
+    "senses": [
+      {
+        "pos": "pronoun",
+        "en": [
+          "how much",
+          "how many"
+        ],
+        "sv": [
+          "hur mycket",
+          "hur många"
+        ],
+        "note": {
+          "en": "Asks about any number or a price. No measure word needed.",
+          "sv": "Frågar om vilket antal som helst eller ett pris. Kräver inget måttord."
+        },
+        "examples": [
+          {
+            "text": "这个多少钱？",
+            "translation": {
+              "en": "How much is this?",
+              "sv": "Vad kostar den här?"
+            }
+          }
+        ]
+      }
+    ]
   }
 }

@@ -10,13 +10,35 @@ export function stripDiacritics(s: string): string {
   return s.normalize('NFKD').replace(/\p{M}+/gu, '');
 }
 
+// Contractions and spellings that mean the same, applied to the answer and the translations alike.
+const EN_EQUIVALENTS: [RegExp, string][] = [
+  [/\bcan(?:'t|not|t)\b/g, 'can not'], [/\bwon'?t\b/g, 'will not'], [/\b(do|does|did|is|are|was|were|has|have|had|would|could|should)(?:n't|nt)\b/g, '$1 not'],
+  [/\bi'?m\b/g, 'i am'], [/\b(you|we|they)'re\b/g, '$1 are'], [/\b(it|he|she|that|what|who|there|here|where|how)'s\b/g, '$1 is'], [/\blet's\b/g, 'let us'],
+  [/\b(i|you|he|she|it|we|they)'ll\b/g, '$1 will'], [/\b(i|you|we|they)'ve\b/g, '$1 have'], [/\b(i|you|he|she|we|they)'d\b/g, '$1 would'],
+  [/\bo\.? ?k\b\.?/g, 'okay'], [/\balright\b/g, 'all right'], [/\balot\b/g, 'a lot'],
+  // British and American spelling
+  [/\b(col|fav|neighb|hon|flav|lab|harb)our/g, '$1or'], [/\bgrey\b/g, 'gray'], [/\b(cent|theat|met|lit)re(s?)\b/g, '$1er$2'], [/\bmum(my)?\b/g, 'mom$1'], [/\b(real|organ|recogn|apolog)is(e|es|ed|ing)\b/g, '$1iz$2'],
+];
+const SV_EQUIVALENTS: [RegExp, string][] = ([
+  ['nån', 'någon'], ['nåt|nånting|någonting', 'något'], ['sån', 'sådan'], ['sånt', 'sådant'], ['mej', 'mig'], ['dej', 'dig'], ['sej', 'sig'], ['skall', 'ska'], ['ok|okay', 'okej'],
+  ['imorgon', 'i morgon'], ['idag', 'i dag'], ['igår', 'i går'], ['ikväll', 'i kväll'], ['imorse', 'i morse'], ['inatt', 'i natt'], ['iår', 'i år'],
+] as [string, string][]).map(([from, to]) => [new RegExp(`(?<!\\p{L})(?:${from})(?!\\p{L})`, 'gu'), to]);
+
+/**
+ * Case, spacing, punctuation, a leading article or infinitive marker, contractions and spelling variants do not matter.
+ * Accents are dropped in English ("café"), but å, ä and ö are letters of their own in Swedish: "har" is not "här".
+ */
 export function normalizeAnswer(raw: string, lang: TranslationLang): string {
-  let s = stripDiacritics(raw.toLowerCase())
-    .replace(/\([^)]*\)/g, ' ') // parenthetical notes
+  let s = raw.normalize('NFC').toLowerCase().replace(/[’‘´`]/g, "'");
+  s = lang === 'sv' ? s.replace(/[^åäö]+/gu, stripDiacritics) : stripDiacritics(s);
+  s = s.replace(/\([^)]*\)/g, ' '); // parenthetical notes
+  if (lang === 'en') for (const [re, to] of EN_EQUIVALENTS) s = s.replace(re, to);
+  s = s
     .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
     .replace(/[-']/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  if (lang === 'sv') for (const [re, to] of SV_EQUIVALENTS) s = s.replace(re, to);
   // strip one leading article / infinitive marker, e.g. "to eat" ≈ "eat"
   for (const w of LEADING_WORDS[lang]) {
     if (s.startsWith(w + ' ')) {

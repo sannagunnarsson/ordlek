@@ -153,7 +153,13 @@ export function withOverride(v: VocabEntry): VocabEntry {
   const examples = kept?.length ? { examples: kept, example: { ...kept[0], translation: kept[0].translations?.en ?? null } } : {};
   return { ...v, pos, ...examples, ...(o.reading ? { reading: o.reading } : {}), ...(o.translations ? { translations: o.translations } : {}), ...(senses ? { senses } : {}) };
 }
-/** One entry exactly as the database should hold it. */
+/** Puts one translation first, in the displayed list and in the first sense (which is the headline meaning). */
+export function withPrimary<T extends { pos: string; translations: Record<string, string[]>; senses?: Sense[] }>(v: T, tl: 'en' | 'sv', value: string): T {
+  const first = (list: string[] | undefined) => [value, ...(list ?? []).filter((x) => x.toLowerCase() !== value.toLowerCase())];
+  const senses = v.senses?.map((s, i) => (i === 0 ? { ...s, [tl]: first(s[tl]) } : s));
+  return { ...v, translations: { ...v.translations, [tl]: first(v.translations[tl]) }, ...(senses ? { senses } : {}) };
+}
+/** One entry exactly as the database should hold it (before an administrator's corrections, which live in the database). */
 export const finalEntry = (v: VocabEntry): VocabEntry => withOverride(withSvExample(cleanEntry(v)));
 export interface MemoryAidEntry {
   id: string; vocabId: string; kind: 'visual' | 'components' | 'association' | 'grammar' | 'compare' | 'etymology';
@@ -180,6 +186,9 @@ export async function seedLexicon(c: Client) {
   // The current meanings, to write only rows that differ (every row written is billed on a metered remote database).
   const stored = new Map((await c.execute('SELECT id, pos, reading, translations, senses FROM vocabulary')).rows.map((r) => [String(r.id), r]));
   const ids = new Set(stored.keys());
+  // An administrator's choice of main translation outranks the shipped data, also after an import.
+  const primary = new Map((await hasTable(c, 'vocab_corrections') ? (await c.execute("SELECT vocab_id, translation_lang, value FROM vocab_corrections WHERE kind = 'primary'")).rows : [])
+    .map((r) => [`${r.vocab_id} ${r.translation_lang}`, String(r.value)]));
   const stmts: InStatement[] = [];
   let meanings = 0, aids = 0, examples = 0;
   const pruneLangs: [string, string[]][] = [];
@@ -187,7 +196,8 @@ export async function seedLexicon(c: Client) {
     for (const raw of read<VocabEntry[]>(join(DATA, 'vocab', `${lang}.json`)) ?? []) {
       const row = stored.get(raw.id);
       if (!row) continue; // a language or word this database has not been seeded with (npm run db:seed adds it)
-      const v = finalEntry(raw);
+      let v = finalEntry(raw);
+      for (const tl of ['en', 'sv'] as const) { const p = primary.get(`${v.id} ${tl}`); if (p) v = withPrimary(v, tl, p); }
       if (v.senses) validateSenses(v.id, v.senses);
       const want = [v.pos, v.reading ?? null, JSON.stringify(v.translations), v.senses ? JSON.stringify(v.senses) : null] as const;
       if (row.pos !== want[0] || row.reading !== want[1] || row.translations !== want[2] || row.senses !== want[3]) {

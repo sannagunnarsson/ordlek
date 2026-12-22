@@ -1,2136 +1,2765 @@
 {
-  "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
-  "es:no:adverb": {
-    "translations": {
-      "en": [
-        "no",
-        "not"
-      ],
-      "sv": [
-        "nej",
-        "inte"
-      ]
-    }
-  },
-  "es:por:preposition": {
-    "translations": {
-      "en": [
-        "because of",
-        "for",
-        "by",
-        "through"
-      ],
-      "sv": [
-        "på grund av",
-        "för",
-        "av",
-        "genom"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "preposition",
-        "en": [
-          "because of",
-          "for",
-          "by",
-          "through"
-        ],
-        "sv": [
-          "på grund av",
-          "för",
-          "av",
-          "genom"
-        ],
-        "note": {
-          "en": "por gives the cause, the exchange or the way. para gives the goal or the receiver.",
-          "sv": "por anger orsak, utbyte eller väg. para anger mål eller mottagare."
-        },
-        "examples": [
-          {
-            "text": "Gracias por la comida.",
-            "translation": {
-              "en": "Thanks for the food.",
-              "sv": "Tack för maten."
-            }
-          },
-          {
-            "text": "Paseamos por el parque.",
-            "translation": {
-              "en": "We walk through the park.",
-              "sv": "Vi går genom parken."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "es:qué:determiner": {
-    "pos": "pronoun",
-    "translations": {
-      "en": [
-        "what",
-        "which"
-      ],
-      "sv": [
-        "vad",
-        "vilken"
-      ]
-    }
-  },
-  "es:para:preposition": {
-    "translations": {
-      "en": [
-        "for",
-        "to",
-        "in order to"
-      ],
-      "sv": [
-        "för",
-        "till",
-        "för att"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "preposition",
-        "en": [
-          "for",
-          "to",
-          "in order to"
-        ],
-        "sv": [
-          "för",
-          "till",
-          "för att"
-        ],
-        "note": {
-          "en": "para gives the goal or the receiver. para + infinitive: in order to.",
-          "sv": "para anger mål eller mottagare. para + infinitiv: för att."
-        },
-        "examples": [
-          {
-            "text": "Es para ti.",
-            "translation": {
-              "en": "It's for you.",
-              "sv": "Den är till dig."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "es:todo:determiner": {
-    "translations": {
-      "en": [
-        "all",
-        "every",
-        "everything"
-      ],
-      "sv": [
-        "all",
-        "hela",
-        "varje",
-        "allt"
-      ]
-    }
-  },
-  "es:bien:adverb": {
-    "translations": {
-      "en": [
-        "well",
-        "fine",
-        "good"
-      ],
-      "sv": [
-        "bra",
-        "väl"
-      ]
-    }
-  },
-  "es:pero:conjunction": {
-    "translations": {
-      "en": [
-        "but"
-      ],
-      "sv": [
-        "men"
-      ]
-    }
-  },
-  "es:del:preposition": {
-    "translations": {
-      "en": [
-        "of the",
-        "from the"
-      ],
-      "sv": [
-        "från",
-        "av"
-      ]
-    }
-  },
-  "es:las:determiner": {
-    "translations": {
-      "en": [
-        "the",
-        "them"
-      ],
-      "sv": [
-        "de",
-        "dem"
-      ]
-    }
-  },
-  "es:ese:determiner": {
-    "translations": {
-      "en": [
-        "that"
-      ],
-      "sv": [
-        "den där",
-        "det där"
-      ]
-    }
-  },
-  "es:este:determiner": {
-    "translations": {
-      "en": [
-        "this"
-      ],
-      "sv": [
-        "den här",
-        "det här"
-      ]
-    }
-  },
-  "es:algo:pronoun": {
-    "translations": {
-      "en": [
-        "something",
-        "anything"
-      ],
-      "sv": [
-        "något",
-        "någonting"
-      ]
-    }
-  },
-  "es:ella:pronoun": {
-    "translations": {
-      "en": [
-        "she",
-        "her"
-      ],
-      "sv": [
-        "hon",
-        "henne"
-      ]
-    }
-  },
-  "es:otro:pronoun": {
-    "translations": {
-      "en": [
-        "another",
-        "other"
-      ],
-      "sv": [
-        "en annan",
-        "annan"
-      ]
-    }
-  },
-  "es:como:conjunction": {
-    "translations": {
-      "en": [
-        "like",
-        "as",
-        "since"
-      ],
-      "sv": [
-        "som",
-        "liksom",
-        "eftersom"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "conjunction",
-        "en": [
-          "like",
-          "as"
-        ],
-        "sv": [
-          "som",
-          "liksom"
-        ],
-        "note": {
-          "en": "Compares two things.",
-          "sv": "Jämför två saker."
-        },
-        "examples": [
-          {
-            "text": "Es como tú.",
-            "translation": {
-              "en": "He is like you.",
-              "sv": "Han är som du."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "conjunction",
-        "en": [
-          "since",
-          "as"
-        ],
-        "sv": [
-          "eftersom"
-        ],
-        "note": {
-          "en": "At the start of a sentence: gives a reason.",
-          "sv": "I början av en mening: anger orsak."
-        },
-        "examples": [
-          {
-            "text": "Como llueve, no salgo.",
-            "translation": {
-              "en": "Since it's raining, I'm not going out.",
-              "sv": "Eftersom det regnar går jag inte ut."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "es:mucho:determiner": {
-    "translations": {
-      "en": [
-        "a lot of",
-        "much",
-        "many"
-      ],
-      "sv": [
-        "mycket",
-        "många"
-      ]
-    }
-  },
-  "es:quién:pronoun": {
-    "translations": {
-      "en": [
-        "who"
-      ],
-      "sv": [
-        "vem"
-      ]
-    }
-  },
-  "es:sus:determiner": {
-    "translations": {
-      "en": [
-        "his",
-        "her",
-        "their",
-        "your"
-      ],
-      "sv": [
-        "sina",
-        "hans",
-        "hennes",
-        "deras"
-      ]
-    }
-  },
-  "es:dónde:adverb": {
-    "translations": {
-      "en": [
-        "where"
-      ],
-      "sv": [
-        "var"
-      ]
-    }
-  },
-  "es:ése:pronoun": {
-    "translations": {
-      "en": [
-        "that one"
-      ],
-      "sv": [
-        "den där"
-      ]
-    }
-  },
-  "es:aquél:pronoun": {
-    "translations": {
-      "en": [
-        "that one (over there)"
-      ],
-      "sv": [
-        "den där"
-      ]
-    }
-  },
-  "es:nos:pronoun": {
-    "translations": {
-      "en": [
-        "us",
-        "ourselves"
-      ],
-      "sv": [
-        "oss"
-      ]
-    }
-  },
-  "es:poco:determiner": {
-    "translations": {
-      "en": [
-        "little",
-        "few",
-        "not much"
-      ],
-      "sv": [
-        "lite",
-        "få"
-      ]
-    }
-  },
-  "es:tan:determiner": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "so",
-        "such"
-      ],
-      "sv": [
-        "så"
-      ]
-    }
-  },
-  "es:siempre:adverb": {
-    "translations": {
-      "en": [
-        "always"
-      ],
-      "sv": [
-        "alltid"
-      ]
-    }
-  },
-  "es:mañana:adverb": {
-    "translations": {
-      "en": [
-        "tomorrow",
-        "morning"
-      ],
-      "sv": [
-        "i morgon",
-        "morgon"
-      ]
-    }
-  },
-  "es:hoy:adverb": {
-    "translations": {
-      "en": [
-        "today"
-      ],
-      "sv": [
-        "idag"
-      ]
-    }
-  },
-  "es:conmigo:adverb": {
-    "translations": {
-      "en": [
-        "with me"
-      ],
-      "sv": [
-        "med mig"
-      ]
-    }
-  },
-  "es:contigo:adverb": {
-    "translations": {
-      "en": [
-        "with you"
-      ],
-      "sv": [
-        "med dig"
-      ]
-    }
-  },
-  "es:tarde:adverb": {
-    "translations": {
-      "en": [
-        "late"
-      ],
-      "sv": [
-        "sent"
-      ]
-    }
-  },
-  "es:antes:adverb": {
-    "translations": {
-      "en": [
-        "before",
-        "earlier"
-      ],
-      "sv": [
-        "förut",
-        "innan",
-        "tidigare"
-      ]
-    }
-  },
-  "es:después:adverb": {
-    "translations": {
-      "en": [
-        "after",
-        "later",
-        "afterwards"
-      ],
-      "sv": [
-        "efter",
-        "senare",
-        "efteråt"
-      ]
-    }
-  },
-  "es:aún:adverb": {
-    "translations": {
-      "en": [
-        "still",
-        "yet"
-      ],
-      "sv": [
-        "fortfarande",
-        "ännu"
-      ]
-    }
-  },
-  "es:todavía:adverb": {
-    "translations": {
-      "en": [
-        "still",
-        "yet"
-      ],
-      "sv": [
-        "fortfarande",
-        "ännu"
-      ]
-    }
-  },
-  "es:bastante:adverb": {
-    "translations": {
-      "en": [
-        "quite",
-        "enough",
-        "rather"
-      ],
-      "sv": [
-        "ganska",
-        "tillräckligt"
-      ]
-    }
-  },
-  "es:igual:adverb": {
-    "translations": {
-      "en": [
-        "the same",
-        "equally",
-        "maybe"
-      ],
-      "sv": [
-        "likadant",
-        "lika",
-        "kanske"
-      ]
-    }
-  },
-  "es:justo:adverb": {
-    "translations": {
-      "en": [
-        "just",
-        "right",
-        "exactly"
-      ],
-      "sv": [
-        "precis",
-        "just"
-      ]
-    }
-  },
-  "es:atrás:adverb": {
-    "translations": {
-      "en": [
-        "back",
-        "behind",
-        "ago"
-      ],
-      "sv": [
-        "bakom",
-        "tillbaka"
-      ]
-    }
-  },
-  "es:diferente:adverb": {
-    "translations": {
-      "en": [
-        "differently"
-      ],
-      "sv": [
-        "annorlunda"
-      ]
-    }
-  },
-  "es:lejos:adverb": {
-    "translations": {
-      "en": [
-        "far",
-        "far away"
-      ],
-      "sv": [
-        "långt bort"
-      ]
-    }
-  },
-  "es:alrededor:adverb": {
-    "translations": {
-      "en": [
-        "around"
-      ],
-      "sv": [
-        "runt",
-        "omkring"
-      ]
-    }
-  },
-  "es:capaz:adverb": {
-    "translations": {
-      "en": [
-        "maybe"
-      ],
-      "sv": [
-        "kanske"
-      ]
-    }
-  },
-  "es:anoche:adverb": {
-    "translations": {
-      "en": [
-        "last night"
-      ],
-      "sv": [
-        "igår kväll",
-        "i natt"
-      ]
-    }
-  },
-  "es:haber:verb": {
-    "translations": {
-      "en": [
-        "to have (helper verb)",
-        "there is"
-      ],
-      "sv": [
-        "ha",
-        "finnas"
-      ]
-    }
-  },
-  "es:estar:verb": {
-    "translations": {
-      "en": [
-        "to be"
-      ],
-      "sv": [
-        "vara",
-        "befinna sig"
-      ]
-    }
-  },
-  "es:poder:verb": {
-    "translations": {
-      "en": [
-        "to be able to",
-        "can",
-        "may"
-      ],
-      "sv": [
-        "kunna",
-        "få"
-      ]
-    }
-  },
-  "es:querer:verb": {
-    "translations": {
-      "en": [
-        "to want",
-        "to love"
-      ],
-      "sv": [
-        "vilja",
-        "älska",
-        "tycka om"
-      ]
-    }
-  },
-  "es:deber:verb": {
-    "translations": {
-      "en": [
-        "to have to",
-        "must",
-        "to owe"
-      ],
-      "sv": [
-        "måste",
-        "böra",
-        "vara skyldig"
-      ]
-    }
-  },
-  "es:ir:verb": {
-    "translations": {
-      "en": [
-        "to go"
-      ],
-      "sv": [
-        "gå",
-        "åka"
-      ]
-    }
-  },
-  "es:necesitar:verb": {
-    "translations": {
-      "en": [
-        "to need"
-      ],
-      "sv": [
-        "behöva"
-      ]
-    }
-  },
-  "es:sentir:verb": {
-    "translations": {
-      "en": [
-        "to feel",
-        "to be sorry"
-      ],
-      "sv": [
-        "känna",
-        "beklaga"
-      ]
-    }
-  },
-  "es:gustar:verb": {
-    "translations": {
-      "en": [
-        "to like",
-        "to please"
-      ],
-      "sv": [
-        "tycka om",
-        "gilla"
-      ]
-    }
-  },
-  "es:esperar:verb": {
-    "translations": {
-      "en": [
-        "to wait",
-        "to hope",
-        "to expect"
-      ],
-      "sv": [
-        "vänta",
-        "hoppas"
-      ]
-    }
-  },
-  "es:encontrar:verb": {
-    "translations": {
-      "en": [
-        "to find",
-        "to meet"
-      ],
-      "sv": [
-        "hitta",
-        "finna",
-        "träffa"
-      ]
-    }
-  },
-  "es:llamar:verb": {
-    "translations": {
-      "en": [
-        "to call",
-        "to phone"
-      ],
-      "sv": [
-        "ringa",
-        "kalla",
-        "ropa på"
-      ]
-    }
-  },
-  "es:llevar:verb": {
-    "translations": {
-      "en": [
-        "to carry",
-        "to take",
-        "to wear"
-      ],
-      "sv": [
-        "bära",
-        "ta med",
-        "ha på sig"
-      ]
-    }
-  },
-  "es:poner:verb": {
-    "translations": {
-      "en": [
-        "to put",
-        "to place"
-      ],
-      "sv": [
-        "sätta",
-        "lägga",
-        "ställa"
-      ]
-    }
-  },
-  "es:quedar:verb": {
-    "translations": {
-      "en": [
-        "to stay",
-        "to remain",
-        "to be left"
-      ],
-      "sv": [
-        "stanna",
-        "bli kvar",
-        "återstå"
-      ]
-    }
-  },
-  "es:tomar:verb": {
-    "translations": {
-      "en": [
-        "to take",
-        "to drink"
-      ],
-      "sv": [
-        "ta",
-        "dricka"
-      ]
-    }
-  },
-  "es:salir:verb": {
-    "translations": {
-      "en": [
-        "to go out",
-        "to leave"
-      ],
-      "sv": [
-        "gå ut",
-        "ge sig av"
-      ]
-    }
-  },
-  "es:pensar:verb": {
-    "translations": {
-      "en": [
-        "to think"
-      ],
-      "sv": [
-        "tänka",
-        "tycka"
-      ]
-    }
-  },
-  "es:pedir:verb": {
-    "translations": {
-      "en": [
-        "to ask for",
-        "to order"
-      ],
-      "sv": [
-        "be om",
-        "beställa"
-      ]
-    }
-  },
-  "es:preocupar:verb": {
-    "translations": {
-      "en": [
-        "to worry"
-      ],
-      "sv": [
-        "oroa"
-      ]
-    }
-  },
-  "es:usar:verb": {
-    "translations": {
-      "en": [
-        "to use",
-        "to wear"
-      ],
-      "sv": [
-        "använda"
-      ]
-    }
-  },
-  "es:entrar:verb": {
-    "translations": {
-      "en": [
-        "to enter",
-        "to come in"
-      ],
-      "sv": [
-        "gå in",
-        "komma in"
-      ]
-    }
-  },
-  "es:oír:verb": {
-    "translations": {
-      "en": [
-        "to hear"
-      ],
-      "sv": [
-        "höra"
-      ]
-    }
-  },
-  "es:sentar:verb": {
-    "translations": {
-      "en": [
-        "to sit down",
-        "to seat"
-      ],
-      "sv": [
-        "sätta sig",
-        "sätta"
-      ]
-    }
-  },
-  "es:sacar:verb": {
-    "translations": {
-      "en": [
-        "to take out",
-        "to get out"
-      ],
-      "sv": [
-        "ta ut",
-        "ta fram"
-      ]
-    }
-  },
-  "es:encantar:verb": {
-    "translations": {
-      "en": [
-        "to love (something)",
-        "to delight"
-      ],
-      "sv": [
-        "älska",
-        "förtjusa"
-      ]
-    }
-  },
-  "es:meter:verb": {
-    "translations": {
-      "en": [
-        "to put in",
-        "to put"
-      ],
-      "sv": [
-        "stoppa in",
-        "lägga i"
-      ]
-    }
-  },
-  "es:correr:verb": {
-    "translations": {
-      "en": [
-        "to run"
-      ],
-      "sv": [
-        "springa"
-      ]
-    }
-  },
-  "es:probar:verb": {
-    "translations": {
-      "en": [
-        "to try",
-        "to test",
-        "to taste"
-      ],
-      "sv": [
-        "prova",
-        "testa",
-        "smaka"
-      ]
-    }
-  },
-  "es:disparar:verb": {
-    "translations": {
-      "en": [
-        "to shoot",
-        "to fire"
-      ],
-      "sv": [
-        "skjuta"
-      ]
-    }
-  },
-  "es:echar:verb": {
-    "translations": {
-      "en": [
-        "to throw",
-        "to pour"
-      ],
-      "sv": [
-        "kasta",
-        "hälla"
-      ]
-    }
-  },
-  "es:subir:verb": {
-    "translations": {
-      "en": [
-        "to go up",
-        "to get on",
-        "to raise"
-      ],
-      "sv": [
-        "gå upp",
-        "stiga på",
-        "höja"
-      ]
-    }
-  },
-  "es:sonar:verb": {
-    "translations": {
-      "en": [
-        "to sound",
-        "to ring"
-      ],
-      "sv": [
-        "låta",
-        "ringa"
-      ]
-    }
-  },
-  "es:aprender:verb": {
-    "translations": {
-      "en": [
-        "to learn"
-      ],
-      "sv": [
-        "lära sig"
-      ]
-    }
-  },
-  "es:bajar:verb": {
-    "translations": {
-      "en": [
-        "to go down",
-        "to get off"
-      ],
-      "sv": [
-        "gå ner",
-        "stiga av"
-      ]
-    }
-  },
-  "es:callar:verb": {
-    "translations": {
-      "en": [
-        "to be quiet",
-        "to keep silent"
-      ],
-      "sv": [
-        "vara tyst",
-        "tiga"
-      ]
-    }
-  },
-  "es:alegrar:verb": {
-    "translations": {
-      "en": [
-        "to make happy",
-        "to be glad"
-      ],
-      "sv": [
-        "göra glad",
-        "glädja sig"
-      ]
-    }
-  },
-  "es:convertir:verb": {
-    "translations": {
-      "en": [
-        "to turn into",
-        "to become"
-      ],
-      "sv": [
-        "förvandla",
-        "bli"
-      ]
-    }
-  },
-  "es:mover:verb": {
-    "translations": {
-      "en": [
-        "to move"
-      ],
-      "sv": [
-        "flytta",
-        "röra"
-      ]
-    }
-  },
-  "es:confiar:verb": {
-    "translations": {
-      "en": [
-        "to trust"
-      ],
-      "sv": [
-        "lita på"
-      ]
-    }
-  },
-  "es:partir:verb": {
-    "translations": {
-      "en": [
-        "to leave",
-        "to divide"
-      ],
-      "sv": [
-        "ge sig av",
-        "dela"
-      ]
-    }
-  },
-  "es:comprender:verb": {
-    "translations": {
-      "en": [
-        "to understand"
-      ],
-      "sv": [
-        "förstå"
-      ]
-    }
-  },
-  "es:enterar:verb": {
-    "translations": {
-      "en": [
-        "to find out",
-        "to inform"
-      ],
-      "sv": [
-        "få veta",
-        "informera"
-      ]
-    }
-  },
-  "es:acordar:verb": {
-    "translations": {
-      "en": [
-        "to agree",
-        "to remember"
-      ],
-      "sv": [
-        "komma överens",
-        "komma ihåg"
-      ]
-    }
-  },
-  "es:equivocar:verb": {
-    "translations": {
-      "en": [
-        "to be wrong",
-        "to make a mistake"
-      ],
-      "sv": [
-        "ta fel",
-        "göra fel"
-      ]
-    }
-  },
-  "es:tardar:verb": {
-    "translations": {
-      "en": [
-        "to take time",
-        "to be late"
-      ],
-      "sv": [
-        "dröja",
-        "ta tid"
-      ]
-    }
-  },
-  "es:cenar:verb": {
-    "translations": {
-      "en": [
-        "to have dinner"
-      ],
-      "sv": [
-        "äta middag"
-      ]
-    }
-  },
-  "es:solo:adjective": {
-    "translations": {
-      "en": [
-        "alone",
-        "only"
-      ],
-      "sv": [
-        "ensam",
-        "enda"
-      ]
-    }
-  },
-  "es:favor:noun": {
-    "translations": {
-      "en": [
-        "favour"
-      ],
-      "sv": [
-        "tjänst"
-      ]
-    }
-  },
-  "es:amigo:noun": {
-    "translations": {
-      "en": [
-        "friend"
-      ],
-      "sv": [
-        "vän",
-        "kompis"
-      ]
-    }
-  },
-  "es:gente:noun": {
-    "translations": {
-      "en": [
-        "people"
-      ],
-      "sv": [
-        "folk",
-        "människor"
-      ]
-    }
-  },
-  "es:trabajo:noun": {
-    "translations": {
-      "en": [
-        "work",
-        "job"
-      ],
-      "sv": [
-        "arbete",
-        "jobb"
-      ]
-    }
-  },
-  "es:hora:noun": {
-    "translations": {
-      "en": [
-        "hour",
-        "time"
-      ],
-      "sv": [
-        "timme",
-        "tid"
-      ]
-    }
-  },
-  "es:tiempo:noun": {
-    "translations": {
-      "en": [
-        "time",
-        "weather"
-      ],
-      "sv": [
-        "tid",
-        "väder"
-      ]
-    }
-  },
-  "es:último:adjective": {
-    "translations": {
-      "en": [
-        "last",
-        "latest"
-      ],
-      "sv": [
-        "sista",
-        "senaste"
-      ]
-    }
-  },
-  "es:policía:noun": {
-    "translations": {
-      "en": [
-        "police",
-        "police officer"
-      ],
-      "sv": [
-        "polis"
-      ]
-    }
-  },
-  "es:tanto:noun": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "so much",
-        "as much"
-      ],
-      "sv": [
-        "så mycket"
-      ]
-    }
-  },
-  "es:hijo:noun": {
-    "translations": {
-      "en": [
-        "son",
-        "child"
-      ],
-      "sv": [
-        "son",
-        "barn"
-      ]
-    }
-  },
-  "es:mira:noun": {
-    "translations": {
-      "en": [
-        "sight",
-        "aim"
-      ],
-      "sv": [
-        "sikte",
-        "mål"
-      ]
-    }
-  },
-  "es:cariño:noun": {
-    "translations": {
-      "en": [
-        "darling",
-        "affection"
-      ],
-      "sv": [
-        "älskling",
-        "ömhet"
-      ]
-    }
-  },
-  "es:listo:adjective": {
-    "translations": {
-      "en": [
-        "ready",
-        "clever"
-      ],
-      "sv": [
-        "redo",
-        "klar",
-        "smart"
-      ]
-    }
-  },
-  "es:segundo:noun": {
-    "translations": {
-      "en": [
-        "second"
-      ],
-      "sv": [
-        "sekund"
-      ]
-    }
-  },
-  "es:contra:noun": {
-    "pos": "preposition",
-    "translations": {
-      "en": [
-        "against"
-      ],
-      "sv": [
-        "mot"
-      ]
-    }
-  },
-  "es:viejo:noun": {
-    "translations": {
-      "en": [
-        "old man",
-        "old person"
-      ],
-      "sv": [
-        "gubbe",
-        "gammal man"
-      ]
-    }
-  },
-  "es:tío:noun": {
-    "translations": {
-      "en": [
-        "uncle",
-        "guy"
-      ],
-      "sv": [
-        "farbror",
-        "morbror",
-        "kille"
-      ]
-    }
-  },
-  "es:pronto:adjective": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "soon",
-        "ready"
-      ],
-      "sv": [
-        "snart",
-        "klar"
-      ]
-    }
-  },
-  "es:clase:noun": {
-    "translations": {
-      "en": [
-        "class",
-        "lesson",
-        "kind"
-      ],
-      "sv": [
-        "klass",
-        "lektion",
-        "sort"
-      ]
-    }
-  },
-  "es:parte:noun": {
-    "translations": {
-      "en": [
-        "part"
-      ],
-      "sv": [
-        "del"
-      ]
-    }
-  },
-  "es:tierra:noun": {
-    "translations": {
-      "en": [
-        "earth",
-        "land",
-        "ground"
-      ],
-      "sv": [
-        "jord",
-        "land",
-        "mark"
-      ]
-    }
-  },
-  "es:esposa:noun": {
-    "translations": {
-      "en": [
-        "wife"
-      ],
-      "sv": [
-        "fru",
-        "hustru"
-      ]
-    }
-  },
-  "es:novio:noun": {
-    "translations": {
-      "en": [
-        "boyfriend",
-        "fiancé"
-      ],
-      "sv": [
-        "pojkvän",
-        "fästman"
-      ]
-    }
-  },
-  "es:muerto:adjective": {
-    "translations": {
-      "en": [
-        "dead"
-      ],
-      "sv": [
-        "död"
-      ]
-    }
-  },
-  "es:joven:adjective": {
-    "translations": {
-      "en": [
-        "young"
-      ],
-      "sv": [
-        "ung"
-      ]
-    }
-  },
-  "es:fuerte:adjective": {
-    "translations": {
-      "en": [
-        "strong",
-        "loud"
-      ],
-      "sv": [
-        "stark",
-        "hög"
-      ]
-    }
-  },
-  "es:largo:adjective": {
-    "translations": {
-      "en": [
-        "long"
-      ],
-      "sv": [
-        "lång"
-      ]
-    }
-  },
-  "es:próximo:adjective": {
-    "translations": {
-      "en": [
-        "next",
-        "near"
-      ],
-      "sv": [
-        "nästa",
-        "nära"
-      ]
-    }
-  },
-  "es:toma:noun": {
-    "translations": {
-      "en": [
-        "taking",
-        "shot (film)"
-      ],
-      "sv": [
-        "tagande",
-        "tagning"
-      ]
-    }
-  },
-  "es:real:noun": {
-    "translations": {
-      "en": [
-        "real (old coin)"
-      ],
-      "sv": [
-        "real"
-      ]
-    }
-  },
-  "es:sueño:noun": {
-    "translations": {
-      "en": [
-        "dream",
-        "sleep"
-      ],
-      "sv": [
-        "dröm",
-        "sömn"
-      ]
-    }
-  },
-  "es:derecho:noun": {
-    "translations": {
-      "en": [
-        "right",
-        "law"
-      ],
-      "sv": [
-        "rätt",
-        "rättighet",
-        "juridik"
-      ]
-    }
-  },
-  "es:cuarto:noun": {
-    "translations": {
-      "en": [
-        "room",
-        "quarter"
-      ],
-      "sv": [
-        "rum",
-        "kvart"
-      ]
-    }
-  },
-  "es:ayer:noun": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "yesterday"
-      ],
-      "sv": [
-        "i går"
-      ]
-    }
-  },
-  "es:carta:noun": {
-    "translations": {
-      "en": [
-        "letter",
-        "menu",
-        "card"
-      ],
-      "sv": [
-        "brev",
-        "meny",
-        "kort"
-      ]
-    }
-  },
-  "es:café:noun": {
-    "translations": {
-      "en": [
-        "coffee",
-        "café"
-      ],
-      "sv": [
-        "kaffe",
-        "kafé"
-      ]
-    }
-  },
-  "es:perdón:noun": {
-    "translations": {
-      "en": [
-        "sorry",
-        "forgiveness"
-      ],
-      "sv": [
-        "förlåt",
-        "förlåtelse"
-      ]
-    }
-  },
-  "es:señora:noun": {
-    "translations": {
-      "en": [
-        "Mrs",
-        "lady"
-      ],
-      "sv": [
-        "fru",
-        "dam"
-      ]
-    }
-  },
-  "es:pobre:adjective": {
-    "translations": {
-      "en": [
-        "poor"
-      ],
-      "sv": [
-        "fattig",
-        "stackars"
-      ]
-    }
-  },
-  "es:santo:noun": {
-    "translations": {
-      "en": [
-        "saint"
-      ],
-      "sv": [
-        "helgon"
-      ]
-    }
-  },
-  "es:medio:noun": {
-    "translations": {
-      "en": [
-        "half",
-        "middle",
-        "means"
-      ],
-      "sv": [
-        "hälft",
-        "mitt",
-        "medel"
-      ]
-    }
-  },
-  "es:frente:noun": {
-    "translations": {
-      "en": [
-        "front",
-        "forehead"
-      ],
-      "sv": [
-        "framsida",
-        "panna"
-      ]
-    }
-  },
-  "es:resto:noun": {
-    "translations": {
-      "en": [
-        "rest"
-      ],
-      "sv": [
-        "rest"
-      ]
-    }
-  },
-  "es:caja:noun": {
-    "translations": {
-      "en": [
-        "box",
-        "till"
-      ],
-      "sv": [
-        "låda",
-        "kassa"
-      ]
-    }
-  },
-  "es:papel:noun": {
-    "translations": {
-      "en": [
-        "paper",
-        "role"
-      ],
-      "sv": [
-        "papper",
-        "roll"
-      ]
-    }
-  },
-  "es:rojo:noun": {
-    "translations": {
-      "en": [
-        "red"
-      ],
-      "sv": [
-        "röd",
-        "rött"
-      ]
-    }
-  },
-  "es:montón:noun": {
-    "translations": {
-      "en": [
-        "pile",
-        "a lot"
-      ],
-      "sv": [
-        "hög",
-        "massor"
-      ]
-    }
-  },
-  "es:dirección:noun": {
-    "translations": {
-      "en": [
-        "address",
-        "direction"
-      ],
-      "sv": [
-        "adress",
-        "riktning"
-      ]
-    }
-  },
-  "es:siete:noun": {
-    "pos": "numeral",
-    "translations": {
-      "en": [
-        "seven"
-      ],
-      "sv": [
-        "sju"
-      ]
-    }
-  },
-  "es:tienda:noun": {
-    "translations": {
-      "en": [
-        "shop",
-        "tent"
-      ],
-      "sv": [
-        "affär",
-        "butik",
-        "tält"
-      ]
-    }
-  },
-  "es:llamado:noun": {
-    "translations": {
-      "en": [
-        "call"
-      ],
-      "sv": [
-        "samtal",
-        "kallelse"
-      ]
-    }
-  },
-  "es:llamada:noun": {
-    "translations": {
-      "en": [
-        "call"
-      ],
-      "sv": [
-        "samtal"
-      ]
-    }
-  },
-  "es:cambio:noun": {
-    "translations": {
-      "en": [
-        "change",
-        "exchange"
-      ],
-      "sv": [
-        "förändring",
-        "växel",
-        "byte"
-      ]
-    }
-  },
-  "es:animal:adjective": {
-    "pos": "noun",
-    "translations": {
-      "en": [
-        "animal"
-      ],
-      "sv": [
-        "djur"
-      ]
-    }
-  },
-  "es:cargo:noun": {
-    "translations": {
-      "en": [
-        "position",
-        "charge"
-      ],
-      "sv": [
-        "befattning",
-        "ansvar"
-      ]
-    }
-  },
-  "es:través:noun": {
-    "translations": {
-      "en": [
-        "through (a través de)"
-      ],
-      "sv": [
-        "genom (a través de)"
-      ]
-    }
-  },
-  "es:cita:noun": {
-    "translations": {
-      "en": [
-        "appointment",
-        "date",
-        "quote"
-      ],
-      "sv": [
-        "möte",
-        "träff",
-        "citat"
-      ]
-    }
-  },
-  "es:vuelta:noun": {
-    "translations": {
-      "en": [
-        "turn",
-        "return",
-        "walk"
-      ],
-      "sv": [
-        "varv",
-        "återkomst",
-        "promenad"
-      ]
-    }
-  },
-  "es:manera:noun": {
-    "translations": {
-      "en": [
-        "way",
-        "manner"
-      ],
-      "sv": [
-        "sätt"
-      ]
-    }
-  },
-  "es:verdad:noun": {
-    "translations": {
-      "en": [
-        "truth"
-      ],
-      "sv": [
-        "sanning"
-      ]
-    }
-  },
-  "es:mamá:noun": {
-    "translations": {
-      "en": [
-        "mum",
-        "mom"
-      ],
-      "sv": [
-        "mamma"
-      ]
-    }
-  },
-  "es:papá:noun": {
-    "translations": {
-      "en": [
-        "dad"
-      ],
-      "sv": [
-        "pappa"
-      ]
-    }
-  },
-  "es:militar:verb": {
-    "translations": {
-      "en": [
-        "to be active (in a party)",
-        "to serve (in the army)"
-      ],
-      "sv": [
-        "vara aktiv",
-        "tjänstgöra"
-      ]
-    }
-  },
-  "es:creador:adjective": {
-    "translations": {
-      "en": [
-        "creative"
-      ],
-      "sv": [
-        "skapande"
-      ]
-    }
-  },
-  "es:chi:particle": {
-    "translations": {
-      "en": [
-        "yes (informal Chilean)"
-      ],
-      "sv": [
-        "ja"
-      ]
-    }
-  },
-  "es:nelson:adverb": {
-    "translations": {
-      "en": [
-        "no (slang)"
-      ],
-      "sv": [
-        "nä"
-      ]
-    }
-  },
-  "es:pamela:noun": {
-    "translations": {
-      "en": [
-        "wide-brimmed sun hat"
-      ],
-      "sv": [
-        "solhatt"
-      ]
-    }
-  },
-  "es:cuarta:noun": {
-    "translations": {
-      "en": [
-        "fourth",
-        "span"
-      ],
-      "sv": [
-        "fjärde",
-        "tvärhand"
-      ]
-    }
-  },
-  "es:que:conjunction": {
-    "translations": {
-      "en": [
-        "that",
-        "who",
-        "which",
-        "than"
-      ],
-      "sv": [
-        "att",
-        "som",
-        "än"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "conjunction",
-        "en": [
-          "that"
-        ],
-        "sv": [
-          "att"
-        ],
-        "note": {
-          "en": "Joins a clause to verbs such as creo, sé, digo.",
-          "sv": "Binder en bisats till verb som creo, sé, digo."
-        },
-        "examples": [
-          {
-            "text": "Creo que sí.",
-            "translation": {
-              "en": "I think so.",
-              "sv": "Jag tror det."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "pronoun",
-        "en": [
-          "who",
-          "which",
-          "that"
-        ],
-        "sv": [
-          "som"
-        ],
-        "note": {
-          "en": "Refers back to a person or thing.",
-          "sv": "Syftar tillbaka på en person eller sak."
-        },
-        "examples": [
-          {
-            "text": "El libro que leo es bueno.",
-            "translation": {
-              "en": "The book that I'm reading is good.",
-              "sv": "Boken som jag läser är bra."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "conjunction",
-        "en": [
-          "than"
-        ],
-        "sv": [
-          "än"
-        ],
-        "note": {
-          "en": "In comparisons: más … que, menos … que.",
-          "sv": "I jämförelser: más … que, menos … que."
-        },
-        "examples": [
-          {
-            "text": "Soy más alto que tú.",
-            "translation": {
-              "en": "I'm taller than you.",
-              "sv": "Jag är längre än du."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "es:ya:adverb": {
-    "translations": {
-      "en": [
-        "already",
-        "now",
-        "no longer",
-        "not any more"
-      ],
-      "sv": [
-        "redan",
-        "nu",
-        "inte längre"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "adverb",
-        "en": [
-          "already",
-          "now"
-        ],
-        "sv": [
-          "redan",
-          "nu"
-        ],
-        "note": {
-          "en": "ya + verb: already or now.",
-          "sv": "ya + verb: redan eller nu."
-        },
-        "examples": [
-          {
-            "text": "Ya estoy aquí.",
-            "translation": {
-              "en": "I'm already here.",
-              "sv": "Jag är redan här."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "adverb",
-        "en": [
-          "no longer",
-          "not any more"
-        ],
-        "sv": [
-          "inte längre"
-        ],
-        "note": {
-          "en": "ya no + verb: no longer.",
-          "sv": "ya no + verb: inte längre."
-        },
-        "examples": [
-          {
-            "text": "Ya no vivo aquí.",
-            "translation": {
-              "en": "I no longer live here.",
-              "sv": "Jag bor inte här längre."
-            }
-          }
-        ]
-      }
-    ]
+ "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
+ "es:no:adverb": {
+  "translations": {
+   "en": [
+    "no",
+    "not"
+   ],
+   "sv": [
+    "nej",
+    "inte"
+   ]
   }
+ },
+ "es:por:preposition": {
+  "translations": {
+   "en": [
+    "because of",
+    "for",
+    "by",
+    "through"
+   ],
+   "sv": [
+    "på grund av",
+    "för",
+    "av",
+    "genom"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "because of",
+     "for",
+     "by",
+     "through"
+    ],
+    "sv": [
+     "på grund av",
+     "för",
+     "av",
+     "genom"
+    ],
+    "note": {
+     "en": "por gives the cause, the exchange or the way. para gives the goal or the receiver.",
+     "sv": "por anger orsak, utbyte eller väg. para anger mål eller mottagare."
+    },
+    "examples": [
+     {
+      "text": "Gracias por la comida.",
+      "translation": {
+       "en": "Thanks for the food.",
+       "sv": "Tack för maten."
+      }
+     },
+     {
+      "text": "Paseamos por el parque.",
+      "translation": {
+       "en": "We walk through the park.",
+       "sv": "Vi går genom parken."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:qué:determiner": {
+  "pos": "pronoun",
+  "translations": {
+   "en": [
+    "what",
+    "which"
+   ],
+   "sv": [
+    "vad",
+    "vilken"
+   ]
+  }
+ },
+ "es:para:preposition": {
+  "translations": {
+   "en": [
+    "for",
+    "to",
+    "in order to"
+   ],
+   "sv": [
+    "för",
+    "till",
+    "för att"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "for",
+     "to",
+     "in order to"
+    ],
+    "sv": [
+     "för",
+     "till",
+     "för att"
+    ],
+    "note": {
+     "en": "para gives the goal or the receiver. para + infinitive: in order to.",
+     "sv": "para anger mål eller mottagare. para + infinitiv: för att."
+    },
+    "examples": [
+     {
+      "text": "Es para ti.",
+      "translation": {
+       "en": "It's for you.",
+       "sv": "Den är till dig."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:todo:determiner": {
+  "translations": {
+   "en": [
+    "all",
+    "every",
+    "everything"
+   ],
+   "sv": [
+    "all",
+    "hela",
+    "varje",
+    "allt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "all",
+     "every",
+     "everything"
+    ],
+    "sv": [
+     "all",
+     "hela",
+     "varje",
+     "allt"
+    ],
+    "note": {
+     "en": "Changes with the noun: todo, toda, todos, todas.",
+     "sv": "Böjs efter substantivet: todo, toda, todos, todas."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Trabajo todos los días.",
+      "translation": {
+       "en": "I work every day.",
+       "sv": "Jag jobbar varje dag."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:bien:adverb": {
+  "translations": {
+   "en": [
+    "well",
+    "fine",
+    "good"
+   ],
+   "sv": [
+    "bra",
+    "väl"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "well",
+     "fine",
+     "good"
+    ],
+    "sv": [
+     "bra",
+     "väl"
+    ],
+    "note": {
+     "en": "Describes how something is done or how someone feels. The adjective \"good\" is bueno.",
+     "sv": "Beskriver hur något görs eller hur någon mår. Adjektivet är bueno."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Estoy bien.",
+      "translation": {
+       "en": "I'm fine.",
+       "sv": "Jag mår bra."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adjective",
+    "en": [
+     "well-to-do",
+     "affluent",
+     "wealthy"
+    ]
+   },
+   {
+    "pos": "conjunction",
+    "en": [
+     "or"
+    ]
+   }
+  ]
+ },
+ "es:pero:conjunction": {
+  "translations": {
+   "en": [
+    "but"
+   ],
+   "sv": [
+    "men"
+   ]
+  }
+ },
+ "es:del:preposition": {
+  "translations": {
+   "en": [
+    "of the",
+    "from the"
+   ],
+   "sv": [
+    "från",
+    "av"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "of the",
+     "from the"
+    ],
+    "sv": [
+     "från",
+     "av"
+    ],
+    "note": {
+     "en": "Short for de + el.",
+     "sv": "Sammandragning av de + el."
+    },
+    "examples": [
+     {
+      "text": "Vengo del trabajo.",
+      "translation": {
+       "en": "I'm coming from work.",
+       "sv": "Jag kommer från jobbet."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:las:determiner": {
+  "translations": {
+   "en": [
+    "the",
+    "them"
+   ],
+   "sv": [
+    "de",
+    "dem"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "the",
+     "them"
+    ],
+    "sv": [
+     "de",
+     "dem"
+    ],
+    "note": {
+     "en": "\"The\" before feminine nouns in the plural.",
+     "sv": "Bestämd artikel före feminina substantiv i plural."
+    },
+    "examples": [
+     {
+      "text": "Las casas son blancas.",
+      "translation": {
+       "en": "The houses are white.",
+       "sv": "Husen är vita."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:ese:determiner": {
+  "translations": {
+   "en": [
+    "that"
+   ],
+   "sv": [
+    "den där",
+    "det där"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "that"
+    ],
+    "sv": [
+     "den där",
+     "det där"
+    ],
+    "note": {
+     "en": "Something close to the person you talk to. ese, esa, esos, esas.",
+     "sv": "Något nära den du talar med. ese, esa, esos, esas."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Quiero ese libro.",
+      "translation": {
+       "en": "I want that book.",
+       "sv": "Jag vill ha den där boken."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "hello"
+    ]
+   }
+  ]
+ },
+ "es:este:determiner": {
+  "translations": {
+   "en": [
+    "this"
+   ],
+   "sv": [
+    "den här",
+    "det här"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "this"
+    ],
+    "sv": [
+     "den här",
+     "det här"
+    ],
+    "note": {
+     "en": "Something close to you. este, esta, estos, estas.",
+     "sv": "Något nära dig. este, esta, estos, estas."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Este libro es mío.",
+      "translation": {
+       "en": "This book is mine.",
+       "sv": "Den här boken är min."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "uh",
+     "well"
+    ],
+    "sv": [
+     "öh",
+     "tja"
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "east"
+    ],
+    "sv": [
+     "öster"
+    ]
+   }
+  ]
+ },
+ "es:algo:pronoun": {
+  "translations": {
+   "en": [
+    "something",
+    "anything"
+   ],
+   "sv": [
+    "något",
+    "någonting"
+   ]
+  }
+ },
+ "es:ella:pronoun": {
+  "translations": {
+   "en": [
+    "she",
+    "her"
+   ],
+   "sv": [
+    "hon",
+    "henne"
+   ]
+  }
+ },
+ "es:otro:pronoun": {
+  "translations": {
+   "en": [
+    "another",
+    "other"
+   ],
+   "sv": [
+    "en annan",
+    "annan"
+   ]
+  }
+ },
+ "es:como:conjunction": {
+  "translations": {
+   "en": [
+    "like",
+    "as",
+    "since"
+   ],
+   "sv": [
+    "som",
+    "liksom",
+    "eftersom"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "like",
+     "as"
+    ],
+    "sv": [
+     "som",
+     "liksom"
+    ],
+    "note": {
+     "en": "Compares two things.",
+     "sv": "Jämför två saker."
+    },
+    "examples": [
+     {
+      "text": "Es como tú.",
+      "translation": {
+       "en": "He is like you.",
+       "sv": "Han är som du."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "conjunction",
+    "en": [
+     "since",
+     "as"
+    ],
+    "sv": [
+     "eftersom"
+    ],
+    "note": {
+     "en": "At the start of a sentence: gives a reason.",
+     "sv": "I början av en mening: anger orsak."
+    },
+    "examples": [
+     {
+      "text": "Como llueve, no salgo.",
+      "translation": {
+       "en": "Since it's raining, I'm not going out.",
+       "sv": "Eftersom det regnar går jag inte ut."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:mucho:determiner": {
+  "translations": {
+   "en": [
+    "a lot of",
+    "much",
+    "many"
+   ],
+   "sv": [
+    "mycket",
+    "många"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "a lot of",
+     "much",
+     "many"
+    ],
+    "sv": [
+     "mycket",
+     "många"
+    ],
+    "note": {
+     "en": "Changes with the noun: mucho, mucha, muchos, muchas. Before an adjective, use muy.",
+     "sv": "Böjs efter substantivet: mucho, mucha, muchos, muchas. Före adjektiv används muy."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Tengo muchos amigos.",
+      "translation": {
+       "en": "I have many friends.",
+       "sv": "Jag har många vänner."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "lot",
+     "much",
+     "many"
+    ],
+    "sv": [
+     "mycket"
+    ],
+    "examples": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "es:quién:pronoun": {
+  "translations": {
+   "en": [
+    "who"
+   ],
+   "sv": [
+    "vem"
+   ]
+  }
+ },
+ "es:sus:determiner": {
+  "translations": {
+   "en": [
+    "his",
+    "her",
+    "their",
+    "your"
+   ],
+   "sv": [
+    "sina",
+    "hans",
+    "hennes",
+    "deras"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "his",
+     "her",
+     "their",
+     "your"
+    ],
+    "sv": [
+     "sina",
+     "hans",
+     "hennes",
+     "deras"
+    ],
+    "note": {
+     "en": "His, her, their or your (polite), before several things.",
+     "sv": "Hans, hennes, deras eller ert (artigt), före flera saker."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Ella ama a sus hijos.",
+      "translation": {
+       "en": "She loves her children.",
+       "sv": "Hon älskar sina barn."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "c'mon",
+     "attaboy"
+    ]
+   },
+   {
+    "pos": "adjective",
+    "en": [
+     "sus"
+    ]
+   }
+  ]
+ },
+ "es:dónde:adverb": {
+  "translations": {
+   "en": [
+    "where"
+   ],
+   "sv": [
+    "var"
+   ]
+  }
+ },
+ "es:ése:pronoun": {
+  "translations": {
+   "en": [
+    "that one"
+   ],
+   "sv": [
+    "den där"
+   ]
+  }
+ },
+ "es:aquél:pronoun": {
+  "translations": {
+   "en": [
+    "that one (over there)"
+   ],
+   "sv": [
+    "den där"
+   ]
+  }
+ },
+ "es:nos:pronoun": {
+  "translations": {
+   "en": [
+    "us",
+    "ourselves"
+   ],
+   "sv": [
+    "oss"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "us",
+     "ourselves"
+    ],
+    "sv": [
+     "oss"
+    ],
+    "note": {
+     "en": "Us, or ourselves. Placed before the verb.",
+     "sv": "Oss. Står före verbet."
+    },
+    "examples": [
+     {
+      "text": "Nos gusta la playa.",
+      "translation": {
+       "en": "We like the beach.",
+       "sv": "Vi gillar stranden."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:poco:determiner": {
+  "translations": {
+   "en": [
+    "little",
+    "few",
+    "not much"
+   ],
+   "sv": [
+    "lite",
+    "få"
+   ]
+  }
+ },
+ "es:tan:determiner": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "so",
+    "such"
+   ],
+   "sv": [
+    "så"
+   ]
+  }
+ },
+ "es:siempre:adverb": {
+  "translations": {
+   "en": [
+    "always"
+   ],
+   "sv": [
+    "alltid"
+   ]
+  }
+ },
+ "es:mañana:adverb": {
+  "translations": {
+   "en": [
+    "tomorrow",
+    "morning"
+   ],
+   "sv": [
+    "i morgon",
+    "morgon"
+   ]
+  }
+ },
+ "es:hoy:adverb": {
+  "translations": {
+   "en": [
+    "today"
+   ],
+   "sv": [
+    "idag"
+   ]
+  }
+ },
+ "es:conmigo:adverb": {
+  "translations": {
+   "en": [
+    "with me"
+   ],
+   "sv": [
+    "med mig"
+   ]
+  }
+ },
+ "es:contigo:adverb": {
+  "translations": {
+   "en": [
+    "with you"
+   ],
+   "sv": [
+    "med dig"
+   ]
+  }
+ },
+ "es:tarde:adverb": {
+  "translations": {
+   "en": [
+    "late"
+   ],
+   "sv": [
+    "sent"
+   ]
+  }
+ },
+ "es:antes:adverb": {
+  "translations": {
+   "en": [
+    "before",
+    "earlier"
+   ],
+   "sv": [
+    "förut",
+    "innan",
+    "tidigare"
+   ]
+  }
+ },
+ "es:después:adverb": {
+  "translations": {
+   "en": [
+    "after",
+    "later",
+    "afterwards"
+   ],
+   "sv": [
+    "efter",
+    "senare",
+    "efteråt"
+   ]
+  }
+ },
+ "es:aún:adverb": {
+  "translations": {
+   "en": [
+    "still",
+    "yet"
+   ],
+   "sv": [
+    "fortfarande",
+    "ännu"
+   ]
+  }
+ },
+ "es:todavía:adverb": {
+  "translations": {
+   "en": [
+    "still",
+    "yet"
+   ],
+   "sv": [
+    "fortfarande",
+    "ännu"
+   ]
+  }
+ },
+ "es:bastante:adverb": {
+  "translations": {
+   "en": [
+    "quite",
+    "enough",
+    "rather"
+   ],
+   "sv": [
+    "ganska",
+    "tillräckligt"
+   ]
+  }
+ },
+ "es:igual:adverb": {
+  "translations": {
+   "en": [
+    "the same",
+    "equally",
+    "maybe"
+   ],
+   "sv": [
+    "likadant",
+    "lika",
+    "kanske"
+   ]
+  }
+ },
+ "es:justo:adverb": {
+  "translations": {
+   "en": [
+    "just",
+    "right",
+    "exactly"
+   ],
+   "sv": [
+    "precis",
+    "just"
+   ]
+  }
+ },
+ "es:atrás:adverb": {
+  "translations": {
+   "en": [
+    "back",
+    "behind",
+    "ago"
+   ],
+   "sv": [
+    "bakom",
+    "tillbaka"
+   ]
+  }
+ },
+ "es:diferente:adverb": {
+  "translations": {
+   "en": [
+    "differently"
+   ],
+   "sv": [
+    "annorlunda"
+   ]
+  }
+ },
+ "es:lejos:adverb": {
+  "translations": {
+   "en": [
+    "far",
+    "far away"
+   ],
+   "sv": [
+    "långt bort"
+   ]
+  }
+ },
+ "es:alrededor:adverb": {
+  "translations": {
+   "en": [
+    "around"
+   ],
+   "sv": [
+    "runt",
+    "omkring"
+   ]
+  }
+ },
+ "es:capaz:adverb": {
+  "translations": {
+   "en": [
+    "maybe"
+   ],
+   "sv": [
+    "kanske"
+   ]
+  }
+ },
+ "es:anoche:adverb": {
+  "translations": {
+   "en": [
+    "last night"
+   ],
+   "sv": [
+    "igår kväll",
+    "i natt"
+   ]
+  }
+ },
+ "es:haber:verb": {
+  "translations": {
+   "en": [
+    "to have (helper verb)",
+    "there is"
+   ],
+   "sv": [
+    "ha",
+    "finnas"
+   ]
+  }
+ },
+ "es:estar:verb": {
+  "translations": {
+   "en": [
+    "to be"
+   ],
+   "sv": [
+    "vara",
+    "befinna sig"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to be"
+    ],
+    "sv": [
+     "vara",
+     "befinna sig"
+    ],
+    "note": {
+     "en": "How someone feels or where something is. For what something is: ser.",
+     "sv": "Hur någon mår eller var något finns. För vad något är: ser."
+    },
+    "examples": [
+     {
+      "text": "Estoy en casa.",
+      "translation": {
+       "en": "I'm at home.",
+       "sv": "Jag är hemma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:poder:verb": {
+  "translations": {
+   "en": [
+    "to be able to",
+    "can",
+    "may"
+   ],
+   "sv": [
+    "kunna",
+    "få"
+   ]
+  }
+ },
+ "es:querer:verb": {
+  "translations": {
+   "en": [
+    "to want",
+    "to love"
+   ],
+   "sv": [
+    "vilja",
+    "älska",
+    "tycka om"
+   ]
+  }
+ },
+ "es:deber:verb": {
+  "translations": {
+   "en": [
+    "to have to",
+    "must",
+    "to owe"
+   ],
+   "sv": [
+    "måste",
+    "böra",
+    "vara skyldig"
+   ]
+  }
+ },
+ "es:ir:verb": {
+  "translations": {
+   "en": [
+    "to go"
+   ],
+   "sv": [
+    "gå",
+    "åka"
+   ]
+  }
+ },
+ "es:necesitar:verb": {
+  "translations": {
+   "en": [
+    "to need"
+   ],
+   "sv": [
+    "behöva"
+   ]
+  }
+ },
+ "es:sentir:verb": {
+  "translations": {
+   "en": [
+    "to feel",
+    "to be sorry"
+   ],
+   "sv": [
+    "känna",
+    "beklaga"
+   ]
+  }
+ },
+ "es:gustar:verb": {
+  "translations": {
+   "en": [
+    "to like",
+    "to please"
+   ],
+   "sv": [
+    "tycka om",
+    "gilla"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to like",
+     "to please"
+    ],
+    "sv": [
+     "tycka om",
+     "gilla"
+    ],
+    "note": {
+     "en": "The thing you like is the subject: me gusta + one thing, me gustan + several.",
+     "sv": "Det man gillar är subjekt: me gusta + en sak, me gustan + flera."
+    },
+    "examples": [
+     {
+      "text": "Me gusta el café.",
+      "translation": {
+       "en": "I like coffee.",
+       "sv": "Jag gillar kaffe."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:esperar:verb": {
+  "translations": {
+   "en": [
+    "to wait",
+    "to hope",
+    "to expect"
+   ],
+   "sv": [
+    "vänta",
+    "hoppas"
+   ]
+  }
+ },
+ "es:encontrar:verb": {
+  "translations": {
+   "en": [
+    "to find",
+    "to meet"
+   ],
+   "sv": [
+    "hitta",
+    "finna",
+    "träffa"
+   ]
+  }
+ },
+ "es:llamar:verb": {
+  "translations": {
+   "en": [
+    "to call",
+    "to phone"
+   ],
+   "sv": [
+    "ringa",
+    "kalla",
+    "ropa på"
+   ]
+  }
+ },
+ "es:llevar:verb": {
+  "translations": {
+   "en": [
+    "to carry",
+    "to take",
+    "to wear"
+   ],
+   "sv": [
+    "bära",
+    "ta med",
+    "ha på sig"
+   ]
+  }
+ },
+ "es:poner:verb": {
+  "translations": {
+   "en": [
+    "to put",
+    "to place"
+   ],
+   "sv": [
+    "sätta",
+    "lägga",
+    "ställa"
+   ]
+  }
+ },
+ "es:quedar:verb": {
+  "translations": {
+   "en": [
+    "to stay",
+    "to remain",
+    "to be left"
+   ],
+   "sv": [
+    "stanna",
+    "bli kvar",
+    "återstå"
+   ]
+  }
+ },
+ "es:tomar:verb": {
+  "translations": {
+   "en": [
+    "to take",
+    "to drink"
+   ],
+   "sv": [
+    "ta",
+    "dricka"
+   ]
+  }
+ },
+ "es:salir:verb": {
+  "translations": {
+   "en": [
+    "to go out",
+    "to leave"
+   ],
+   "sv": [
+    "gå ut",
+    "ge sig av"
+   ]
+  }
+ },
+ "es:pensar:verb": {
+  "translations": {
+   "en": [
+    "to think"
+   ],
+   "sv": [
+    "tänka",
+    "tycka"
+   ]
+  }
+ },
+ "es:pedir:verb": {
+  "translations": {
+   "en": [
+    "to ask for",
+    "to order"
+   ],
+   "sv": [
+    "be om",
+    "beställa"
+   ]
+  }
+ },
+ "es:preocupar:verb": {
+  "translations": {
+   "en": [
+    "to worry"
+   ],
+   "sv": [
+    "oroa"
+   ]
+  }
+ },
+ "es:usar:verb": {
+  "translations": {
+   "en": [
+    "to use",
+    "to wear"
+   ],
+   "sv": [
+    "använda"
+   ]
+  }
+ },
+ "es:entrar:verb": {
+  "translations": {
+   "en": [
+    "to enter",
+    "to come in"
+   ],
+   "sv": [
+    "gå in",
+    "komma in"
+   ]
+  }
+ },
+ "es:oír:verb": {
+  "translations": {
+   "en": [
+    "to hear"
+   ],
+   "sv": [
+    "höra"
+   ]
+  }
+ },
+ "es:sentar:verb": {
+  "translations": {
+   "en": [
+    "to sit down",
+    "to seat"
+   ],
+   "sv": [
+    "sätta sig",
+    "sätta"
+   ]
+  }
+ },
+ "es:sacar:verb": {
+  "translations": {
+   "en": [
+    "to take out",
+    "to get out"
+   ],
+   "sv": [
+    "ta ut",
+    "ta fram"
+   ]
+  }
+ },
+ "es:encantar:verb": {
+  "translations": {
+   "en": [
+    "to love (something)",
+    "to delight"
+   ],
+   "sv": [
+    "älska",
+    "förtjusa"
+   ]
+  }
+ },
+ "es:meter:verb": {
+  "translations": {
+   "en": [
+    "to put in",
+    "to put"
+   ],
+   "sv": [
+    "stoppa in",
+    "lägga i"
+   ]
+  }
+ },
+ "es:correr:verb": {
+  "translations": {
+   "en": [
+    "to run"
+   ],
+   "sv": [
+    "springa"
+   ]
+  }
+ },
+ "es:probar:verb": {
+  "translations": {
+   "en": [
+    "to try",
+    "to test",
+    "to taste"
+   ],
+   "sv": [
+    "prova",
+    "testa",
+    "smaka"
+   ]
+  }
+ },
+ "es:disparar:verb": {
+  "translations": {
+   "en": [
+    "to shoot",
+    "to fire"
+   ],
+   "sv": [
+    "skjuta"
+   ]
+  }
+ },
+ "es:echar:verb": {
+  "translations": {
+   "en": [
+    "to throw",
+    "to pour"
+   ],
+   "sv": [
+    "kasta",
+    "hälla"
+   ]
+  }
+ },
+ "es:subir:verb": {
+  "translations": {
+   "en": [
+    "to go up",
+    "to get on",
+    "to raise"
+   ],
+   "sv": [
+    "gå upp",
+    "stiga på",
+    "höja"
+   ]
+  }
+ },
+ "es:sonar:verb": {
+  "translations": {
+   "en": [
+    "to sound",
+    "to ring"
+   ],
+   "sv": [
+    "låta",
+    "ringa"
+   ]
+  }
+ },
+ "es:aprender:verb": {
+  "translations": {
+   "en": [
+    "to learn"
+   ],
+   "sv": [
+    "lära sig"
+   ]
+  }
+ },
+ "es:bajar:verb": {
+  "translations": {
+   "en": [
+    "to go down",
+    "to get off"
+   ],
+   "sv": [
+    "gå ner",
+    "stiga av"
+   ]
+  }
+ },
+ "es:callar:verb": {
+  "translations": {
+   "en": [
+    "to be quiet",
+    "to keep silent"
+   ],
+   "sv": [
+    "vara tyst",
+    "tiga"
+   ]
+  }
+ },
+ "es:alegrar:verb": {
+  "translations": {
+   "en": [
+    "to make happy",
+    "to be glad"
+   ],
+   "sv": [
+    "göra glad",
+    "glädja sig"
+   ]
+  }
+ },
+ "es:convertir:verb": {
+  "translations": {
+   "en": [
+    "to turn into",
+    "to become"
+   ],
+   "sv": [
+    "förvandla",
+    "bli"
+   ]
+  }
+ },
+ "es:mover:verb": {
+  "translations": {
+   "en": [
+    "to move"
+   ],
+   "sv": [
+    "flytta",
+    "röra"
+   ]
+  }
+ },
+ "es:confiar:verb": {
+  "translations": {
+   "en": [
+    "to trust"
+   ],
+   "sv": [
+    "lita på"
+   ]
+  }
+ },
+ "es:partir:verb": {
+  "translations": {
+   "en": [
+    "to leave",
+    "to divide"
+   ],
+   "sv": [
+    "ge sig av",
+    "dela"
+   ]
+  }
+ },
+ "es:comprender:verb": {
+  "translations": {
+   "en": [
+    "to understand"
+   ],
+   "sv": [
+    "förstå"
+   ]
+  }
+ },
+ "es:enterar:verb": {
+  "translations": {
+   "en": [
+    "to find out",
+    "to inform"
+   ],
+   "sv": [
+    "få veta",
+    "informera"
+   ]
+  }
+ },
+ "es:acordar:verb": {
+  "translations": {
+   "en": [
+    "to agree",
+    "to remember"
+   ],
+   "sv": [
+    "komma överens",
+    "komma ihåg"
+   ]
+  }
+ },
+ "es:equivocar:verb": {
+  "translations": {
+   "en": [
+    "to be wrong",
+    "to make a mistake"
+   ],
+   "sv": [
+    "ta fel",
+    "göra fel"
+   ]
+  }
+ },
+ "es:tardar:verb": {
+  "translations": {
+   "en": [
+    "to take time",
+    "to be late"
+   ],
+   "sv": [
+    "dröja",
+    "ta tid"
+   ]
+  }
+ },
+ "es:cenar:verb": {
+  "translations": {
+   "en": [
+    "to have dinner"
+   ],
+   "sv": [
+    "äta middag"
+   ]
+  }
+ },
+ "es:solo:adjective": {
+  "translations": {
+   "en": [
+    "alone",
+    "only"
+   ],
+   "sv": [
+    "ensam",
+    "enda"
+   ]
+  }
+ },
+ "es:favor:noun": {
+  "translations": {
+   "en": [
+    "favour"
+   ],
+   "sv": [
+    "tjänst"
+   ]
+  }
+ },
+ "es:amigo:noun": {
+  "translations": {
+   "en": [
+    "friend"
+   ],
+   "sv": [
+    "vän",
+    "kompis"
+   ]
+  }
+ },
+ "es:gente:noun": {
+  "translations": {
+   "en": [
+    "people"
+   ],
+   "sv": [
+    "folk",
+    "människor"
+   ]
+  }
+ },
+ "es:trabajo:noun": {
+  "translations": {
+   "en": [
+    "work",
+    "job"
+   ],
+   "sv": [
+    "arbete",
+    "jobb"
+   ]
+  }
+ },
+ "es:hora:noun": {
+  "translations": {
+   "en": [
+    "hour",
+    "time"
+   ],
+   "sv": [
+    "timme",
+    "tid"
+   ]
+  }
+ },
+ "es:tiempo:noun": {
+  "translations": {
+   "en": [
+    "time",
+    "weather"
+   ],
+   "sv": [
+    "tid",
+    "väder"
+   ]
+  }
+ },
+ "es:último:adjective": {
+  "translations": {
+   "en": [
+    "last",
+    "latest"
+   ],
+   "sv": [
+    "sista",
+    "senaste"
+   ]
+  }
+ },
+ "es:policía:noun": {
+  "translations": {
+   "en": [
+    "police",
+    "police officer"
+   ],
+   "sv": [
+    "polis"
+   ]
+  }
+ },
+ "es:tanto:noun": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "so much",
+    "as much"
+   ],
+   "sv": [
+    "så mycket"
+   ]
+  }
+ },
+ "es:hijo:noun": {
+  "translations": {
+   "en": [
+    "son",
+    "child"
+   ],
+   "sv": [
+    "son",
+    "barn"
+   ]
+  }
+ },
+ "es:mira:noun": {
+  "translations": {
+   "en": [
+    "sight",
+    "aim"
+   ],
+   "sv": [
+    "sikte",
+    "mål"
+   ]
+  }
+ },
+ "es:cariño:noun": {
+  "translations": {
+   "en": [
+    "darling",
+    "affection"
+   ],
+   "sv": [
+    "älskling",
+    "ömhet"
+   ]
+  }
+ },
+ "es:listo:adjective": {
+  "translations": {
+   "en": [
+    "ready",
+    "clever"
+   ],
+   "sv": [
+    "redo",
+    "klar",
+    "smart"
+   ]
+  }
+ },
+ "es:segundo:noun": {
+  "translations": {
+   "en": [
+    "second"
+   ],
+   "sv": [
+    "sekund"
+   ]
+  }
+ },
+ "es:contra:noun": {
+  "pos": "preposition",
+  "translations": {
+   "en": [
+    "against"
+   ],
+   "sv": [
+    "mot"
+   ]
+  }
+ },
+ "es:viejo:noun": {
+  "translations": {
+   "en": [
+    "old man",
+    "old person"
+   ],
+   "sv": [
+    "gubbe",
+    "gammal man"
+   ]
+  }
+ },
+ "es:tío:noun": {
+  "translations": {
+   "en": [
+    "uncle",
+    "guy"
+   ],
+   "sv": [
+    "farbror",
+    "morbror",
+    "kille"
+   ]
+  }
+ },
+ "es:pronto:adjective": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "soon",
+    "ready"
+   ],
+   "sv": [
+    "snart",
+    "klar"
+   ]
+  }
+ },
+ "es:clase:noun": {
+  "translations": {
+   "en": [
+    "class",
+    "lesson",
+    "kind"
+   ],
+   "sv": [
+    "klass",
+    "lektion",
+    "sort"
+   ]
+  }
+ },
+ "es:parte:noun": {
+  "translations": {
+   "en": [
+    "part"
+   ],
+   "sv": [
+    "del"
+   ]
+  }
+ },
+ "es:tierra:noun": {
+  "translations": {
+   "en": [
+    "earth",
+    "land",
+    "ground"
+   ],
+   "sv": [
+    "jord",
+    "land",
+    "mark"
+   ]
+  }
+ },
+ "es:esposa:noun": {
+  "translations": {
+   "en": [
+    "wife"
+   ],
+   "sv": [
+    "fru",
+    "hustru"
+   ]
+  }
+ },
+ "es:novio:noun": {
+  "translations": {
+   "en": [
+    "boyfriend",
+    "fiancé"
+   ],
+   "sv": [
+    "pojkvän",
+    "fästman"
+   ]
+  }
+ },
+ "es:muerto:adjective": {
+  "translations": {
+   "en": [
+    "dead"
+   ],
+   "sv": [
+    "död"
+   ]
+  }
+ },
+ "es:joven:adjective": {
+  "translations": {
+   "en": [
+    "young"
+   ],
+   "sv": [
+    "ung"
+   ]
+  }
+ },
+ "es:fuerte:adjective": {
+  "translations": {
+   "en": [
+    "strong",
+    "loud"
+   ],
+   "sv": [
+    "stark",
+    "hög"
+   ]
+  }
+ },
+ "es:largo:adjective": {
+  "translations": {
+   "en": [
+    "long"
+   ],
+   "sv": [
+    "lång"
+   ]
+  }
+ },
+ "es:próximo:adjective": {
+  "translations": {
+   "en": [
+    "next",
+    "near"
+   ],
+   "sv": [
+    "nästa",
+    "nära"
+   ]
+  }
+ },
+ "es:toma:noun": {
+  "translations": {
+   "en": [
+    "taking",
+    "shot (film)"
+   ],
+   "sv": [
+    "tagande",
+    "tagning"
+   ]
+  }
+ },
+ "es:real:noun": {
+  "translations": {
+   "en": [
+    "real (old coin)"
+   ],
+   "sv": [
+    "real"
+   ]
+  }
+ },
+ "es:sueño:noun": {
+  "translations": {
+   "en": [
+    "dream",
+    "sleep"
+   ],
+   "sv": [
+    "dröm",
+    "sömn"
+   ]
+  }
+ },
+ "es:derecho:noun": {
+  "translations": {
+   "en": [
+    "right",
+    "law"
+   ],
+   "sv": [
+    "rätt",
+    "rättighet",
+    "juridik"
+   ]
+  }
+ },
+ "es:cuarto:noun": {
+  "translations": {
+   "en": [
+    "room",
+    "quarter"
+   ],
+   "sv": [
+    "rum",
+    "kvart"
+   ]
+  }
+ },
+ "es:ayer:noun": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "yesterday"
+   ],
+   "sv": [
+    "i går"
+   ]
+  }
+ },
+ "es:carta:noun": {
+  "translations": {
+   "en": [
+    "letter",
+    "menu",
+    "card"
+   ],
+   "sv": [
+    "brev",
+    "meny",
+    "kort"
+   ]
+  }
+ },
+ "es:café:noun": {
+  "translations": {
+   "en": [
+    "coffee",
+    "café"
+   ],
+   "sv": [
+    "kaffe",
+    "kafé"
+   ]
+  }
+ },
+ "es:perdón:noun": {
+  "translations": {
+   "en": [
+    "sorry",
+    "forgiveness"
+   ],
+   "sv": [
+    "förlåt",
+    "förlåtelse"
+   ]
+  }
+ },
+ "es:señora:noun": {
+  "translations": {
+   "en": [
+    "Mrs",
+    "lady"
+   ],
+   "sv": [
+    "fru",
+    "dam"
+   ]
+  }
+ },
+ "es:pobre:adjective": {
+  "translations": {
+   "en": [
+    "poor"
+   ],
+   "sv": [
+    "fattig",
+    "stackars"
+   ]
+  }
+ },
+ "es:santo:noun": {
+  "translations": {
+   "en": [
+    "saint"
+   ],
+   "sv": [
+    "helgon"
+   ]
+  }
+ },
+ "es:medio:noun": {
+  "translations": {
+   "en": [
+    "half",
+    "middle",
+    "means"
+   ],
+   "sv": [
+    "hälft",
+    "mitt",
+    "medel"
+   ]
+  }
+ },
+ "es:frente:noun": {
+  "translations": {
+   "en": [
+    "front",
+    "forehead"
+   ],
+   "sv": [
+    "framsida",
+    "panna"
+   ]
+  }
+ },
+ "es:resto:noun": {
+  "translations": {
+   "en": [
+    "rest"
+   ],
+   "sv": [
+    "rest"
+   ]
+  }
+ },
+ "es:caja:noun": {
+  "translations": {
+   "en": [
+    "box",
+    "till"
+   ],
+   "sv": [
+    "låda",
+    "kassa"
+   ]
+  }
+ },
+ "es:papel:noun": {
+  "translations": {
+   "en": [
+    "paper",
+    "role"
+   ],
+   "sv": [
+    "papper",
+    "roll"
+   ]
+  }
+ },
+ "es:rojo:noun": {
+  "translations": {
+   "en": [
+    "red"
+   ],
+   "sv": [
+    "röd",
+    "rött"
+   ]
+  }
+ },
+ "es:montón:noun": {
+  "translations": {
+   "en": [
+    "pile",
+    "a lot"
+   ],
+   "sv": [
+    "hög",
+    "massor"
+   ]
+  }
+ },
+ "es:dirección:noun": {
+  "translations": {
+   "en": [
+    "address",
+    "direction"
+   ],
+   "sv": [
+    "adress",
+    "riktning"
+   ]
+  }
+ },
+ "es:siete:noun": {
+  "pos": "numeral",
+  "translations": {
+   "en": [
+    "seven"
+   ],
+   "sv": [
+    "sju"
+   ]
+  }
+ },
+ "es:tienda:noun": {
+  "translations": {
+   "en": [
+    "shop",
+    "tent"
+   ],
+   "sv": [
+    "affär",
+    "butik",
+    "tält"
+   ]
+  }
+ },
+ "es:llamado:noun": {
+  "translations": {
+   "en": [
+    "call"
+   ],
+   "sv": [
+    "samtal",
+    "kallelse"
+   ]
+  }
+ },
+ "es:llamada:noun": {
+  "translations": {
+   "en": [
+    "call"
+   ],
+   "sv": [
+    "samtal"
+   ]
+  }
+ },
+ "es:cambio:noun": {
+  "translations": {
+   "en": [
+    "change",
+    "exchange"
+   ],
+   "sv": [
+    "förändring",
+    "växel",
+    "byte"
+   ]
+  }
+ },
+ "es:animal:adjective": {
+  "pos": "noun",
+  "translations": {
+   "en": [
+    "animal"
+   ],
+   "sv": [
+    "djur"
+   ]
+  }
+ },
+ "es:cargo:noun": {
+  "translations": {
+   "en": [
+    "position",
+    "charge"
+   ],
+   "sv": [
+    "befattning",
+    "ansvar"
+   ]
+  }
+ },
+ "es:través:noun": {
+  "translations": {
+   "en": [
+    "through (a través de)"
+   ],
+   "sv": [
+    "genom (a través de)"
+   ]
+  }
+ },
+ "es:cita:noun": {
+  "translations": {
+   "en": [
+    "appointment",
+    "date",
+    "quote"
+   ],
+   "sv": [
+    "möte",
+    "träff",
+    "citat"
+   ]
+  }
+ },
+ "es:vuelta:noun": {
+  "translations": {
+   "en": [
+    "turn",
+    "return",
+    "walk"
+   ],
+   "sv": [
+    "varv",
+    "återkomst",
+    "promenad"
+   ]
+  }
+ },
+ "es:manera:noun": {
+  "translations": {
+   "en": [
+    "way",
+    "manner"
+   ],
+   "sv": [
+    "sätt"
+   ]
+  }
+ },
+ "es:verdad:noun": {
+  "translations": {
+   "en": [
+    "truth"
+   ],
+   "sv": [
+    "sanning"
+   ]
+  }
+ },
+ "es:mamá:noun": {
+  "translations": {
+   "en": [
+    "mum",
+    "mom"
+   ],
+   "sv": [
+    "mamma"
+   ]
+  }
+ },
+ "es:papá:noun": {
+  "translations": {
+   "en": [
+    "dad"
+   ],
+   "sv": [
+    "pappa"
+   ]
+  }
+ },
+ "es:militar:verb": {
+  "translations": {
+   "en": [
+    "to be active (in a party)",
+    "to serve (in the army)"
+   ],
+   "sv": [
+    "vara aktiv",
+    "tjänstgöra"
+   ]
+  }
+ },
+ "es:creador:adjective": {
+  "translations": {
+   "en": [
+    "creative"
+   ],
+   "sv": [
+    "skapande"
+   ]
+  }
+ },
+ "es:chi:particle": {
+  "translations": {
+   "en": [
+    "yes (informal Chilean)"
+   ],
+   "sv": [
+    "ja"
+   ]
+  }
+ },
+ "es:nelson:adverb": {
+  "translations": {
+   "en": [
+    "no (slang)"
+   ],
+   "sv": [
+    "nä"
+   ]
+  }
+ },
+ "es:pamela:noun": {
+  "translations": {
+   "en": [
+    "wide-brimmed sun hat"
+   ],
+   "sv": [
+    "solhatt"
+   ]
+  }
+ },
+ "es:cuarta:noun": {
+  "translations": {
+   "en": [
+    "fourth",
+    "span"
+   ],
+   "sv": [
+    "fjärde",
+    "tvärhand"
+   ]
+  }
+ },
+ "es:que:conjunction": {
+  "translations": {
+   "en": [
+    "that",
+    "who",
+    "which",
+    "than"
+   ],
+   "sv": [
+    "att",
+    "som",
+    "än"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "that"
+    ],
+    "sv": [
+     "att"
+    ],
+    "note": {
+     "en": "Joins a clause to verbs such as creo, sé, digo.",
+     "sv": "Binder en bisats till verb som creo, sé, digo."
+    },
+    "examples": [
+     {
+      "text": "Creo que sí.",
+      "translation": {
+       "en": "I think so.",
+       "sv": "Jag tror det."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "who",
+     "which",
+     "that"
+    ],
+    "sv": [
+     "som"
+    ],
+    "note": {
+     "en": "Refers back to a person or thing.",
+     "sv": "Syftar tillbaka på en person eller sak."
+    },
+    "examples": [
+     {
+      "text": "El libro que leo es bueno.",
+      "translation": {
+       "en": "The book that I'm reading is good.",
+       "sv": "Boken som jag läser är bra."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "conjunction",
+    "en": [
+     "than"
+    ],
+    "sv": [
+     "än"
+    ],
+    "note": {
+     "en": "In comparisons: más … que, menos … que.",
+     "sv": "I jämförelser: más … que, menos … que."
+    },
+    "examples": [
+     {
+      "text": "Soy más alto que tú.",
+      "translation": {
+       "en": "I'm taller than you.",
+       "sv": "Jag är längre än du."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:ya:adverb": {
+  "translations": {
+   "en": [
+    "already",
+    "now",
+    "no longer",
+    "not any more"
+   ],
+   "sv": [
+    "redan",
+    "nu",
+    "inte längre"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "already",
+     "now"
+    ],
+    "sv": [
+     "redan",
+     "nu"
+    ],
+    "note": {
+     "en": "ya + verb: already or now.",
+     "sv": "ya + verb: redan eller nu."
+    },
+    "examples": [
+     {
+      "text": "Ya estoy aquí.",
+      "translation": {
+       "en": "I'm already here.",
+       "sv": "Jag är redan här."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adverb",
+    "en": [
+     "no longer",
+     "not any more"
+    ],
+    "sv": [
+     "inte längre"
+    ],
+    "note": {
+     "en": "ya no + verb: no longer.",
+     "sv": "ya no + verb: inte längre."
+    },
+    "examples": [
+     {
+      "text": "Ya no vivo aquí.",
+      "translation": {
+       "en": "I no longer live here.",
+       "sv": "Jag bor inte här längre."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:nuestro:determiner": {
+  "translations": {
+   "en": [
+    "our"
+   ],
+   "sv": [
+    "vår",
+    "vårt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "our"
+    ],
+    "sv": [
+     "vår",
+     "vårt"
+    ],
+    "note": {
+     "en": "Changes with the thing owned: nuestro, nuestra, nuestros, nuestras.",
+     "sv": "Böjs efter saken: nuestro, nuestra, nuestros, nuestras."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Nuestra casa es pequeña.",
+      "translation": {
+       "en": "Our house is small.",
+       "sv": "Vårt hus är litet."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "ours"
+    ]
+   }
+  ]
+ },
+ "es:usted:pronoun": {
+  "translations": {
+   "en": [
+    "you (polite)",
+    "you"
+   ],
+   "sv": [
+    "ni",
+    "du"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "you (polite)",
+     "you"
+    ],
+    "sv": [
+     "ni",
+     "du"
+    ],
+    "note": {
+     "en": "Polite \"you\" to one person. The verb takes the he/she form.",
+     "sv": "Artigt \"du\" till en person. Verbet får samma form som för han/hon."
+    },
+    "examples": [
+     {
+      "text": "¿Usted habla inglés?",
+      "translation": {
+       "en": "Do you speak English?",
+       "sv": "Talar ni engelska?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:ser:verb": {
+  "translations": {
+   "en": [
+    "to be"
+   ],
+   "sv": [
+    "vara"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to be"
+    ],
+    "sv": [
+     "vara"
+    ],
+    "note": {
+     "en": "What someone or something is: identity, origin, time. For how or where: estar.",
+     "sv": "Vad någon eller något är: identitet, ursprung, tid. För hur eller var: estar."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Soy de Suecia.",
+      "translation": {
+       "en": "I'm from Sweden.",
+       "sv": "Jag är från Sverige."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "being",
+     "organism",
+     "nature"
+    ],
+    "sv": [
+     "varelse",
+     "väsen"
+    ]
+   }
+  ]
+ },
+ "es:bueno:adjective": {
+  "translations": {
+   "en": [
+    "good"
+   ],
+   "sv": [
+    "bra",
+    "god"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adjective",
+    "en": [
+     "good"
+    ],
+    "sv": [
+     "bra",
+     "god"
+    ],
+    "note": {
+     "en": "Describes a thing or person. Before a masculine noun: buen.",
+     "sv": "Beskriver en sak eller person. Före ett maskulint substantiv: buen."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "El café es bueno.",
+      "translation": {
+       "en": "The coffee is good.",
+       "sv": "Kaffet är gott."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "okay",
+     "fine",
+     "well"
+    ],
+    "sv": [
+     "tja",
+     "nå"
+    ]
+   }
+  ]
+ },
+ "es:tener:verb": {
+  "translations": {
+   "en": [
+    "to have"
+   ],
+   "sv": [
+    "ha"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to have"
+    ],
+    "sv": [
+     "ha"
+    ],
+    "note": {
+     "en": "Also used for age, hunger and thirst.",
+     "sv": "Används också om ålder, hunger och törst."
+    },
+    "examples": [
+     {
+      "text": "Tengo veinte años.",
+      "translation": {
+       "en": "I'm twenty years old.",
+       "sv": "Jag är tjugo år."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "es:nunca:adverb": {
+  "translations": {
+   "en": [
+    "never"
+   ],
+   "sv": [
+    "aldrig"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "never"
+    ],
+    "sv": [
+     "aldrig"
+    ],
+    "note": {
+     "en": "Before the verb it stands alone; after the verb you add no.",
+     "sv": "Före verbet står det ensamt; efter verbet läggs no till."
+    },
+    "examples": [
+     {
+      "text": "Nunca bebo café.",
+      "translation": {
+       "en": "I never drink coffee.",
+       "sv": "Jag dricker aldrig kaffe."
+      }
+     }
+    ]
+   }
+  ]
+ }
 }

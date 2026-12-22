@@ -8,6 +8,7 @@ import type { Context } from 'hono';
 import { buildApp } from './app.ts';
 import { db, get, migrate, resolveDbConfig, describeDb, redactSecrets } from './db.ts';
 import { settleNotifications } from './services/notifications.ts';
+import { startReminderCheck } from './services/reminders.ts';
 import { seedIfEmpty } from './scripts/seed-lib.ts';
 
 // The database must work before the server accepts requests. No fallback: a misconfigured or unreachable database
@@ -60,6 +61,8 @@ const port = Number(process.env.PORT ?? 8790);
 const hostname = process.env.HOST ?? (prod ? '0.0.0.0' : undefined);
 const server = serve({ fetch: app.fetch, port, hostname });
 console.log(`Ordlek ${prod ? 'production' : 'development'} server listening on ${hostname ?? 'localhost'}:${port}`);
+
+startReminderCheck();
 
 // Render sends SIGTERM before a restart, deploy or spin-down: stop accepting requests and let open ones finish.
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {

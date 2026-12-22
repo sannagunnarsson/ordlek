@@ -1,3030 +1,3646 @@
 {
-  "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
-  "it:non:adverb": {
-    "translations": {
-      "en": [
-        "not"
-      ],
-      "sv": [
-        "inte"
-      ]
-    }
+ "_about": "Curated meanings for frequent words whose imported gloss was a fragment, a grammar note or a rare sense (scripts/vocab/lib.mjs explains the cause). `translations` replaces the imported ones; `senses` is given for words with several functions, with a short note and simple example sentences written for Ordlek; `pos` corrects the word class shown (ids never change). Applied at startup (server/scripts/seed-lib.ts). Drafted with AI assistance; not reviewed by a native speaker.",
+ "it:non:adverb": {
+  "translations": {
+   "en": [
+    "not"
+   ],
+   "sv": [
+    "inte"
+   ]
   },
-  "it:no:particle": {
-    "translations": {
-      "en": [
-        "no"
-      ],
-      "sv": [
-        "nej"
-      ]
-    }
-  },
-  "it:per:preposition": {
-    "translations": {
-      "en": [
-        "for",
-        "to",
-        "in order to",
-        "through"
-      ],
-      "sv": [
-        "för",
-        "till",
-        "för att",
-        "genom"
-      ]
-    }
-  },
-  "it:questo:determiner": {
-    "translations": {
-      "en": [
-        "this"
-      ],
-      "sv": [
-        "den här",
-        "det här",
-        "denna"
-      ]
-    }
-  },
-  "it:quello:determiner": {
-    "translations": {
-      "en": [
-        "that"
-      ],
-      "sv": [
-        "den där",
-        "det där"
-      ]
-    }
-  },
-  "it:uno:determiner": {
-    "translations": {
-      "en": [
-        "a",
-        "an",
-        "one"
-      ],
-      "sv": [
-        "en",
-        "ett"
-      ]
-    }
-  },
-  "it:mio:pronoun": {
-    "translations": {
-      "en": [
-        "mine",
-        "my"
-      ],
-      "sv": [
-        "min",
-        "mitt"
-      ]
-    }
-  },
-  "it:cosa:pronoun": {
-    "translations": {
-      "en": [
-        "what",
-        "thing"
-      ],
-      "sv": [
-        "vad",
-        "sak"
-      ]
-    }
-  },
-  "it:come:adverb": {
-    "translations": {
-      "en": [
-        "how",
-        "like",
-        "as"
-      ],
-      "sv": [
-        "hur",
-        "som",
-        "liksom"
-      ]
-    }
-  },
-  "it:tuo:determiner": {
-    "translations": {
-      "en": [
-        "your"
-      ],
-      "sv": [
-        "din",
-        "ditt"
-      ]
-    }
-  },
-  "it:suo:determiner": {
-    "translations": {
-      "en": [
-        "his",
-        "her",
-        "its",
-        "your (formal)"
-      ],
-      "sv": [
-        "hans",
-        "hennes",
-        "sin",
-        "dess"
-      ]
-    }
-  },
-  "it:tutto:pronoun": {
-    "translations": {
-      "en": [
-        "everything",
-        "all"
-      ],
-      "sv": [
-        "allt",
-        "alla",
-        "hela"
-      ]
-    }
-  },
-  "it:altro:determiner": {
-    "translations": {
-      "en": [
-        "other",
-        "another",
-        "more"
-      ],
-      "sv": [
-        "annan",
-        "annat",
-        "andra"
-      ]
-    }
-  },
-  "it:quando:conjunction": {
-    "translations": {
-      "en": [
-        "when"
-      ],
-      "sv": [
-        "när"
-      ]
-    }
-  },
-  "it:dove:conjunction": {
+  "senses": [
+   {
     "pos": "adverb",
-    "translations": {
-      "en": [
-        "where"
-      ],
-      "sv": [
-        "var",
-        "där"
-      ]
-    }
-  },
-  "it:lei:pronoun": {
-    "translations": {
-      "en": [
-        "she",
-        "her",
-        "you (formal)"
-      ],
-      "sv": [
-        "hon",
-        "henne",
-        "ni"
-      ]
-    }
-  },
-  "it:chi:pronoun": {
-    "translations": {
-      "en": [
-        "who"
-      ],
-      "sv": [
-        "vem"
-      ]
-    }
-  },
-  "it:più:preposition": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "more",
-        "most",
-        "plus"
-      ],
-      "sv": [
-        "mer",
-        "mest",
-        "plus"
-      ]
-    }
-  },
-  "it:prima:adverb": {
-    "translations": {
-      "en": [
-        "before",
-        "first"
-      ],
-      "sv": [
-        "innan",
-        "förut",
-        "först"
-      ]
-    }
-  },
-  "it:mai:adverb": {
-    "translations": {
-      "en": [
-        "never",
-        "ever"
-      ],
-      "sv": [
-        "aldrig",
-        "någonsin"
-      ]
-    }
-  },
-  "it:molto:adverb": {
-    "translations": {
-      "en": [
-        "very",
-        "much",
-        "a lot"
-      ],
-      "sv": [
-        "mycket",
-        "väldigt"
-      ]
-    }
-  },
-  "it:tutti:pronoun": {
-    "translations": {
-      "en": [
-        "everyone",
-        "all"
-      ],
-      "sv": [
-        "alla"
-      ]
-    }
-  },
-  "it:quanto:pronoun": {
-    "translations": {
-      "en": [
-        "how much",
-        "how many"
-      ],
-      "sv": [
-        "hur mycket",
-        "hur många"
-      ]
-    }
-  },
-  "it:proprio:adverb": {
-    "translations": {
-      "en": [
-        "really",
-        "just",
-        "exactly"
-      ],
-      "sv": [
-        "verkligen",
-        "just",
-        "precis"
-      ]
-    }
-  },
-  "it:loro:pronoun": {
-    "translations": {
-      "en": [
-        "they",
-        "them",
-        "their"
-      ],
-      "sv": [
-        "de",
-        "dem",
-        "deras"
-      ]
-    }
-  },
-  "it:forse:adverb": {
-    "translations": {
-      "en": [
-        "maybe",
-        "perhaps"
-      ],
-      "sv": [
-        "kanske"
-      ]
-    }
-  },
-  "it:giusto:adverb": {
-    "translations": {
-      "en": [
-        "right",
-        "just",
-        "exactly"
-      ],
-      "sv": [
-        "rätt",
-        "just",
-        "precis"
-      ]
-    }
-  },
-  "it:meglio:adverb": {
-    "translations": {
-      "en": [
-        "better"
-      ],
-      "sv": [
-        "bättre"
-      ]
-    }
-  },
-  "it:già:adverb": {
-    "translations": {
-      "en": [
-        "already"
-      ],
-      "sv": [
-        "redan"
-      ]
-    }
-  },
-  "it:tipo:adverb": {
-    "translations": {
-      "en": [
-        "like",
-        "such as"
-      ],
-      "sv": [
-        "typ",
-        "liksom"
-      ]
-    }
-  },
-  "it:appena:adverb": {
-    "translations": {
-      "en": [
-        "just",
-        "barely",
-        "as soon as"
-      ],
-      "sv": [
-        "just",
-        "knappt",
-        "så snart"
-      ]
-    }
-  },
-  "it:ecco:adverb": {
-    "translations": {
-      "en": [
-        "here is",
-        "here you are"
-      ],
-      "sv": [
-        "här är",
-        "varsågod"
-      ]
-    }
-  },
-  "it:indietro:adverb": {
-    "translations": {
-      "en": [
-        "back",
-        "behind"
-      ],
-      "sv": [
-        "tillbaka",
-        "bakom"
-      ]
-    }
-  },
-  "it:insomma:adverb": {
-    "translations": {
-      "en": [
-        "in short",
-        "well"
-      ],
-      "sv": [
-        "kort sagt",
-        "alltså"
-      ]
-    }
-  },
-  "it:davanti:adverb": {
-    "translations": {
-      "en": [
-        "in front"
-      ],
-      "sv": [
-        "framför"
-      ]
-    }
-  },
-  "it:pure:adverb": {
-    "translations": {
-      "en": [
-        "also",
-        "too",
-        "even"
-      ],
-      "sv": [
-        "också",
-        "även"
-      ]
-    }
-  },
-  "it:ormai:adverb": {
-    "translations": {
-      "en": [
-        "by now",
-        "now"
-      ],
-      "sv": [
-        "vid det här laget",
-        "numera"
-      ]
-    }
-  },
-  "it:pace:adverb": {
-    "pos": "noun",
-    "translations": {
-      "en": [
-        "peace"
-      ],
-      "sv": [
-        "fred",
-        "frid"
-      ]
-    }
-  },
-  "it:nemmeno:adverb": {
-    "translations": {
-      "en": [
-        "not even",
-        "neither"
-      ],
-      "sv": [
-        "inte ens",
-        "inte heller"
-      ]
-    }
-  },
-  "it:perché:conjunction": {
-    "translations": {
-      "en": [
-        "because",
-        "why"
-      ],
-      "sv": [
-        "för att",
-        "eftersom",
-        "varför"
-      ]
-    }
-  },
-  "it:qui:adverb": {
-    "translations": {
-      "en": [
-        "here"
-      ],
-      "sv": [
-        "här",
-        "hit"
-      ]
-    }
-  },
-  "it:stare:verb": {
-    "translations": {
-      "en": [
-        "to stay",
-        "to be",
-        "to feel"
-      ],
-      "sv": [
-        "stanna",
-        "vara",
-        "må"
-      ]
-    }
-  },
-  "it:dovere:verb": {
-    "translations": {
-      "en": [
-        "to have to",
-        "must",
-        "to owe"
-      ],
-      "sv": [
-        "måste",
-        "böra",
-        "vara skyldig"
-      ]
-    }
-  },
-  "it:bene:noun": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "well",
-        "good",
-        "fine"
-      ],
-      "sv": [
-        "bra",
-        "väl"
-      ]
-    }
-  },
-  "it:dire:verb": {
-    "translations": {
-      "en": [
-        "to say",
-        "to tell"
-      ],
-      "sv": [
-        "säga",
-        "berätta"
-      ]
-    }
-  },
-  "it:sentire:verb": {
-    "translations": {
-      "en": [
-        "to hear",
-        "to feel",
-        "to smell"
-      ],
-      "sv": [
-        "höra",
-        "känna"
-      ]
-    }
-  },
-  "it:detto:adjective": {
-    "translations": {
-      "en": [
-        "said",
-        "called"
-      ],
-      "sv": [
-        "sagd",
-        "kallad"
-      ]
-    }
-  },
-  "it:certo:adjective": {
-    "translations": {
-      "en": [
-        "certain",
-        "sure",
-        "of course"
-      ],
-      "sv": [
-        "säker",
-        "viss",
-        "visst"
-      ]
-    }
-  },
-  "it:succedere:verb": {
-    "translations": {
-      "en": [
-        "to happen",
-        "to succeed (follow)"
-      ],
-      "sv": [
-        "hända",
-        "efterträda"
-      ]
-    }
-  },
-  "it:dispiacere:verb": {
-    "translations": {
-      "en": [
-        "to be sorry",
-        "to mind"
-      ],
-      "sv": [
-        "vara ledsen",
-        "beklaga"
-      ]
-    }
-  },
-  "it:morto:noun": {
-    "translations": {
-      "en": [
-        "dead man",
-        "dead person"
-      ],
-      "sv": [
-        "död person"
-      ]
-    }
-  },
-  "it:madre:adjective": {
-    "pos": "noun",
-    "translations": {
-      "en": [
-        "mother"
-      ],
-      "sv": [
-        "mor",
-        "mamma"
-      ]
-    }
-  },
-  "it:favore:noun": {
-    "translations": {
-      "en": [
-        "favour"
-      ],
-      "sv": [
-        "tjänst"
-      ]
-    }
-  },
-  "it:lavorare:verb": {
-    "translations": {
-      "en": [
-        "to work"
-      ],
-      "sv": [
-        "arbeta",
-        "jobba"
-      ]
-    }
-  },
-  "it:tenere:verb": {
-    "translations": {
-      "en": [
-        "to hold",
-        "to keep"
-      ],
-      "sv": [
-        "hålla",
-        "behålla"
-      ]
-    }
-  },
-  "it:portare:verb": {
-    "translations": {
-      "en": [
-        "to bring",
-        "to carry",
-        "to wear"
-      ],
-      "sv": [
-        "ta med",
-        "bära",
-        "ha på sig"
-      ]
-    }
-  },
-  "it:passare:verb": {
-    "translations": {
-      "en": [
-        "to pass",
-        "to spend (time)"
-      ],
-      "sv": [
-        "passera",
-        "tillbringa"
-      ]
-    }
-  },
-  "it:bello:adjective": {
-    "translations": {
-      "en": [
-        "beautiful",
-        "nice"
-      ],
-      "sv": [
-        "vacker",
-        "fin"
-      ]
-    }
-  },
-  "it:minuto:adjective": {
-    "pos": "noun",
-    "translations": {
-      "en": [
-        "minute"
-      ],
-      "sv": [
-        "minut"
-      ]
-    }
-  },
-  "it:bravo:adjective": {
-    "translations": {
-      "en": [
-        "good",
-        "clever"
-      ],
-      "sv": [
-        "duktig",
-        "bra"
-      ]
-    }
-  },
-  "it:sperare:verb": {
-    "translations": {
-      "en": [
-        "to hope"
-      ],
-      "sv": [
-        "hoppas"
-      ]
-    }
-  },
-  "it:finito:adjective": {
-    "translations": {
-      "en": [
-        "finished",
-        "over"
-      ],
-      "sv": [
-        "färdig",
-        "slut"
-      ]
-    }
-  },
-  "it:migliore:adjective": {
-    "translations": {
-      "en": [
-        "better",
-        "best"
-      ],
-      "sv": [
-        "bättre",
-        "bäst"
-      ]
-    }
-  },
-  "it:macchina:noun": {
-    "translations": {
-      "en": [
-        "car",
-        "machine"
-      ],
-      "sv": [
-        "bil",
-        "maskin"
-      ]
-    }
-  },
-  "it:neo:noun": {
-    "translations": {
-      "en": [
-        "mole",
-        "beauty spot"
-      ],
-      "sv": [
-        "födelsemärke"
-      ]
-    }
-  },
-  "it:giocare:verb": {
-    "translations": {
-      "en": [
-        "to play"
-      ],
-      "sv": [
-        "spela",
-        "leka"
-      ]
-    }
-  },
-  "it:importare:verb": {
-    "translations": {
-      "en": [
-        "to matter",
-        "to be important",
-        "to import"
-      ],
-      "sv": [
-        "spela roll",
-        "vara viktig",
-        "importera"
-      ]
-    }
-  },
-  "it:piano:adjective": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "slowly",
-        "quietly",
-        "flat"
-      ],
-      "sv": [
-        "långsamt",
-        "tyst",
-        "plan"
-      ]
-    }
-  },
-  "it:scusa:noun": {
-    "translations": {
-      "en": [
-        "excuse",
-        "apology",
-        "sorry"
-      ],
-      "sv": [
-        "ursäkt",
-        "förlåt"
-      ]
-    }
-  },
-  "it:prossimo:adjective": {
-    "translations": {
-      "en": [
-        "next",
-        "near"
-      ],
-      "sv": [
-        "nästa",
-        "nära"
-      ]
-    }
-  },
-  "it:signora:noun": {
-    "translations": {
-      "en": [
-        "Mrs",
-        "lady"
-      ],
-      "sv": [
-        "fru",
-        "dam"
-      ]
-    }
-  },
-  "it:alcuno:adjective": {
-    "translations": {
-      "en": [
-        "some",
-        "any"
-      ],
-      "sv": [
-        "någon",
-        "några"
-      ]
-    }
-  },
-  "it:papa:noun": {
-    "translations": {
-      "en": [
-        "pope"
-      ],
-      "sv": [
-        "påve"
-      ]
-    }
-  },
-  "it:possibile:noun": {
-    "pos": "adjective",
-    "translations": {
-      "en": [
-        "possible"
-      ],
-      "sv": [
-        "möjlig"
-      ]
-    }
-  },
-  "it:prova:noun": {
-    "translations": {
-      "en": [
-        "test",
-        "proof",
-        "rehearsal"
-      ],
-      "sv": [
-        "prov",
-        "bevis",
-        "repetition"
-      ]
-    }
-  },
-  "it:perso:adjective": {
-    "translations": {
-      "en": [
-        "lost"
-      ],
-      "sv": [
-        "förlorad",
-        "vilse"
-      ]
-    }
-  },
-  "it:volto:adjective": {
-    "pos": "noun",
-    "translations": {
-      "en": [
-        "face"
-      ],
-      "sv": [
-        "ansikte"
-      ]
-    }
-  },
-  "it:regina:noun": {
-    "translations": {
-      "en": [
-        "queen"
-      ],
-      "sv": [
-        "drottning"
-      ]
-    }
-  },
-  "it:cuore:noun": {
-    "translations": {
-      "en": [
-        "heart"
-      ],
-      "sv": [
-        "hjärta"
-      ]
-    }
-  },
-  "it:ottimo:noun": {
-    "pos": "adjective",
-    "translations": {
-      "en": [
-        "excellent",
-        "very good"
-      ],
-      "sv": [
-        "utmärkt",
-        "jättebra"
-      ]
-    }
-  },
-  "it:mezzo:noun": {
-    "translations": {
-      "en": [
-        "half",
-        "middle",
-        "means"
-      ],
-      "sv": [
-        "hälft",
-        "mitt",
-        "medel"
-      ]
-    }
-  },
-  "it:diverso:adjective": {
-    "translations": {
-      "en": [
-        "different",
-        "several"
-      ],
-      "sv": [
-        "annorlunda",
-        "olika",
-        "flera"
-      ]
-    }
-  },
-  "it:roba:noun": {
-    "translations": {
-      "en": [
-        "stuff",
-        "things"
-      ],
-      "sv": [
-        "grejer",
-        "saker"
-      ]
-    }
-  },
-  "it:scoprire:verb": {
-    "translations": {
-      "en": [
-        "to discover",
-        "to find out"
-      ],
-      "sv": [
-        "upptäcka",
-        "ta reda på"
-      ]
-    }
-  },
-  "it:venuto:adjective": {
-    "translations": {
-      "en": [
-        "come"
-      ],
-      "sv": [
-        "kommen"
-      ]
-    }
-  },
-  "it:testa:noun": {
-    "translations": {
-      "en": [
-        "head"
-      ],
-      "sv": [
-        "huvud"
-      ]
-    }
-  },
-  "it:genere:noun": {
-    "translations": {
-      "en": [
-        "kind",
-        "gender",
-        "genre"
-      ],
-      "sv": [
-        "sort",
-        "slag",
-        "genus"
-      ]
-    }
-  },
-  "it:squadra:noun": {
-    "translations": {
-      "en": [
-        "team",
-        "squad"
-      ],
-      "sv": [
-        "lag",
-        "trupp"
-      ]
-    }
-  },
-  "it:pezzo:noun": {
-    "translations": {
-      "en": [
-        "piece"
-      ],
-      "sv": [
-        "bit",
-        "stycke"
-      ]
-    }
-  },
-  "it:notizia:noun": {
-    "translations": {
-      "en": [
-        "news",
-        "piece of news"
-      ],
-      "sv": [
-        "nyhet"
-      ]
-    }
-  },
-  "it:faccia:noun": {
-    "translations": {
-      "en": [
-        "face"
-      ],
-      "sv": [
-        "ansikte"
-      ]
-    }
-  },
-  "it:voce:noun": {
-    "translations": {
-      "en": [
-        "voice"
-      ],
-      "sv": [
-        "röst"
-      ]
-    }
-  },
-  "it:imparare:verb": {
-    "translations": {
-      "en": [
-        "to learn"
-      ],
-      "sv": [
-        "lära sig"
-      ]
-    }
-  },
-  "it:vestito:noun": {
-    "translations": {
-      "en": [
-        "dress",
-        "suit",
-        "clothes"
-      ],
-      "sv": [
-        "klänning",
-        "kostym",
-        "kläder"
-      ]
-    }
-  },
-  "it:nero:noun": {
-    "translations": {
-      "en": [
-        "black"
-      ],
-      "sv": [
-        "svart"
-      ]
-    }
-  },
-  "it:passato:noun": {
-    "translations": {
-      "en": [
-        "past"
-      ],
-      "sv": [
-        "dåtid",
-        "förflutet"
-      ]
-    }
-  },
-  "it:fuoco:noun": {
-    "translations": {
-      "en": [
-        "fire"
-      ],
-      "sv": [
-        "eld",
-        "brand"
-      ]
-    }
-  },
-  "it:smettere:verb": {
-    "translations": {
-      "en": [
-        "to stop",
-        "to quit"
-      ],
-      "sv": [
-        "sluta"
-      ]
-    }
-  },
-  "it:arrivato:adjective": {
-    "translations": {
-      "en": [
-        "arrived"
-      ],
-      "sv": [
-        "framme",
-        "anländ"
-      ]
-    }
-  },
-  "it:bianco:noun": {
-    "translations": {
-      "en": [
-        "white"
-      ],
-      "sv": [
-        "vit"
-      ]
-    }
-  },
-  "it:sulla:noun": {
-    "pos": "preposition",
-    "translations": {
-      "en": [
-        "on the",
-        "about the"
-      ],
-      "sv": [
-        "på",
-        "om"
-      ]
-    }
-  },
-  "it:citta:noun": {
-    "translations": {
-      "en": [
-        "girl (Tuscan)"
-      ],
-      "sv": [
-        "flicka"
-      ]
-    }
-  },
-  "it:solito:adjective": {
-    "translations": {
-      "en": [
-        "usual"
-      ],
-      "sv": [
-        "vanlig"
-      ]
-    }
-  },
-  "it:preso:adjective": {
-    "translations": {
-      "en": [
-        "taken",
-        "busy"
-      ],
-      "sv": [
-        "tagen",
-        "upptagen"
-      ]
-    }
-  },
-  "it:giornata:noun": {
-    "translations": {
-      "en": [
-        "day"
-      ],
-      "sv": [
-        "dag"
-      ]
-    }
-  },
-  "it:giorni:noun": {
-    "translations": {
-      "en": [
-        "days"
-      ],
-      "sv": [
-        "dagar"
-      ]
-    }
-  },
-  "it:parole:noun": {
-    "translations": {
-      "en": [
-        "words",
-        "lyrics"
-      ],
-      "sv": [
-        "ord",
-        "sångtext"
-      ]
-    }
-  },
-  "it:aria:noun": {
-    "translations": {
-      "en": [
-        "air",
-        "look"
-      ],
-      "sv": [
-        "luft",
-        "utseende"
-      ]
-    }
-  },
-  "it:grado:noun": {
-    "translations": {
-      "en": [
-        "degree",
-        "rank"
-      ],
-      "sv": [
-        "grad"
-      ]
-    }
-  },
-  "it:onore:noun": {
-    "translations": {
-      "en": [
-        "honour"
-      ],
-      "sv": [
-        "ära",
-        "heder"
-      ]
-    }
-  },
-  "it:diritto:noun": {
-    "translations": {
-      "en": [
-        "right",
-        "law"
-      ],
-      "sv": [
-        "rätt",
-        "rättighet",
-        "juridik"
-      ]
-    }
-  },
-  "it:palla:noun": {
-    "translations": {
-      "en": [
-        "ball"
-      ],
-      "sv": [
-        "boll"
-      ]
-    }
-  },
-  "it:capello:noun": {
-    "translations": {
-      "en": [
-        "hair"
-      ],
-      "sv": [
-        "hår",
-        "hårstrå"
-      ]
-    }
-  },
-  "it:male:noun": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "badly",
-        "bad",
-        "evil"
-      ],
-      "sv": [
-        "dåligt",
-        "illa",
-        "ont"
-      ]
-    }
-  },
-  "it:natale:noun": {
-    "translations": {
-      "en": [
-        "Christmas"
-      ],
-      "sv": [
-        "jul"
-      ]
-    }
-  },
-  "it:caldo:noun": {
-    "translations": {
-      "en": [
-        "heat",
-        "warmth"
-      ],
-      "sv": [
-        "värme",
-        "hetta"
-      ]
-    }
-  },
-  "it:pero:noun": {
-    "translations": {
-      "en": [
-        "pear tree"
-      ],
-      "sv": [
-        "päronträd"
-      ]
-    }
-  },
-  "it:zio:noun": {
-    "translations": {
-      "en": [
-        "uncle"
-      ],
-      "sv": [
-        "farbror",
-        "morbror"
-      ]
-    }
-  },
-  "it:bagno:noun": {
-    "translations": {
-      "en": [
-        "bathroom",
-        "bath"
-      ],
-      "sv": [
-        "badrum",
-        "toalett",
-        "bad"
-      ]
-    }
-  },
-  "it:proteggere:verb": {
-    "translations": {
-      "en": [
-        "to protect"
-      ],
-      "sv": [
-        "skydda"
-      ]
-    }
-  },
-  "it:sedere:verb": {
-    "translations": {
-      "en": [
-        "to sit"
-      ],
-      "sv": [
-        "sitta"
-      ]
-    }
-  },
-  "it:sposare:verb": {
-    "translations": {
-      "en": [
-        "to marry"
-      ],
-      "sv": [
-        "gifta sig med"
-      ]
-    }
-  },
-  "it:voluto:adjective": {
-    "translations": {
-      "en": [
-        "wanted",
-        "intentional"
-      ],
-      "sv": [
-        "önskad",
-        "avsiktlig"
-      ]
-    }
-  },
-  "it:farla:verb": {
-    "translations": {
-      "en": [
-        "to do it",
-        "to make it"
-      ],
-      "sv": [
-        "göra den",
-        "göra det"
-      ]
-    }
-  },
-  "it:peccato:noun": {
-    "translations": {
-      "en": [
-        "sin",
-        "pity"
-      ],
-      "sv": [
-        "synd"
-      ]
-    }
-  },
-  "it:droga:noun": {
-    "translations": {
-      "en": [
-        "drug"
-      ],
-      "sv": [
-        "drog"
-      ]
-    }
-  },
-  "it:don:noun": {
-    "translations": {
-      "en": [
-        "Father (title)"
-      ],
-      "sv": [
-        "fader (titel)"
-      ]
-    }
-  },
-  "it:sentito:adjective": {
-    "translations": {
-      "en": [
-        "heard",
-        "sincere"
-      ],
-      "sv": [
-        "hörd",
-        "uppriktig"
-      ]
-    }
-  },
-  "it:sapere:verb": {
-    "translations": {
-      "en": [
-        "to know",
-        "to be able to"
-      ],
-      "sv": [
-        "veta",
-        "kunna"
-      ]
-    }
-  },
-  "it:signore:noun": {
-    "translations": {
-      "en": [
-        "sir",
-        "Mr",
-        "gentleman"
-      ],
-      "sv": [
-        "herr",
-        "herre"
-      ]
-    }
-  },
-  "it:buono:adjective": {
-    "translations": {
-      "en": [
-        "good"
-      ],
-      "sv": [
-        "god",
-        "bra"
-      ]
-    }
-  },
-  "it:primo:adjective": {
-    "translations": {
-      "en": [
-        "first"
-      ],
-      "sv": [
-        "första"
-      ]
-    }
-  },
-  "it:tempo:noun": {
-    "translations": {
-      "en": [
-        "time",
-        "weather"
-      ],
-      "sv": [
-        "tid",
-        "väder"
-      ]
-    }
-  },
-  "it:ultimo:adjective": {
-    "translations": {
-      "en": [
-        "last",
-        "latest"
-      ],
-      "sv": [
-        "sista",
-        "senaste"
-      ]
-    }
-  },
-  "it:storia:noun": {
-    "translations": {
-      "en": [
-        "story",
-        "history"
-      ],
-      "sv": [
-        "berättelse",
-        "historia"
-      ]
-    }
-  },
-  "it:tesoro:noun": {
-    "translations": {
-      "en": [
-        "treasure",
-        "darling"
-      ],
-      "sv": [
-        "skatt",
-        "älskling"
-      ]
-    }
-  },
-  "it:vecchio:adjective": {
-    "translations": {
-      "en": [
-        "old"
-      ],
-      "sv": [
-        "gammal"
-      ]
-    }
-  },
-  "it:carta:noun": {
-    "translations": {
-      "en": [
-        "paper",
-        "card",
-        "map"
-      ],
-      "sv": [
-        "papper",
-        "kort",
-        "karta"
-      ]
-    }
-  },
-  "it:perfino:adverb": {
-    "translations": {
-      "en": [
-        "even"
-      ],
-      "sv": [
-        "till och med"
-      ]
-    }
-  },
-  "it:averci:verb": {
-    "translations": {
-      "en": [
-        "to have (colloquial)"
-      ],
-      "sv": [
-        "ha"
-      ]
-    }
-  },
-  "it:diego:noun": {
-    "translations": {
-      "en": [
-        "robin (bird)"
-      ],
-      "sv": [
-        "rödhake"
-      ]
-    }
-  },
-  "it:terapista:noun": {
-    "translations": {
-      "en": [
-        "therapist"
-      ],
-      "sv": [
-        "terapeut"
-      ]
-    }
-  },
-  "it:miei:noun": {
-    "translations": {
-      "en": [
-        "my parents",
-        "my family"
-      ],
-      "sv": [
-        "mina föräldrar",
-        "min familj"
-      ]
-    }
-  },
-  "it:sapete:verb": {
-    "translations": {
-      "en": [
-        "you know (plural)"
-      ],
-      "sv": [
-        "ni vet"
-      ]
-    }
-  },
-  "it:andarsene:verb": {
-    "translations": {
-      "en": [
-        "to go away",
-        "to leave"
-      ],
-      "sv": [
-        "ge sig av",
-        "gå sin väg"
-      ]
-    }
-  },
-  "it:dimmi:verb": {
-    "translations": {
-      "en": [
-        "tell me"
-      ],
-      "sv": [
-        "säg mig",
-        "berätta för mig"
-      ]
-    }
-  },
-  "it:dammi:verb": {
-    "translations": {
-      "en": [
-        "give me"
-      ],
-      "sv": [
-        "ge mig"
-      ]
-    }
-  },
-  "it:fammi:verb": {
-    "translations": {
-      "en": [
-        "let me",
-        "make me"
-      ],
-      "sv": [
-        "låt mig",
-        "gör mig"
-      ]
-    }
-  },
-  "it:scusami:verb": {
-    "translations": {
-      "en": [
-        "excuse me",
-        "sorry"
-      ],
-      "sv": [
-        "ursäkta mig",
-        "förlåt"
-      ]
-    }
-  },
-  "it:lasciami:verb": {
-    "translations": {
-      "en": [
-        "let me",
-        "leave me"
-      ],
-      "sv": [
-        "låt mig",
-        "lämna mig"
-      ]
-    }
-  },
-  "it:ascoltami:verb": {
-    "translations": {
-      "en": [
-        "listen to me"
-      ],
-      "sv": [
-        "lyssna på mig"
-      ]
-    }
-  },
-  "it:eccolo:adverb": {
-    "translations": {
-      "en": [
-        "here he is",
-        "here it is"
-      ],
-      "sv": [
-        "här är han",
-        "här är den"
-      ]
-    }
-  },
-  "it:guardami:verb": {
-    "translations": {
-      "en": [
-        "look at me"
-      ],
-      "sv": [
-        "titta på mig"
-      ]
-    }
-  },
-  "it:aiutami:verb": {
-    "translations": {
-      "en": [
-        "help me"
-      ],
-      "sv": [
-        "hjälp mig"
-      ]
-    }
-  },
-  "it:digli:verb": {
-    "translations": {
-      "en": [
-        "tell him"
-      ],
-      "sv": [
-        "säg till honom"
-      ]
-    }
-  },
-  "it:muoviti:verb": {
-    "translations": {
-      "en": [
-        "move",
-        "hurry up"
-      ],
-      "sv": [
-        "rör på dig",
-        "skynda dig"
-      ]
-    }
-  },
-  "it:eccoci:adverb": {
-    "translations": {
-      "en": [
-        "here we are"
-      ],
-      "sv": [
-        "här är vi"
-      ]
-    }
-  },
-  "it:scusatemi:verb": {
-    "translations": {
-      "en": [
-        "excuse me (plural)",
-        "sorry"
-      ],
-      "sv": [
-        "ursäkta mig",
-        "förlåt"
-      ]
-    }
-  },
-  "it:chiamami:verb": {
-    "translations": {
-      "en": [
-        "call me"
-      ],
-      "sv": [
-        "ring mig"
-      ]
-    }
-  },
-  "it:eccola:adverb": {
-    "translations": {
-      "en": [
-        "here she is",
-        "here it is"
-      ],
-      "sv": [
-        "här är hon",
-        "här är den"
-      ]
-    }
-  },
-  "it:credimi:verb": {
-    "translations": {
-      "en": [
-        "believe me"
-      ],
-      "sv": [
-        "tro mig"
-      ]
-    }
-  },
-  "it:chiamarmi:verb": {
-    "translations": {
-      "en": [
-        "to call me"
-      ],
-      "sv": [
-        "ringa mig",
-        "kalla mig"
-      ]
-    }
-  },
-  "it:lascialo:verb": {
-    "translations": {
-      "en": [
-        "leave him",
-        "leave it",
-        "let him"
-      ],
-      "sv": [
-        "lämna honom",
-        "lämna det",
-        "låt honom"
-      ]
-    }
-  },
-  "it:dimmelo:verb": {
-    "translations": {
-      "en": [
-        "tell me it",
-        "tell me"
-      ],
-      "sv": [
-        "säg det till mig",
-        "berätta det"
-      ]
-    }
-  },
-  "it:dillo:verb": {
-    "translations": {
-      "en": [
-        "say it"
-      ],
-      "sv": [
-        "säg det"
-      ]
-    }
-  },
-  "it:fatemi:verb": {
-    "translations": {
-      "en": [
-        "let me (plural)"
-      ],
-      "sv": [
-        "låt mig"
-      ]
-    }
-  },
-  "it:eccoti:adverb": {
-    "translations": {
-      "en": [
-        "here you are"
-      ],
-      "sv": [
-        "här är du"
-      ]
-    }
-  },
-  "it:mettiti:verb": {
-    "translations": {
-      "en": [
-        "put on",
-        "put yourself"
-      ],
-      "sv": [
-        "ta på dig",
-        "ställ dig"
-      ]
-    }
-  },
-  "it:facciamolo:verb": {
-    "translations": {
-      "en": [
-        "let's do it"
-      ],
-      "sv": [
-        "låt oss göra det"
-      ]
-    }
-  },
-  "it:vattene:verb": {
-    "translations": {
-      "en": [
-        "go away"
-      ],
-      "sv": [
-        "försvinn",
-        "gå härifrån"
-      ]
-    }
-  },
-  "it:portami:verb": {
-    "translations": {
-      "en": [
-        "bring me",
-        "take me"
-      ],
-      "sv": [
-        "ge mig",
-        "ta med mig"
-      ]
-    }
-  },
-  "it:lasciala:verb": {
-    "translations": {
-      "en": [
-        "leave her",
-        "leave it",
-        "let her"
-      ],
-      "sv": [
-        "lämna henne",
-        "lämna den",
-        "låt henne"
-      ]
-    }
-  },
-  "it:eccomi:adverb": {
-    "translations": {
-      "en": [
-        "here I am"
-      ],
-      "sv": [
-        "här är jag"
-      ]
-    }
-  },
-  "it:dille:verb": {
-    "translations": {
-      "en": [
-        "tell her"
-      ],
-      "sv": [
-        "säg till henne"
-      ]
-    }
-  },
-  "it:prendilo:verb": {
-    "translations": {
-      "en": [
-        "take it",
-        "take him"
-      ],
-      "sv": [
-        "ta den",
-        "ta det",
-        "ta honom"
-      ]
-    }
-  },
-  "it:ditemi:verb": {
-    "translations": {
-      "en": [
-        "tell me (plural)"
-      ],
-      "sv": [
-        "säg mig",
-        "berätta för mig"
-      ]
-    }
-  },
-  "it:mettilo:verb": {
-    "translations": {
-      "en": [
-        "put it",
-        "put it on"
-      ],
-      "sv": [
-        "lägg den",
-        "ta på dig den"
-      ]
-    }
-  },
-  "it:dacci:verb": {
-    "translations": {
-      "en": [
-        "give us"
-      ],
-      "sv": [
-        "ge oss"
-      ]
-    }
-  },
-  "it:diglielo:verb": {
-    "translations": {
-      "en": [
-        "tell him it",
-        "tell her it"
-      ],
-      "sv": [
-        "säg det till honom",
-        "säg det till henne"
-      ]
-    }
-  },
-  "it:fatelo:verb": {
-    "translations": {
-      "en": [
-        "do it (plural)"
-      ],
-      "sv": [
-        "gör det"
-      ]
-    }
-  },
-  "it:parlami:verb": {
-    "translations": {
-      "en": [
-        "talk to me",
-        "tell me"
-      ],
-      "sv": [
-        "prata med mig",
-        "berätta för mig"
-      ]
-    }
-  },
-  "it:tienilo:verb": {
-    "translations": {
-      "en": [
-        "keep it",
-        "hold it"
-      ],
-      "sv": [
-        "behåll den",
-        "håll den"
-      ]
-    }
-  },
-  "it:portatelo:verb": {
-    "translations": {
-      "en": [
-        "take him",
-        "bring it (plural)"
-      ],
-      "sv": [
-        "ta med honom",
-        "ta hit den"
-      ]
-    }
-  },
-  "it:vacci:verb": {
-    "translations": {
-      "en": [
-        "go there"
-      ],
-      "sv": [
-        "gå dit"
-      ]
-    }
-  },
-  "it:portalo:verb": {
-    "translations": {
-      "en": [
-        "bring it",
-        "take him"
-      ],
-      "sv": [
-        "ta med den",
-        "ta med honom"
-      ]
-    }
-  },
-  "it:dammelo:verb": {
-    "translations": {
-      "en": [
-        "give it to me"
-      ],
-      "sv": [
-        "ge den till mig",
-        "ge mig det"
-      ]
-    }
-  },
-  "it:mettila:verb": {
-    "translations": {
-      "en": [
-        "put it",
-        "put it on"
-      ],
-      "sv": [
-        "lägg den",
-        "ta på dig den"
-      ]
-    }
-  },
-  "it:eccoli:adverb": {
-    "translations": {
-      "en": [
-        "here they are"
-      ],
-      "sv": [
-        "här är de"
-      ]
-    }
-  },
-  "it:fatevi:verb": {
-    "translations": {
-      "en": [
-        "make yourselves",
-        "get"
-      ],
-      "sv": [
-        "gör er",
-        "skaffa er"
-      ]
-    }
-  },
-  "it:prendila:verb": {
-    "translations": {
-      "en": [
-        "take it",
-        "take her"
-      ],
-      "sv": [
-        "ta den",
-        "ta henne"
-      ]
-    }
-  },
-  "it:guardalo:verb": {
-    "translations": {
-      "en": [
-        "look at him",
-        "look at it"
-      ],
-      "sv": [
-        "titta på honom",
-        "titta på den"
-      ]
-    }
-  },
-  "it:aspettami:verb": {
-    "translations": {
-      "en": [
-        "wait for me"
-      ],
-      "sv": [
-        "vänta på mig"
-      ]
-    }
-  },
-  "it:passami:verb": {
-    "translations": {
-      "en": [
-        "pass me"
-      ],
-      "sv": [
-        "räck mig",
-        "skicka mig"
-      ]
-    }
-  },
-  "it:seguitemi:verb": {
-    "translations": {
-      "en": [
-        "follow me (plural)"
-      ],
-      "sv": [
-        "följ mig"
-      ]
-    }
-  },
-  "it:lasciatelo:verb": {
-    "translations": {
-      "en": [
-        "leave him",
-        "leave it (plural)"
-      ],
-      "sv": [
-        "lämna honom",
-        "låt honom vara"
-      ]
-    }
-  },
-  "it:accomodati:verb": {
-    "translations": {
-      "en": [
-        "have a seat",
-        "make yourself comfortable"
-      ],
-      "sv": [
-        "slå dig ner",
-        "sätt dig"
-      ]
-    }
-  },
-  "it:seguimi:verb": {
-    "translations": {
-      "en": [
-        "follow me"
-      ],
-      "sv": [
-        "följ mig"
-      ]
-    }
-  },
-  "it:ascoltatemi:verb": {
-    "translations": {
-      "en": [
-        "listen to me (plural)"
-      ],
-      "sv": [
-        "lyssna på mig"
-      ]
-    }
-  },
-  "it:dicci:verb": {
-    "translations": {
-      "en": [
-        "tell us"
-      ],
-      "sv": [
-        "säg oss",
-        "berätta för oss"
-      ]
-    }
-  },
-  "it:portala:verb": {
-    "translations": {
-      "en": [
-        "bring it",
-        "take her"
-      ],
-      "sv": [
-        "ta med den",
-        "ta med henne"
-      ]
-    }
-  },
-  "it:promettimi:verb": {
-    "translations": {
-      "en": [
-        "promise me"
-      ],
-      "sv": [
-        "lova mig"
-      ]
-    }
-  },
-  "it:fagli:verb": {
-    "translations": {
-      "en": [
-        "make him",
-        "do to him"
-      ],
-      "sv": [
-        "få honom att",
-        "gör honom"
-      ]
-    }
-  },
-  "it:parliamone:verb": {
-    "translations": {
-      "en": [
-        "let's talk about it"
-      ],
-      "sv": [
-        "låt oss prata om det"
-      ]
-    }
-  },
-  "it:prendetelo:verb": {
-    "translations": {
-      "en": [
-        "take it",
-        "get him (plural)"
-      ],
-      "sv": [
-        "ta den",
-        "ta honom"
-      ]
-    }
-  },
-  "it:diamoci:verb": {
-    "translations": {
-      "en": [
-        "let's give each other",
-        "let's get"
-      ],
-      "sv": [
-        "låt oss ge varandra"
-      ]
-    }
-  },
-  "it:scordatelo:verb": {
-    "translations": {
-      "en": [
-        "forget it"
-      ],
-      "sv": [
-        "glöm det"
-      ]
-    }
-  },
-  "it:raccontami:verb": {
-    "translations": {
-      "en": [
-        "tell me"
-      ],
-      "sv": [
-        "berätta för mig"
-      ]
-    }
-  },
-  "it:rispondimi:verb": {
-    "translations": {
-      "en": [
-        "answer me"
-      ],
-      "sv": [
-        "svara mig"
-      ]
-    }
-  },
-  "it:perdonatemi:verb": {
-    "translations": {
-      "en": [
-        "forgive me (plural)"
-      ],
-      "sv": [
-        "förlåt mig"
-      ]
-    }
-  },
-  "it:dammela:verb": {
-    "translations": {
-      "en": [
-        "give it to me"
-      ],
-      "sv": [
-        "ge den till mig"
-      ]
-    }
-  },
-  "it:tienila:verb": {
-    "translations": {
-      "en": [
-        "keep it",
-        "hold it"
-      ],
-      "sv": [
-        "behåll den",
-        "håll den"
-      ]
-    }
-  },
-  "it:mostrami:verb": {
-    "translations": {
-      "en": [
-        "show me"
-      ],
-      "sv": [
-        "visa mig"
-      ]
-    }
-  },
-  "it:guardala:verb": {
-    "translations": {
-      "en": [
-        "look at her",
-        "look at it"
-      ],
-      "sv": [
-        "titta på henne",
-        "titta på den"
-      ]
-    }
-  },
-  "it:prendimi:verb": {
-    "translations": {
-      "en": [
-        "take me"
-      ],
-      "sv": [
-        "ta mig"
-      ]
-    }
-  },
-  "it:credetemi:verb": {
-    "translations": {
-      "en": [
-        "believe me (plural)"
-      ],
-      "sv": [
-        "tro mig"
-      ]
-    }
-  },
-  "it:ammettilo:verb": {
-    "translations": {
-      "en": [
-        "admit it"
-      ],
-      "sv": [
-        "erkänn det"
-      ]
-    }
-  },
-  "it:portatemi:verb": {
-    "translations": {
-      "en": [
-        "bring me",
-        "take me (plural)"
-      ],
-      "sv": [
-        "ge mig",
-        "ta mig"
-      ]
-    }
-  },
-  "it:mettimi:verb": {
-    "translations": {
-      "en": [
-        "put me"
-      ],
-      "sv": [
-        "sätt mig",
-        "lägg mig"
-      ]
-    }
-  },
-  "it:chiamalo:verb": {
-    "translations": {
-      "en": [
-        "call him"
-      ],
-      "sv": [
-        "ring honom"
-      ]
-    }
-  },
-  "it:toglimi:verb": {
-    "translations": {
-      "en": [
-        "take off me"
-      ],
-      "sv": [
-        "ta bort från mig"
-      ]
-    }
-  },
-  "it:baciami:verb": {
-    "translations": {
-      "en": [
-        "kiss me"
-      ],
-      "sv": [
-        "kyss mig",
-        "pussa mig"
-      ]
-    }
-  },
-  "it:fammelo:verb": {
-    "translations": {
-      "en": [
-        "let me ... it",
-        "do it for me"
-      ],
-      "sv": [
-        "gör det åt mig",
-        "låt mig göra det"
-      ]
-    }
-  },
-  "it:uccidilo:verb": {
-    "translations": {
-      "en": [
-        "kill him"
-      ],
-      "sv": [
-        "döda honom"
-      ]
-    }
-  },
-  "it:lasciaci:verb": {
-    "translations": {
-      "en": [
-        "leave us",
-        "let us"
-      ],
-      "sv": [
-        "lämna oss",
-        "låt oss"
-      ]
-    }
-  },
-  "it:permettimi:verb": {
-    "translations": {
-      "en": [
-        "allow me"
-      ],
-      "sv": [
-        "tillåt mig"
-      ]
-    }
-  },
-  "it:richiamami:verb": {
-    "translations": {
-      "en": [
-        "call me back"
-      ],
-      "sv": [
-        "ring tillbaka till mig"
-      ]
-    }
-  },
-  "it:farmelo:verb": {
-    "translations": {
-      "en": [
-        "to do it to me",
-        "to make me ... it"
-      ],
-      "sv": [
-        "göra det mot mig"
-      ]
-    }
-  },
-  "it:tienimi:verb": {
-    "translations": {
-      "en": [
-        "hold me",
-        "keep me"
-      ],
-      "sv": [
-        "håll mig"
-      ]
-    }
-  },
-  "it:liberati:verb": {
-    "translations": {
-      "en": [
-        "free yourself",
-        "get rid"
-      ],
-      "sv": [
-        "befria dig",
-        "gör dig av med"
-      ]
-    }
-  },
-  "it:uccidimi:verb": {
-    "translations": {
-      "en": [
-        "kill me"
-      ],
-      "sv": [
-        "döda mig"
-      ]
-    }
-  },
-  "it:portatela:verb": {
-    "translations": {
-      "en": [
-        "bring it",
-        "take her (plural)"
-      ],
-      "sv": [
-        "ta hit den",
-        "ta med henne"
-      ]
-    }
-  },
-  "it:chiamatemi:verb": {
-    "translations": {
-      "en": [
-        "call me (plural)"
-      ],
-      "sv": [
-        "ring mig",
-        "kalla mig"
-      ]
-    }
-  },
-  "it:prendine:verb": {
-    "translations": {
-      "en": [
-        "take some"
-      ],
-      "sv": [
-        "ta några",
-        "ta lite"
-      ]
-    }
-  },
-  "it:mandami:verb": {
-    "translations": {
-      "en": [
-        "send me"
-      ],
-      "sv": [
-        "skicka mig"
-      ]
-    }
-  },
-  "it:lasciali:verb": {
-    "translations": {
-      "en": [
-        "leave them",
-        "let them"
-      ],
-      "sv": [
-        "lämna dem",
-        "låt dem"
-      ]
-    }
-  },
-  "it:ridammi:verb": {
-    "translations": {
-      "en": [
-        "give me back"
-      ],
-      "sv": [
-        "ge mig tillbaka"
-      ]
-    }
-  },
-  "it:facciamoci:verb": {
-    "translations": {
-      "en": [
-        "let's have",
-        "let's do for ourselves"
-      ],
-      "sv": [
-        "låt oss ta",
-        "låt oss göra"
-      ]
-    }
-  },
-  "it:eccone:adverb": {
-    "translations": {
-      "en": [
-        "here is one",
-        "here are some"
-      ],
-      "sv": [
-        "här är en",
-        "här är några"
-      ]
-    }
-  },
-  "it:eccovi:adverb": {
-    "translations": {
-      "en": [
-        "here you are (plural)"
-      ],
-      "sv": [
-        "här är ni",
-        "varsågoda"
-      ]
-    }
-  },
-  "it:sparagli:verb": {
-    "translations": {
-      "en": [
-        "shoot him"
-      ],
-      "sv": [
-        "skjut honom"
-      ]
-    }
-  },
-  "it:portaci:verb": {
-    "translations": {
-      "en": [
-        "bring us",
-        "take us"
-      ],
-      "sv": [
-        "ge oss",
-        "ta oss"
-      ]
-    }
-  },
-  "it:lasciatela:verb": {
-    "translations": {
-      "en": [
-        "leave her",
-        "leave it (plural)"
-      ],
-      "sv": [
-        "lämna henne",
-        "låt henne vara"
-      ]
-    }
-  },
-  "it:che:conjunction": {
-    "translations": {
-      "en": [
-        "that",
-        "who",
-        "which",
-        "what"
-      ],
-      "sv": [
-        "att",
-        "som",
-        "vad"
-      ]
+    "en": [
+     "not"
+    ],
+    "sv": [
+     "inte"
+    ],
+    "note": {
+     "en": "Placed before the verb.",
+     "sv": "Står före verbet."
     },
-    "senses": [
-      {
-        "pos": "conjunction",
-        "en": [
-          "that"
-        ],
-        "sv": [
-          "att"
-        ],
-        "note": {
-          "en": "Joins a clause to verbs such as penso, so, dico.",
-          "sv": "Binder en bisats till verb som penso, so, dico."
-        },
-        "examples": [
-          {
-            "text": "So che sei qui.",
-            "translation": {
-              "en": "I know that you are here.",
-              "sv": "Jag vet att du är här."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "pronoun",
-        "en": [
-          "who",
-          "which",
-          "that"
-        ],
-        "sv": [
-          "som"
-        ],
-        "note": {
-          "en": "Refers back to a person or thing.",
-          "sv": "Syftar tillbaka på en person eller sak."
-        },
-        "examples": [
-          {
-            "text": "Il libro che leggo è bello.",
-            "translation": {
-              "en": "The book that I'm reading is good.",
-              "sv": "Boken som jag läser är bra."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "pronoun",
-        "en": [
-          "what"
-        ],
-        "sv": [
-          "vad"
-        ],
-        "note": {
-          "en": "In questions: what.",
-          "sv": "I frågor: vad."
-        },
-        "examples": [
-          {
-            "text": "Che fai?",
-            "translation": {
-              "en": "What are you doing?",
-              "sv": "Vad gör du?"
-            }
-          }
-        ]
+    "examples": [
+     {
+      "text": "Non parlo italiano.",
+      "translation": {
+       "en": "I don't speak Italian.",
+       "sv": "Jag talar inte italienska."
       }
+     }
     ]
-  },
-  "it:ora:conjunction": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "now",
-        "hour",
-        "time"
-      ],
-      "sv": [
-        "nu",
-        "timme",
-        "tid"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "adverb",
-        "en": [
-          "now"
-        ],
-        "sv": [
-          "nu"
-        ],
-        "note": {
-          "en": "Used like adesso.",
-          "sv": "Används som adesso."
-        },
-        "examples": [
-          {
-            "text": "Ora sono a casa.",
-            "translation": {
-              "en": "Now I'm at home.",
-              "sv": "Nu är jag hemma."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "noun",
-        "en": [
-          "hour",
-          "time"
-        ],
-        "sv": [
-          "timme",
-          "tid"
-        ],
-        "note": {
-          "en": "A noun (l'ora): Che ore sono? – What time is it?",
-          "sv": "Ett substantiv (l'ora): Che ore sono? – Vad är klockan?"
-        },
-        "examples": [
-          {
-            "text": "Aspetto da un'ora.",
-            "translation": {
-              "en": "I've been waiting for an hour.",
-              "sv": "Jag har väntat i en timme."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "it:solo:conjunction": {
-    "pos": "adverb",
-    "translations": {
-      "en": [
-        "only",
-        "just",
-        "alone",
-        "lonely"
-      ],
-      "sv": [
-        "bara",
-        "endast",
-        "ensam"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "adverb",
-        "en": [
-          "only",
-          "just"
-        ],
-        "sv": [
-          "bara",
-          "endast"
-        ],
-        "note": {
-          "en": "Does not change form.",
-          "sv": "Böjs inte."
-        },
-        "examples": [
-          {
-            "text": "Ho solo un libro.",
-            "translation": {
-              "en": "I only have one book.",
-              "sv": "Jag har bara en bok."
-            }
-          }
-        ]
-      },
-      {
-        "pos": "adjective",
-        "en": [
-          "alone",
-          "lonely"
-        ],
-        "sv": [
-          "ensam"
-        ],
-        "note": {
-          "en": "Agrees with the person: solo, sola, soli, sole.",
-          "sv": "Böjs efter personen: solo, sola, soli, sole."
-        },
-        "examples": [
-          {
-            "text": "Lei è sola.",
-            "translation": {
-              "en": "She is alone.",
-              "sv": "Hon är ensam."
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "it:allora:adverb": {
-    "translations": {
-      "en": [
-        "then",
-        "so"
-      ],
-      "sv": [
-        "då",
-        "så"
-      ]
-    },
-    "senses": [
-      {
-        "pos": "adverb",
-        "en": [
-          "then",
-          "so"
-        ],
-        "sv": [
-          "då",
-          "så"
-        ],
-        "note": {
-          "en": "Often starts a sentence in speech: so, well then.",
-          "sv": "Inleder ofta en mening i talspråk: så, då så."
-        },
-        "examples": [
-          {
-            "text": "Allora, andiamo!",
-            "translation": {
-              "en": "So, let's go!",
-              "sv": "Då går vi!"
-            }
-          }
-        ]
-      }
-    ]
+   }
+  ]
+ },
+ "it:no:particle": {
+  "translations": {
+   "en": [
+    "no"
+   ],
+   "sv": [
+    "nej"
+   ]
   }
+ },
+ "it:per:preposition": {
+  "translations": {
+   "en": [
+    "for",
+    "to",
+    "in order to",
+    "through"
+   ],
+   "sv": [
+    "för",
+    "till",
+    "för att",
+    "genom"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "preposition",
+    "en": [
+     "for",
+     "to",
+     "in order to",
+     "through"
+    ],
+    "sv": [
+     "för",
+     "till",
+     "för att",
+     "genom"
+    ],
+    "note": {
+     "en": "For a person or purpose. Before a verb: in order to.",
+     "sv": "För en person eller ett syfte. Före ett verb: för att."
+    },
+    "examples": [
+     {
+      "text": "È per te.",
+      "translation": {
+       "en": "It's for you.",
+       "sv": "Det är till dig."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:questo:determiner": {
+  "translations": {
+   "en": [
+    "this"
+   ],
+   "sv": [
+    "den här",
+    "det här",
+    "denna"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "this"
+    ],
+    "sv": [
+     "den här",
+     "det här",
+     "denna"
+    ],
+    "note": {
+     "en": "Something close to you: questo, questa, questi, queste.",
+     "sv": "Något nära dig: questo, questa, questi, queste."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Questo caffè è buono.",
+      "translation": {
+       "en": "This coffee is good.",
+       "sv": "Det här kaffet är gott."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:quello:determiner": {
+  "translations": {
+   "en": [
+    "that"
+   ],
+   "sv": [
+    "den där",
+    "det där"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "that"
+    ],
+    "sv": [
+     "den där",
+     "det där"
+    ],
+    "note": {
+     "en": "Something farther away. Changes like the article: quel, quella, quei.",
+     "sv": "Något längre bort. Böjs som artikeln: quel, quella, quei."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Quella casa è grande.",
+      "translation": {
+       "en": "That house is big.",
+       "sv": "Det där huset är stort."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "that one",
+     "those ones",
+     "those"
+    ],
+    "sv": [
+     "den där",
+     "den"
+    ],
+    "examples": [
+     0
+    ]
+   }
+  ]
+ },
+ "it:uno:determiner": {
+  "translations": {
+   "en": [
+    "a",
+    "an",
+    "one"
+   ],
+   "sv": [
+    "en",
+    "ett"
+   ]
+  }
+ },
+ "it:mio:pronoun": {
+  "translations": {
+   "en": [
+    "mine",
+    "my"
+   ],
+   "sv": [
+    "min",
+    "mitt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "mine",
+     "my"
+    ],
+    "sv": [
+     "min",
+     "mitt"
+    ],
+    "note": {
+     "en": "Usually with an article: il mio, la mia, i miei, le mie. Without it before one family member: mio fratello.",
+     "sv": "Oftast med artikel: il mio, la mia, i miei, le mie. Utan artikel före en släkting: mio fratello."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Il mio libro è qui.",
+      "translation": {
+       "en": "My book is here.",
+       "sv": "Min bok är här."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:cosa:pronoun": {
+  "translations": {
+   "en": [
+    "what",
+    "thing"
+   ],
+   "sv": [
+    "vad",
+    "sak"
+   ]
+  }
+ },
+ "it:come:adverb": {
+  "translations": {
+   "en": [
+    "how",
+    "like",
+    "as"
+   ],
+   "sv": [
+    "hur",
+    "som",
+    "liksom"
+   ]
+  }
+ },
+ "it:tuo:determiner": {
+  "translations": {
+   "en": [
+    "your"
+   ],
+   "sv": [
+    "din",
+    "ditt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "your"
+    ],
+    "sv": [
+     "din",
+     "ditt"
+    ],
+    "note": {
+     "en": "Usually with an article: il tuo, la tua. Without it before one family member.",
+     "sv": "Oftast med artikel: il tuo, la tua. Utan artikel före en släkting."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Dov'è la tua casa?",
+      "translation": {
+       "en": "Where is your house?",
+       "sv": "Var är ditt hus?"
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "yours"
+    ],
+    "sv": [
+     "din"
+    ]
+   }
+  ]
+ },
+ "it:suo:determiner": {
+  "translations": {
+   "en": [
+    "his",
+    "her",
+    "its",
+    "your (formal)"
+   ],
+   "sv": [
+    "hans",
+    "hennes",
+    "sin",
+    "dess"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "his",
+     "her",
+     "its",
+     "your (formal)"
+    ],
+    "sv": [
+     "hans",
+     "hennes",
+     "sin",
+     "dess"
+    ],
+    "note": {
+     "en": "His or her: the form follows the thing owned, not the owner.",
+     "sv": "Hans eller hennes: formen följer saken, inte ägaren."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Anna ama il suo cane.",
+      "translation": {
+       "en": "Anna loves her dog.",
+       "sv": "Anna älskar sin hund."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:tutto:pronoun": {
+  "translations": {
+   "en": [
+    "everything",
+    "all"
+   ],
+   "sv": [
+    "allt",
+    "alla",
+    "hela"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "everything",
+     "all"
+    ],
+    "sv": [
+     "allt",
+     "alla",
+     "hela"
+    ],
+    "note": {
+     "en": "Changes with the noun: tutto, tutta, tutti, tutte.",
+     "sv": "Böjs efter substantivet: tutto, tutta, tutti, tutte."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Ho capito tutto.",
+      "translation": {
+       "en": "I understood everything.",
+       "sv": "Jag förstod allt."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adverb",
+    "en": [
+     "entirely",
+     "quite",
+     "all over"
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "whole"
+    ],
+    "sv": [
+     "helhet"
+    ]
+   }
+  ]
+ },
+ "it:altro:determiner": {
+  "translations": {
+   "en": [
+    "other",
+    "another",
+    "more"
+   ],
+   "sv": [
+    "annan",
+    "annat",
+    "andra"
+   ]
+  }
+ },
+ "it:quando:conjunction": {
+  "translations": {
+   "en": [
+    "when"
+   ],
+   "sv": [
+    "när"
+   ]
+  }
+ },
+ "it:dove:conjunction": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "where"
+   ],
+   "sv": [
+    "var",
+    "där"
+   ]
+  }
+ },
+ "it:lei:pronoun": {
+  "translations": {
+   "en": [
+    "she",
+    "her",
+    "you (formal)"
+   ],
+   "sv": [
+    "hon",
+    "henne",
+    "ni"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "pronoun",
+    "en": [
+     "she",
+     "her",
+     "you (formal)"
+    ],
+    "sv": [
+     "hon",
+     "henne",
+     "ni"
+    ],
+    "note": {
+     "en": "She, or a polite \"you\" to one person.",
+     "sv": "Hon, eller ett artigt \"du\" till en person."
+    },
+    "examples": [
+     {
+      "text": "Lei è mia madre.",
+      "translation": {
+       "en": "She is my mother.",
+       "sv": "Hon är min mamma."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:chi:pronoun": {
+  "translations": {
+   "en": [
+    "who"
+   ],
+   "sv": [
+    "vem"
+   ]
+  }
+ },
+ "it:più:preposition": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "more",
+    "most",
+    "plus"
+   ],
+   "sv": [
+    "mer",
+    "mest",
+    "plus"
+   ]
+  }
+ },
+ "it:prima:adverb": {
+  "translations": {
+   "en": [
+    "before",
+    "first"
+   ],
+   "sv": [
+    "innan",
+    "förut",
+    "först"
+   ]
+  }
+ },
+ "it:mai:adverb": {
+  "translations": {
+   "en": [
+    "never",
+    "ever"
+   ],
+   "sv": [
+    "aldrig",
+    "någonsin"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "never",
+     "ever"
+    ],
+    "sv": [
+     "aldrig",
+     "någonsin"
+    ],
+    "note": {
+     "en": "Usually with non: non + verb + mai.",
+     "sv": "Oftast med non: non + verb + mai."
+    },
+    "examples": [
+     {
+      "text": "Non bevo mai caffè.",
+      "translation": {
+       "en": "I never drink coffee.",
+       "sv": "Jag dricker aldrig kaffe."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:molto:adverb": {
+  "translations": {
+   "en": [
+    "very",
+    "much",
+    "a lot"
+   ],
+   "sv": [
+    "mycket",
+    "väldigt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "very",
+     "much",
+     "a lot"
+    ],
+    "sv": [
+     "mycket",
+     "väldigt"
+    ],
+    "note": {
+     "en": "Before an adjective it means very; after a verb, a lot.",
+     "sv": "Före ett adjektiv: mycket, väldigt; efter ett verb: mycket."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "È molto bello.",
+      "translation": {
+       "en": "It's very beautiful.",
+       "sv": "Det är väldigt vackert."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "determiner",
+    "en": [
+     "lot of",
+     "much",
+     "great"
+    ],
+    "sv": [
+     "mycket"
+    ],
+    "examples": [
+     1,
+     2
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "many",
+     "large part",
+     "great deal"
+    ]
+   }
+  ]
+ },
+ "it:tutti:pronoun": {
+  "translations": {
+   "en": [
+    "everyone",
+    "all"
+   ],
+   "sv": [
+    "alla"
+   ]
+  }
+ },
+ "it:quanto:pronoun": {
+  "translations": {
+   "en": [
+    "how much",
+    "how many"
+   ],
+   "sv": [
+    "hur mycket",
+    "hur många"
+   ]
+  }
+ },
+ "it:proprio:adverb": {
+  "translations": {
+   "en": [
+    "really",
+    "just",
+    "exactly"
+   ],
+   "sv": [
+    "verkligen",
+    "just",
+    "precis"
+   ]
+  }
+ },
+ "it:loro:pronoun": {
+  "translations": {
+   "en": [
+    "they",
+    "them",
+    "their"
+   ],
+   "sv": [
+    "de",
+    "dem",
+    "deras"
+   ]
+  }
+ },
+ "it:forse:adverb": {
+  "translations": {
+   "en": [
+    "maybe",
+    "perhaps"
+   ],
+   "sv": [
+    "kanske"
+   ]
+  }
+ },
+ "it:giusto:adverb": {
+  "translations": {
+   "en": [
+    "right",
+    "just",
+    "exactly"
+   ],
+   "sv": [
+    "rätt",
+    "just",
+    "precis"
+   ]
+  }
+ },
+ "it:meglio:adverb": {
+  "translations": {
+   "en": [
+    "better"
+   ],
+   "sv": [
+    "bättre"
+   ]
+  }
+ },
+ "it:già:adverb": {
+  "translations": {
+   "en": [
+    "already"
+   ],
+   "sv": [
+    "redan"
+   ]
+  }
+ },
+ "it:tipo:adverb": {
+  "translations": {
+   "en": [
+    "like",
+    "such as"
+   ],
+   "sv": [
+    "typ",
+    "liksom"
+   ]
+  }
+ },
+ "it:appena:adverb": {
+  "translations": {
+   "en": [
+    "just",
+    "barely",
+    "as soon as"
+   ],
+   "sv": [
+    "just",
+    "knappt",
+    "så snart"
+   ]
+  }
+ },
+ "it:ecco:adverb": {
+  "translations": {
+   "en": [
+    "here is",
+    "here you are"
+   ],
+   "sv": [
+    "här är",
+    "varsågod"
+   ]
+  }
+ },
+ "it:indietro:adverb": {
+  "translations": {
+   "en": [
+    "back",
+    "behind"
+   ],
+   "sv": [
+    "tillbaka",
+    "bakom"
+   ]
+  }
+ },
+ "it:insomma:adverb": {
+  "translations": {
+   "en": [
+    "in short",
+    "well"
+   ],
+   "sv": [
+    "kort sagt",
+    "alltså"
+   ]
+  }
+ },
+ "it:davanti:adverb": {
+  "translations": {
+   "en": [
+    "in front"
+   ],
+   "sv": [
+    "framför"
+   ]
+  }
+ },
+ "it:pure:adverb": {
+  "translations": {
+   "en": [
+    "also",
+    "too",
+    "even"
+   ],
+   "sv": [
+    "också",
+    "även"
+   ]
+  }
+ },
+ "it:ormai:adverb": {
+  "translations": {
+   "en": [
+    "by now",
+    "now"
+   ],
+   "sv": [
+    "vid det här laget",
+    "numera"
+   ]
+  }
+ },
+ "it:pace:adverb": {
+  "pos": "noun",
+  "translations": {
+   "en": [
+    "peace"
+   ],
+   "sv": [
+    "fred",
+    "frid"
+   ]
+  }
+ },
+ "it:nemmeno:adverb": {
+  "translations": {
+   "en": [
+    "not even",
+    "neither"
+   ],
+   "sv": [
+    "inte ens",
+    "inte heller"
+   ]
+  }
+ },
+ "it:perché:conjunction": {
+  "translations": {
+   "en": [
+    "because",
+    "why"
+   ],
+   "sv": [
+    "för att",
+    "eftersom",
+    "varför"
+   ]
+  }
+ },
+ "it:qui:adverb": {
+  "translations": {
+   "en": [
+    "here"
+   ],
+   "sv": [
+    "här",
+    "hit"
+   ]
+  }
+ },
+ "it:stare:verb": {
+  "translations": {
+   "en": [
+    "to stay",
+    "to be",
+    "to feel"
+   ],
+   "sv": [
+    "stanna",
+    "vara",
+    "må"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to stay",
+     "to be",
+     "to feel"
+    ],
+    "sv": [
+     "stanna",
+     "vara",
+     "må"
+    ],
+    "note": {
+     "en": "Used for how someone feels, and for staying in a place.",
+     "sv": "Används för hur någon mår och för att stanna på en plats."
+    },
+    "examples": [
+     {
+      "text": "Come stai?",
+      "translation": {
+       "en": "How are you?",
+       "sv": "Hur mår du?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:dovere:verb": {
+  "translations": {
+   "en": [
+    "to have to",
+    "must",
+    "to owe"
+   ],
+   "sv": [
+    "måste",
+    "böra",
+    "vara skyldig"
+   ]
+  }
+ },
+ "it:bene:noun": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "well",
+    "fine",
+    "good"
+   ],
+   "sv": [
+    "bra",
+    "väl"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "well",
+     "fine",
+     "good"
+    ],
+    "sv": [
+     "bra",
+     "väl"
+    ],
+    "note": {
+     "en": "Describes how something is done or how someone feels. The adjective \"good\" is buono.",
+     "sv": "Beskriver hur något görs eller hur någon mår. Adjektivet är buono."
+    },
+    "examples": [
+     {
+      "text": "Sto bene, grazie.",
+      "translation": {
+       "en": "I'm fine, thanks.",
+       "sv": "Jag mår bra, tack."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adjective",
+    "en": [
+     "upper-class",
+     "posh",
+     "high"
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "good!",
+     "fine!"
+    ],
+    "examples": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "it:dire:verb": {
+  "translations": {
+   "en": [
+    "to say",
+    "to tell"
+   ],
+   "sv": [
+    "säga",
+    "berätta"
+   ]
+  }
+ },
+ "it:sentire:verb": {
+  "translations": {
+   "en": [
+    "to hear",
+    "to feel",
+    "to smell"
+   ],
+   "sv": [
+    "höra",
+    "känna"
+   ]
+  }
+ },
+ "it:detto:adjective": {
+  "translations": {
+   "en": [
+    "said",
+    "called"
+   ],
+   "sv": [
+    "sagd",
+    "kallad"
+   ]
+  }
+ },
+ "it:certo:adjective": {
+  "translations": {
+   "en": [
+    "certain",
+    "sure",
+    "of course"
+   ],
+   "sv": [
+    "säker",
+    "viss",
+    "visst"
+   ]
+  }
+ },
+ "it:succedere:verb": {
+  "translations": {
+   "en": [
+    "to happen",
+    "to succeed (follow)"
+   ],
+   "sv": [
+    "hända",
+    "efterträda"
+   ]
+  }
+ },
+ "it:dispiacere:verb": {
+  "translations": {
+   "en": [
+    "to be sorry",
+    "to mind"
+   ],
+   "sv": [
+    "vara ledsen",
+    "beklaga"
+   ]
+  }
+ },
+ "it:morto:noun": {
+  "translations": {
+   "en": [
+    "dead man",
+    "dead person"
+   ],
+   "sv": [
+    "död person"
+   ]
+  }
+ },
+ "it:madre:adjective": {
+  "pos": "noun",
+  "translations": {
+   "en": [
+    "mother"
+   ],
+   "sv": [
+    "mor",
+    "mamma"
+   ]
+  }
+ },
+ "it:favore:noun": {
+  "translations": {
+   "en": [
+    "favour"
+   ],
+   "sv": [
+    "tjänst"
+   ]
+  }
+ },
+ "it:lavorare:verb": {
+  "translations": {
+   "en": [
+    "to work"
+   ],
+   "sv": [
+    "arbeta",
+    "jobba"
+   ]
+  }
+ },
+ "it:tenere:verb": {
+  "translations": {
+   "en": [
+    "to hold",
+    "to keep"
+   ],
+   "sv": [
+    "hålla",
+    "behålla"
+   ]
+  }
+ },
+ "it:portare:verb": {
+  "translations": {
+   "en": [
+    "to bring",
+    "to carry",
+    "to wear"
+   ],
+   "sv": [
+    "ta med",
+    "bära",
+    "ha på sig"
+   ]
+  }
+ },
+ "it:passare:verb": {
+  "translations": {
+   "en": [
+    "to pass",
+    "to spend (time)"
+   ],
+   "sv": [
+    "passera",
+    "tillbringa"
+   ]
+  }
+ },
+ "it:bello:adjective": {
+  "translations": {
+   "en": [
+    "beautiful",
+    "nice"
+   ],
+   "sv": [
+    "vacker",
+    "fin"
+   ]
+  }
+ },
+ "it:minuto:adjective": {
+  "pos": "noun",
+  "translations": {
+   "en": [
+    "minute"
+   ],
+   "sv": [
+    "minut"
+   ]
+  }
+ },
+ "it:bravo:adjective": {
+  "translations": {
+   "en": [
+    "good",
+    "clever"
+   ],
+   "sv": [
+    "duktig",
+    "bra"
+   ]
+  }
+ },
+ "it:sperare:verb": {
+  "translations": {
+   "en": [
+    "to hope"
+   ],
+   "sv": [
+    "hoppas"
+   ]
+  }
+ },
+ "it:finito:adjective": {
+  "translations": {
+   "en": [
+    "finished",
+    "over"
+   ],
+   "sv": [
+    "färdig",
+    "slut"
+   ]
+  }
+ },
+ "it:migliore:adjective": {
+  "translations": {
+   "en": [
+    "better",
+    "best"
+   ],
+   "sv": [
+    "bättre",
+    "bäst"
+   ]
+  }
+ },
+ "it:macchina:noun": {
+  "translations": {
+   "en": [
+    "car",
+    "machine"
+   ],
+   "sv": [
+    "bil",
+    "maskin"
+   ]
+  }
+ },
+ "it:neo:noun": {
+  "translations": {
+   "en": [
+    "mole",
+    "beauty spot"
+   ],
+   "sv": [
+    "födelsemärke"
+   ]
+  }
+ },
+ "it:giocare:verb": {
+  "translations": {
+   "en": [
+    "to play"
+   ],
+   "sv": [
+    "spela",
+    "leka"
+   ]
+  }
+ },
+ "it:importare:verb": {
+  "translations": {
+   "en": [
+    "to matter",
+    "to be important",
+    "to import"
+   ],
+   "sv": [
+    "spela roll",
+    "vara viktig",
+    "importera"
+   ]
+  }
+ },
+ "it:piano:adjective": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "slowly",
+    "quietly",
+    "flat"
+   ],
+   "sv": [
+    "långsamt",
+    "tyst",
+    "plan"
+   ]
+  }
+ },
+ "it:scusa:noun": {
+  "translations": {
+   "en": [
+    "excuse",
+    "apology",
+    "sorry"
+   ],
+   "sv": [
+    "ursäkt",
+    "förlåt"
+   ]
+  }
+ },
+ "it:prossimo:adjective": {
+  "translations": {
+   "en": [
+    "next",
+    "near"
+   ],
+   "sv": [
+    "nästa",
+    "nära"
+   ]
+  }
+ },
+ "it:signora:noun": {
+  "translations": {
+   "en": [
+    "Mrs",
+    "lady"
+   ],
+   "sv": [
+    "fru",
+    "dam"
+   ]
+  }
+ },
+ "it:alcuno:adjective": {
+  "translations": {
+   "en": [
+    "some",
+    "any"
+   ],
+   "sv": [
+    "någon",
+    "några"
+   ]
+  }
+ },
+ "it:papa:noun": {
+  "translations": {
+   "en": [
+    "pope"
+   ],
+   "sv": [
+    "påve"
+   ]
+  }
+ },
+ "it:possibile:noun": {
+  "pos": "adjective",
+  "translations": {
+   "en": [
+    "possible"
+   ],
+   "sv": [
+    "möjlig"
+   ]
+  }
+ },
+ "it:prova:noun": {
+  "translations": {
+   "en": [
+    "test",
+    "proof",
+    "rehearsal"
+   ],
+   "sv": [
+    "prov",
+    "bevis",
+    "repetition"
+   ]
+  }
+ },
+ "it:perso:adjective": {
+  "translations": {
+   "en": [
+    "lost"
+   ],
+   "sv": [
+    "förlorad",
+    "vilse"
+   ]
+  }
+ },
+ "it:volto:adjective": {
+  "pos": "noun",
+  "translations": {
+   "en": [
+    "face"
+   ],
+   "sv": [
+    "ansikte"
+   ]
+  }
+ },
+ "it:regina:noun": {
+  "translations": {
+   "en": [
+    "queen"
+   ],
+   "sv": [
+    "drottning"
+   ]
+  }
+ },
+ "it:cuore:noun": {
+  "translations": {
+   "en": [
+    "heart"
+   ],
+   "sv": [
+    "hjärta"
+   ]
+  }
+ },
+ "it:ottimo:noun": {
+  "pos": "adjective",
+  "translations": {
+   "en": [
+    "excellent",
+    "very good"
+   ],
+   "sv": [
+    "utmärkt",
+    "jättebra"
+   ]
+  }
+ },
+ "it:mezzo:noun": {
+  "translations": {
+   "en": [
+    "half",
+    "middle",
+    "means"
+   ],
+   "sv": [
+    "hälft",
+    "mitt",
+    "medel"
+   ]
+  }
+ },
+ "it:diverso:adjective": {
+  "translations": {
+   "en": [
+    "different",
+    "several"
+   ],
+   "sv": [
+    "annorlunda",
+    "olika",
+    "flera"
+   ]
+  }
+ },
+ "it:roba:noun": {
+  "translations": {
+   "en": [
+    "stuff",
+    "things"
+   ],
+   "sv": [
+    "grejer",
+    "saker"
+   ]
+  }
+ },
+ "it:scoprire:verb": {
+  "translations": {
+   "en": [
+    "to discover",
+    "to find out"
+   ],
+   "sv": [
+    "upptäcka",
+    "ta reda på"
+   ]
+  }
+ },
+ "it:venuto:adjective": {
+  "translations": {
+   "en": [
+    "come"
+   ],
+   "sv": [
+    "kommen"
+   ]
+  }
+ },
+ "it:testa:noun": {
+  "translations": {
+   "en": [
+    "head"
+   ],
+   "sv": [
+    "huvud"
+   ]
+  }
+ },
+ "it:genere:noun": {
+  "translations": {
+   "en": [
+    "kind",
+    "gender",
+    "genre"
+   ],
+   "sv": [
+    "sort",
+    "slag",
+    "genus"
+   ]
+  }
+ },
+ "it:squadra:noun": {
+  "translations": {
+   "en": [
+    "team",
+    "squad"
+   ],
+   "sv": [
+    "lag",
+    "trupp"
+   ]
+  }
+ },
+ "it:pezzo:noun": {
+  "translations": {
+   "en": [
+    "piece"
+   ],
+   "sv": [
+    "bit",
+    "stycke"
+   ]
+  }
+ },
+ "it:notizia:noun": {
+  "translations": {
+   "en": [
+    "news",
+    "piece of news"
+   ],
+   "sv": [
+    "nyhet"
+   ]
+  }
+ },
+ "it:faccia:noun": {
+  "translations": {
+   "en": [
+    "face"
+   ],
+   "sv": [
+    "ansikte"
+   ]
+  }
+ },
+ "it:voce:noun": {
+  "translations": {
+   "en": [
+    "voice"
+   ],
+   "sv": [
+    "röst"
+   ]
+  }
+ },
+ "it:imparare:verb": {
+  "translations": {
+   "en": [
+    "to learn"
+   ],
+   "sv": [
+    "lära sig"
+   ]
+  }
+ },
+ "it:vestito:noun": {
+  "translations": {
+   "en": [
+    "dress",
+    "suit",
+    "clothes"
+   ],
+   "sv": [
+    "klänning",
+    "kostym",
+    "kläder"
+   ]
+  }
+ },
+ "it:nero:noun": {
+  "translations": {
+   "en": [
+    "black"
+   ],
+   "sv": [
+    "svart"
+   ]
+  }
+ },
+ "it:passato:noun": {
+  "translations": {
+   "en": [
+    "past"
+   ],
+   "sv": [
+    "dåtid",
+    "förflutet"
+   ]
+  }
+ },
+ "it:fuoco:noun": {
+  "translations": {
+   "en": [
+    "fire"
+   ],
+   "sv": [
+    "eld",
+    "brand"
+   ]
+  }
+ },
+ "it:smettere:verb": {
+  "translations": {
+   "en": [
+    "to stop",
+    "to quit"
+   ],
+   "sv": [
+    "sluta"
+   ]
+  }
+ },
+ "it:arrivato:adjective": {
+  "translations": {
+   "en": [
+    "arrived"
+   ],
+   "sv": [
+    "framme",
+    "anländ"
+   ]
+  }
+ },
+ "it:bianco:noun": {
+  "translations": {
+   "en": [
+    "white"
+   ],
+   "sv": [
+    "vit"
+   ]
+  }
+ },
+ "it:sulla:noun": {
+  "pos": "preposition",
+  "translations": {
+   "en": [
+    "on the",
+    "about the"
+   ],
+   "sv": [
+    "på",
+    "om"
+   ]
+  }
+ },
+ "it:citta:noun": {
+  "translations": {
+   "en": [
+    "girl (Tuscan)"
+   ],
+   "sv": [
+    "flicka"
+   ]
+  }
+ },
+ "it:solito:adjective": {
+  "translations": {
+   "en": [
+    "usual"
+   ],
+   "sv": [
+    "vanlig"
+   ]
+  }
+ },
+ "it:preso:adjective": {
+  "translations": {
+   "en": [
+    "taken",
+    "busy"
+   ],
+   "sv": [
+    "tagen",
+    "upptagen"
+   ]
+  }
+ },
+ "it:giornata:noun": {
+  "translations": {
+   "en": [
+    "day"
+   ],
+   "sv": [
+    "dag"
+   ]
+  }
+ },
+ "it:giorni:noun": {
+  "translations": {
+   "en": [
+    "days"
+   ],
+   "sv": [
+    "dagar"
+   ]
+  }
+ },
+ "it:parole:noun": {
+  "translations": {
+   "en": [
+    "words",
+    "lyrics"
+   ],
+   "sv": [
+    "ord",
+    "sångtext"
+   ]
+  }
+ },
+ "it:aria:noun": {
+  "translations": {
+   "en": [
+    "air",
+    "look"
+   ],
+   "sv": [
+    "luft",
+    "utseende"
+   ]
+  }
+ },
+ "it:grado:noun": {
+  "translations": {
+   "en": [
+    "degree",
+    "rank"
+   ],
+   "sv": [
+    "grad"
+   ]
+  }
+ },
+ "it:onore:noun": {
+  "translations": {
+   "en": [
+    "honour"
+   ],
+   "sv": [
+    "ära",
+    "heder"
+   ]
+  }
+ },
+ "it:diritto:noun": {
+  "translations": {
+   "en": [
+    "right",
+    "law"
+   ],
+   "sv": [
+    "rätt",
+    "rättighet",
+    "juridik"
+   ]
+  }
+ },
+ "it:palla:noun": {
+  "translations": {
+   "en": [
+    "ball"
+   ],
+   "sv": [
+    "boll"
+   ]
+  }
+ },
+ "it:capello:noun": {
+  "translations": {
+   "en": [
+    "hair"
+   ],
+   "sv": [
+    "hår",
+    "hårstrå"
+   ]
+  }
+ },
+ "it:male:noun": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "badly",
+    "bad",
+    "evil"
+   ],
+   "sv": [
+    "dåligt",
+    "illa",
+    "ont"
+   ]
+  }
+ },
+ "it:natale:noun": {
+  "translations": {
+   "en": [
+    "Christmas"
+   ],
+   "sv": [
+    "jul"
+   ]
+  }
+ },
+ "it:caldo:noun": {
+  "translations": {
+   "en": [
+    "heat",
+    "warmth"
+   ],
+   "sv": [
+    "värme",
+    "hetta"
+   ]
+  }
+ },
+ "it:pero:noun": {
+  "translations": {
+   "en": [
+    "pear tree"
+   ],
+   "sv": [
+    "päronträd"
+   ]
+  }
+ },
+ "it:zio:noun": {
+  "translations": {
+   "en": [
+    "uncle"
+   ],
+   "sv": [
+    "farbror",
+    "morbror"
+   ]
+  }
+ },
+ "it:bagno:noun": {
+  "translations": {
+   "en": [
+    "bathroom",
+    "bath"
+   ],
+   "sv": [
+    "badrum",
+    "toalett",
+    "bad"
+   ]
+  }
+ },
+ "it:proteggere:verb": {
+  "translations": {
+   "en": [
+    "to protect"
+   ],
+   "sv": [
+    "skydda"
+   ]
+  }
+ },
+ "it:sedere:verb": {
+  "translations": {
+   "en": [
+    "to sit"
+   ],
+   "sv": [
+    "sitta"
+   ]
+  }
+ },
+ "it:sposare:verb": {
+  "translations": {
+   "en": [
+    "to marry"
+   ],
+   "sv": [
+    "gifta sig med"
+   ]
+  }
+ },
+ "it:voluto:adjective": {
+  "translations": {
+   "en": [
+    "wanted",
+    "intentional"
+   ],
+   "sv": [
+    "önskad",
+    "avsiktlig"
+   ]
+  }
+ },
+ "it:farla:verb": {
+  "translations": {
+   "en": [
+    "to do it",
+    "to make it"
+   ],
+   "sv": [
+    "göra den",
+    "göra det"
+   ]
+  }
+ },
+ "it:peccato:noun": {
+  "translations": {
+   "en": [
+    "sin",
+    "pity"
+   ],
+   "sv": [
+    "synd"
+   ]
+  }
+ },
+ "it:droga:noun": {
+  "translations": {
+   "en": [
+    "drug"
+   ],
+   "sv": [
+    "drog"
+   ]
+  }
+ },
+ "it:don:noun": {
+  "translations": {
+   "en": [
+    "Father (title)"
+   ],
+   "sv": [
+    "fader (titel)"
+   ]
+  }
+ },
+ "it:sentito:adjective": {
+  "translations": {
+   "en": [
+    "heard",
+    "sincere"
+   ],
+   "sv": [
+    "hörd",
+    "uppriktig"
+   ]
+  }
+ },
+ "it:sapere:verb": {
+  "translations": {
+   "en": [
+    "to know",
+    "to be able to"
+   ],
+   "sv": [
+    "veta",
+    "kunna"
+   ]
+  }
+ },
+ "it:signore:noun": {
+  "translations": {
+   "en": [
+    "sir",
+    "Mr",
+    "gentleman"
+   ],
+   "sv": [
+    "herr",
+    "herre"
+   ]
+  }
+ },
+ "it:buono:adjective": {
+  "translations": {
+   "en": [
+    "good"
+   ],
+   "sv": [
+    "god",
+    "bra"
+   ]
+  }
+ },
+ "it:primo:adjective": {
+  "translations": {
+   "en": [
+    "first"
+   ],
+   "sv": [
+    "första"
+   ]
+  }
+ },
+ "it:tempo:noun": {
+  "translations": {
+   "en": [
+    "time",
+    "weather"
+   ],
+   "sv": [
+    "tid",
+    "väder"
+   ]
+  }
+ },
+ "it:ultimo:adjective": {
+  "translations": {
+   "en": [
+    "last",
+    "latest"
+   ],
+   "sv": [
+    "sista",
+    "senaste"
+   ]
+  }
+ },
+ "it:storia:noun": {
+  "translations": {
+   "en": [
+    "story",
+    "history"
+   ],
+   "sv": [
+    "berättelse",
+    "historia"
+   ]
+  }
+ },
+ "it:tesoro:noun": {
+  "translations": {
+   "en": [
+    "treasure",
+    "darling"
+   ],
+   "sv": [
+    "skatt",
+    "älskling"
+   ]
+  }
+ },
+ "it:vecchio:adjective": {
+  "translations": {
+   "en": [
+    "old"
+   ],
+   "sv": [
+    "gammal"
+   ]
+  }
+ },
+ "it:carta:noun": {
+  "translations": {
+   "en": [
+    "paper",
+    "card",
+    "map"
+   ],
+   "sv": [
+    "papper",
+    "kort",
+    "karta"
+   ]
+  }
+ },
+ "it:perfino:adverb": {
+  "translations": {
+   "en": [
+    "even"
+   ],
+   "sv": [
+    "till och med"
+   ]
+  }
+ },
+ "it:averci:verb": {
+  "translations": {
+   "en": [
+    "to have (colloquial)"
+   ],
+   "sv": [
+    "ha"
+   ]
+  }
+ },
+ "it:diego:noun": {
+  "translations": {
+   "en": [
+    "robin (bird)"
+   ],
+   "sv": [
+    "rödhake"
+   ]
+  }
+ },
+ "it:terapista:noun": {
+  "translations": {
+   "en": [
+    "therapist"
+   ],
+   "sv": [
+    "terapeut"
+   ]
+  }
+ },
+ "it:miei:noun": {
+  "translations": {
+   "en": [
+    "my parents",
+    "my family"
+   ],
+   "sv": [
+    "mina föräldrar",
+    "min familj"
+   ]
+  }
+ },
+ "it:sapete:verb": {
+  "translations": {
+   "en": [
+    "you know (plural)"
+   ],
+   "sv": [
+    "ni vet"
+   ]
+  }
+ },
+ "it:andarsene:verb": {
+  "translations": {
+   "en": [
+    "to go away",
+    "to leave"
+   ],
+   "sv": [
+    "ge sig av",
+    "gå sin väg"
+   ]
+  }
+ },
+ "it:dimmi:verb": {
+  "translations": {
+   "en": [
+    "tell me"
+   ],
+   "sv": [
+    "säg mig",
+    "berätta för mig"
+   ]
+  }
+ },
+ "it:dammi:verb": {
+  "translations": {
+   "en": [
+    "give me"
+   ],
+   "sv": [
+    "ge mig"
+   ]
+  }
+ },
+ "it:fammi:verb": {
+  "translations": {
+   "en": [
+    "let me",
+    "make me"
+   ],
+   "sv": [
+    "låt mig",
+    "gör mig"
+   ]
+  }
+ },
+ "it:scusami:verb": {
+  "translations": {
+   "en": [
+    "excuse me",
+    "sorry"
+   ],
+   "sv": [
+    "ursäkta mig",
+    "förlåt"
+   ]
+  }
+ },
+ "it:lasciami:verb": {
+  "translations": {
+   "en": [
+    "let me",
+    "leave me"
+   ],
+   "sv": [
+    "låt mig",
+    "lämna mig"
+   ]
+  }
+ },
+ "it:ascoltami:verb": {
+  "translations": {
+   "en": [
+    "listen to me"
+   ],
+   "sv": [
+    "lyssna på mig"
+   ]
+  }
+ },
+ "it:eccolo:adverb": {
+  "translations": {
+   "en": [
+    "here he is",
+    "here it is"
+   ],
+   "sv": [
+    "här är han",
+    "här är den"
+   ]
+  }
+ },
+ "it:guardami:verb": {
+  "translations": {
+   "en": [
+    "look at me"
+   ],
+   "sv": [
+    "titta på mig"
+   ]
+  }
+ },
+ "it:aiutami:verb": {
+  "translations": {
+   "en": [
+    "help me"
+   ],
+   "sv": [
+    "hjälp mig"
+   ]
+  }
+ },
+ "it:digli:verb": {
+  "translations": {
+   "en": [
+    "tell him"
+   ],
+   "sv": [
+    "säg till honom"
+   ]
+  }
+ },
+ "it:muoviti:verb": {
+  "translations": {
+   "en": [
+    "move",
+    "hurry up"
+   ],
+   "sv": [
+    "rör på dig",
+    "skynda dig"
+   ]
+  }
+ },
+ "it:eccoci:adverb": {
+  "translations": {
+   "en": [
+    "here we are"
+   ],
+   "sv": [
+    "här är vi"
+   ]
+  }
+ },
+ "it:scusatemi:verb": {
+  "translations": {
+   "en": [
+    "excuse me (plural)",
+    "sorry"
+   ],
+   "sv": [
+    "ursäkta mig",
+    "förlåt"
+   ]
+  }
+ },
+ "it:chiamami:verb": {
+  "translations": {
+   "en": [
+    "call me"
+   ],
+   "sv": [
+    "ring mig"
+   ]
+  }
+ },
+ "it:eccola:adverb": {
+  "translations": {
+   "en": [
+    "here she is",
+    "here it is"
+   ],
+   "sv": [
+    "här är hon",
+    "här är den"
+   ]
+  }
+ },
+ "it:credimi:verb": {
+  "translations": {
+   "en": [
+    "believe me"
+   ],
+   "sv": [
+    "tro mig"
+   ]
+  }
+ },
+ "it:chiamarmi:verb": {
+  "translations": {
+   "en": [
+    "to call me"
+   ],
+   "sv": [
+    "ringa mig",
+    "kalla mig"
+   ]
+  }
+ },
+ "it:lascialo:verb": {
+  "translations": {
+   "en": [
+    "leave him",
+    "leave it",
+    "let him"
+   ],
+   "sv": [
+    "lämna honom",
+    "lämna det",
+    "låt honom"
+   ]
+  }
+ },
+ "it:dimmelo:verb": {
+  "translations": {
+   "en": [
+    "tell me it",
+    "tell me"
+   ],
+   "sv": [
+    "säg det till mig",
+    "berätta det"
+   ]
+  }
+ },
+ "it:dillo:verb": {
+  "translations": {
+   "en": [
+    "say it"
+   ],
+   "sv": [
+    "säg det"
+   ]
+  }
+ },
+ "it:fatemi:verb": {
+  "translations": {
+   "en": [
+    "let me (plural)"
+   ],
+   "sv": [
+    "låt mig"
+   ]
+  }
+ },
+ "it:eccoti:adverb": {
+  "translations": {
+   "en": [
+    "here you are"
+   ],
+   "sv": [
+    "här är du"
+   ]
+  }
+ },
+ "it:mettiti:verb": {
+  "translations": {
+   "en": [
+    "put on",
+    "put yourself"
+   ],
+   "sv": [
+    "ta på dig",
+    "ställ dig"
+   ]
+  }
+ },
+ "it:facciamolo:verb": {
+  "translations": {
+   "en": [
+    "let's do it"
+   ],
+   "sv": [
+    "låt oss göra det"
+   ]
+  }
+ },
+ "it:vattene:verb": {
+  "translations": {
+   "en": [
+    "go away"
+   ],
+   "sv": [
+    "försvinn",
+    "gå härifrån"
+   ]
+  }
+ },
+ "it:portami:verb": {
+  "translations": {
+   "en": [
+    "bring me",
+    "take me"
+   ],
+   "sv": [
+    "ge mig",
+    "ta med mig"
+   ]
+  }
+ },
+ "it:lasciala:verb": {
+  "translations": {
+   "en": [
+    "leave her",
+    "leave it",
+    "let her"
+   ],
+   "sv": [
+    "lämna henne",
+    "lämna den",
+    "låt henne"
+   ]
+  }
+ },
+ "it:eccomi:adverb": {
+  "translations": {
+   "en": [
+    "here I am"
+   ],
+   "sv": [
+    "här är jag"
+   ]
+  }
+ },
+ "it:dille:verb": {
+  "translations": {
+   "en": [
+    "tell her"
+   ],
+   "sv": [
+    "säg till henne"
+   ]
+  }
+ },
+ "it:prendilo:verb": {
+  "translations": {
+   "en": [
+    "take it",
+    "take him"
+   ],
+   "sv": [
+    "ta den",
+    "ta det",
+    "ta honom"
+   ]
+  }
+ },
+ "it:ditemi:verb": {
+  "translations": {
+   "en": [
+    "tell me (plural)"
+   ],
+   "sv": [
+    "säg mig",
+    "berätta för mig"
+   ]
+  }
+ },
+ "it:mettilo:verb": {
+  "translations": {
+   "en": [
+    "put it",
+    "put it on"
+   ],
+   "sv": [
+    "lägg den",
+    "ta på dig den"
+   ]
+  }
+ },
+ "it:dacci:verb": {
+  "translations": {
+   "en": [
+    "give us"
+   ],
+   "sv": [
+    "ge oss"
+   ]
+  }
+ },
+ "it:diglielo:verb": {
+  "translations": {
+   "en": [
+    "tell him it",
+    "tell her it"
+   ],
+   "sv": [
+    "säg det till honom",
+    "säg det till henne"
+   ]
+  }
+ },
+ "it:fatelo:verb": {
+  "translations": {
+   "en": [
+    "do it (plural)"
+   ],
+   "sv": [
+    "gör det"
+   ]
+  }
+ },
+ "it:parlami:verb": {
+  "translations": {
+   "en": [
+    "talk to me",
+    "tell me"
+   ],
+   "sv": [
+    "prata med mig",
+    "berätta för mig"
+   ]
+  }
+ },
+ "it:tienilo:verb": {
+  "translations": {
+   "en": [
+    "keep it",
+    "hold it"
+   ],
+   "sv": [
+    "behåll den",
+    "håll den"
+   ]
+  }
+ },
+ "it:portatelo:verb": {
+  "translations": {
+   "en": [
+    "take him",
+    "bring it (plural)"
+   ],
+   "sv": [
+    "ta med honom",
+    "ta hit den"
+   ]
+  }
+ },
+ "it:vacci:verb": {
+  "translations": {
+   "en": [
+    "go there"
+   ],
+   "sv": [
+    "gå dit"
+   ]
+  }
+ },
+ "it:portalo:verb": {
+  "translations": {
+   "en": [
+    "bring it",
+    "take him"
+   ],
+   "sv": [
+    "ta med den",
+    "ta med honom"
+   ]
+  }
+ },
+ "it:dammelo:verb": {
+  "translations": {
+   "en": [
+    "give it to me"
+   ],
+   "sv": [
+    "ge den till mig",
+    "ge mig det"
+   ]
+  }
+ },
+ "it:mettila:verb": {
+  "translations": {
+   "en": [
+    "put it",
+    "put it on"
+   ],
+   "sv": [
+    "lägg den",
+    "ta på dig den"
+   ]
+  }
+ },
+ "it:eccoli:adverb": {
+  "translations": {
+   "en": [
+    "here they are"
+   ],
+   "sv": [
+    "här är de"
+   ]
+  }
+ },
+ "it:fatevi:verb": {
+  "translations": {
+   "en": [
+    "make yourselves",
+    "get"
+   ],
+   "sv": [
+    "gör er",
+    "skaffa er"
+   ]
+  }
+ },
+ "it:prendila:verb": {
+  "translations": {
+   "en": [
+    "take it",
+    "take her"
+   ],
+   "sv": [
+    "ta den",
+    "ta henne"
+   ]
+  }
+ },
+ "it:guardalo:verb": {
+  "translations": {
+   "en": [
+    "look at him",
+    "look at it"
+   ],
+   "sv": [
+    "titta på honom",
+    "titta på den"
+   ]
+  }
+ },
+ "it:aspettami:verb": {
+  "translations": {
+   "en": [
+    "wait for me"
+   ],
+   "sv": [
+    "vänta på mig"
+   ]
+  }
+ },
+ "it:passami:verb": {
+  "translations": {
+   "en": [
+    "pass me"
+   ],
+   "sv": [
+    "räck mig",
+    "skicka mig"
+   ]
+  }
+ },
+ "it:seguitemi:verb": {
+  "translations": {
+   "en": [
+    "follow me (plural)"
+   ],
+   "sv": [
+    "följ mig"
+   ]
+  }
+ },
+ "it:lasciatelo:verb": {
+  "translations": {
+   "en": [
+    "leave him",
+    "leave it (plural)"
+   ],
+   "sv": [
+    "lämna honom",
+    "låt honom vara"
+   ]
+  }
+ },
+ "it:accomodati:verb": {
+  "translations": {
+   "en": [
+    "have a seat",
+    "make yourself comfortable"
+   ],
+   "sv": [
+    "slå dig ner",
+    "sätt dig"
+   ]
+  }
+ },
+ "it:seguimi:verb": {
+  "translations": {
+   "en": [
+    "follow me"
+   ],
+   "sv": [
+    "följ mig"
+   ]
+  }
+ },
+ "it:ascoltatemi:verb": {
+  "translations": {
+   "en": [
+    "listen to me (plural)"
+   ],
+   "sv": [
+    "lyssna på mig"
+   ]
+  }
+ },
+ "it:dicci:verb": {
+  "translations": {
+   "en": [
+    "tell us"
+   ],
+   "sv": [
+    "säg oss",
+    "berätta för oss"
+   ]
+  }
+ },
+ "it:portala:verb": {
+  "translations": {
+   "en": [
+    "bring it",
+    "take her"
+   ],
+   "sv": [
+    "ta med den",
+    "ta med henne"
+   ]
+  }
+ },
+ "it:promettimi:verb": {
+  "translations": {
+   "en": [
+    "promise me"
+   ],
+   "sv": [
+    "lova mig"
+   ]
+  }
+ },
+ "it:fagli:verb": {
+  "translations": {
+   "en": [
+    "make him",
+    "do to him"
+   ],
+   "sv": [
+    "få honom att",
+    "gör honom"
+   ]
+  }
+ },
+ "it:parliamone:verb": {
+  "translations": {
+   "en": [
+    "let's talk about it"
+   ],
+   "sv": [
+    "låt oss prata om det"
+   ]
+  }
+ },
+ "it:prendetelo:verb": {
+  "translations": {
+   "en": [
+    "take it",
+    "get him (plural)"
+   ],
+   "sv": [
+    "ta den",
+    "ta honom"
+   ]
+  }
+ },
+ "it:diamoci:verb": {
+  "translations": {
+   "en": [
+    "let's give each other",
+    "let's get"
+   ],
+   "sv": [
+    "låt oss ge varandra"
+   ]
+  }
+ },
+ "it:scordatelo:verb": {
+  "translations": {
+   "en": [
+    "forget it"
+   ],
+   "sv": [
+    "glöm det"
+   ]
+  }
+ },
+ "it:raccontami:verb": {
+  "translations": {
+   "en": [
+    "tell me"
+   ],
+   "sv": [
+    "berätta för mig"
+   ]
+  }
+ },
+ "it:rispondimi:verb": {
+  "translations": {
+   "en": [
+    "answer me"
+   ],
+   "sv": [
+    "svara mig"
+   ]
+  }
+ },
+ "it:perdonatemi:verb": {
+  "translations": {
+   "en": [
+    "forgive me (plural)"
+   ],
+   "sv": [
+    "förlåt mig"
+   ]
+  }
+ },
+ "it:dammela:verb": {
+  "translations": {
+   "en": [
+    "give it to me"
+   ],
+   "sv": [
+    "ge den till mig"
+   ]
+  }
+ },
+ "it:tienila:verb": {
+  "translations": {
+   "en": [
+    "keep it",
+    "hold it"
+   ],
+   "sv": [
+    "behåll den",
+    "håll den"
+   ]
+  }
+ },
+ "it:mostrami:verb": {
+  "translations": {
+   "en": [
+    "show me"
+   ],
+   "sv": [
+    "visa mig"
+   ]
+  }
+ },
+ "it:guardala:verb": {
+  "translations": {
+   "en": [
+    "look at her",
+    "look at it"
+   ],
+   "sv": [
+    "titta på henne",
+    "titta på den"
+   ]
+  }
+ },
+ "it:prendimi:verb": {
+  "translations": {
+   "en": [
+    "take me"
+   ],
+   "sv": [
+    "ta mig"
+   ]
+  }
+ },
+ "it:credetemi:verb": {
+  "translations": {
+   "en": [
+    "believe me (plural)"
+   ],
+   "sv": [
+    "tro mig"
+   ]
+  }
+ },
+ "it:ammettilo:verb": {
+  "translations": {
+   "en": [
+    "admit it"
+   ],
+   "sv": [
+    "erkänn det"
+   ]
+  }
+ },
+ "it:portatemi:verb": {
+  "translations": {
+   "en": [
+    "bring me",
+    "take me (plural)"
+   ],
+   "sv": [
+    "ge mig",
+    "ta mig"
+   ]
+  }
+ },
+ "it:mettimi:verb": {
+  "translations": {
+   "en": [
+    "put me"
+   ],
+   "sv": [
+    "sätt mig",
+    "lägg mig"
+   ]
+  }
+ },
+ "it:chiamalo:verb": {
+  "translations": {
+   "en": [
+    "call him"
+   ],
+   "sv": [
+    "ring honom"
+   ]
+  }
+ },
+ "it:toglimi:verb": {
+  "translations": {
+   "en": [
+    "take off me"
+   ],
+   "sv": [
+    "ta bort från mig"
+   ]
+  }
+ },
+ "it:baciami:verb": {
+  "translations": {
+   "en": [
+    "kiss me"
+   ],
+   "sv": [
+    "kyss mig",
+    "pussa mig"
+   ]
+  }
+ },
+ "it:fammelo:verb": {
+  "translations": {
+   "en": [
+    "let me ... it",
+    "do it for me"
+   ],
+   "sv": [
+    "gör det åt mig",
+    "låt mig göra det"
+   ]
+  }
+ },
+ "it:uccidilo:verb": {
+  "translations": {
+   "en": [
+    "kill him"
+   ],
+   "sv": [
+    "döda honom"
+   ]
+  }
+ },
+ "it:lasciaci:verb": {
+  "translations": {
+   "en": [
+    "leave us",
+    "let us"
+   ],
+   "sv": [
+    "lämna oss",
+    "låt oss"
+   ]
+  }
+ },
+ "it:permettimi:verb": {
+  "translations": {
+   "en": [
+    "allow me"
+   ],
+   "sv": [
+    "tillåt mig"
+   ]
+  }
+ },
+ "it:richiamami:verb": {
+  "translations": {
+   "en": [
+    "call me back"
+   ],
+   "sv": [
+    "ring tillbaka till mig"
+   ]
+  }
+ },
+ "it:farmelo:verb": {
+  "translations": {
+   "en": [
+    "to do it to me",
+    "to make me ... it"
+   ],
+   "sv": [
+    "göra det mot mig"
+   ]
+  }
+ },
+ "it:tienimi:verb": {
+  "translations": {
+   "en": [
+    "hold me",
+    "keep me"
+   ],
+   "sv": [
+    "håll mig"
+   ]
+  }
+ },
+ "it:liberati:verb": {
+  "translations": {
+   "en": [
+    "free yourself",
+    "get rid"
+   ],
+   "sv": [
+    "befria dig",
+    "gör dig av med"
+   ]
+  }
+ },
+ "it:uccidimi:verb": {
+  "translations": {
+   "en": [
+    "kill me"
+   ],
+   "sv": [
+    "döda mig"
+   ]
+  }
+ },
+ "it:portatela:verb": {
+  "translations": {
+   "en": [
+    "bring it",
+    "take her (plural)"
+   ],
+   "sv": [
+    "ta hit den",
+    "ta med henne"
+   ]
+  }
+ },
+ "it:chiamatemi:verb": {
+  "translations": {
+   "en": [
+    "call me (plural)"
+   ],
+   "sv": [
+    "ring mig",
+    "kalla mig"
+   ]
+  }
+ },
+ "it:prendine:verb": {
+  "translations": {
+   "en": [
+    "take some"
+   ],
+   "sv": [
+    "ta några",
+    "ta lite"
+   ]
+  }
+ },
+ "it:mandami:verb": {
+  "translations": {
+   "en": [
+    "send me"
+   ],
+   "sv": [
+    "skicka mig"
+   ]
+  }
+ },
+ "it:lasciali:verb": {
+  "translations": {
+   "en": [
+    "leave them",
+    "let them"
+   ],
+   "sv": [
+    "lämna dem",
+    "låt dem"
+   ]
+  }
+ },
+ "it:ridammi:verb": {
+  "translations": {
+   "en": [
+    "give me back"
+   ],
+   "sv": [
+    "ge mig tillbaka"
+   ]
+  }
+ },
+ "it:facciamoci:verb": {
+  "translations": {
+   "en": [
+    "let's have",
+    "let's do for ourselves"
+   ],
+   "sv": [
+    "låt oss ta",
+    "låt oss göra"
+   ]
+  }
+ },
+ "it:eccone:adverb": {
+  "translations": {
+   "en": [
+    "here is one",
+    "here are some"
+   ],
+   "sv": [
+    "här är en",
+    "här är några"
+   ]
+  }
+ },
+ "it:eccovi:adverb": {
+  "translations": {
+   "en": [
+    "here you are (plural)"
+   ],
+   "sv": [
+    "här är ni",
+    "varsågoda"
+   ]
+  }
+ },
+ "it:sparagli:verb": {
+  "translations": {
+   "en": [
+    "shoot him"
+   ],
+   "sv": [
+    "skjut honom"
+   ]
+  }
+ },
+ "it:portaci:verb": {
+  "translations": {
+   "en": [
+    "bring us",
+    "take us"
+   ],
+   "sv": [
+    "ge oss",
+    "ta oss"
+   ]
+  }
+ },
+ "it:lasciatela:verb": {
+  "translations": {
+   "en": [
+    "leave her",
+    "leave it (plural)"
+   ],
+   "sv": [
+    "lämna henne",
+    "låt henne vara"
+   ]
+  }
+ },
+ "it:che:conjunction": {
+  "translations": {
+   "en": [
+    "that",
+    "who",
+    "which",
+    "what"
+   ],
+   "sv": [
+    "att",
+    "som",
+    "vad"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "conjunction",
+    "en": [
+     "that"
+    ],
+    "sv": [
+     "att"
+    ],
+    "note": {
+     "en": "Joins a clause to verbs such as penso, so, dico.",
+     "sv": "Binder en bisats till verb som penso, so, dico."
+    },
+    "examples": [
+     {
+      "text": "So che sei qui.",
+      "translation": {
+       "en": "I know that you are here.",
+       "sv": "Jag vet att du är här."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "who",
+     "which",
+     "that"
+    ],
+    "sv": [
+     "som"
+    ],
+    "note": {
+     "en": "Refers back to a person or thing.",
+     "sv": "Syftar tillbaka på en person eller sak."
+    },
+    "examples": [
+     {
+      "text": "Il libro che leggo è bello.",
+      "translation": {
+       "en": "The book that I'm reading is good.",
+       "sv": "Boken som jag läser är bra."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "what"
+    ],
+    "sv": [
+     "vad"
+    ],
+    "note": {
+     "en": "In questions: what.",
+     "sv": "I frågor: vad."
+    },
+    "examples": [
+     {
+      "text": "Che fai?",
+      "translation": {
+       "en": "What are you doing?",
+       "sv": "Vad gör du?"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:ora:conjunction": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "now",
+    "hour",
+    "time"
+   ],
+   "sv": [
+    "nu",
+    "timme",
+    "tid"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "now"
+    ],
+    "sv": [
+     "nu"
+    ],
+    "note": {
+     "en": "Used like adesso.",
+     "sv": "Används som adesso."
+    },
+    "examples": [
+     {
+      "text": "Ora sono a casa.",
+      "translation": {
+       "en": "Now I'm at home.",
+       "sv": "Nu är jag hemma."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "hour",
+     "time"
+    ],
+    "sv": [
+     "timme",
+     "tid"
+    ],
+    "note": {
+     "en": "A noun (l'ora): Che ore sono? – What time is it?",
+     "sv": "Ett substantiv (l'ora): Che ore sono? – Vad är klockan?"
+    },
+    "examples": [
+     {
+      "text": "Aspetto da un'ora.",
+      "translation": {
+       "en": "I've been waiting for an hour.",
+       "sv": "Jag har väntat i en timme."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:solo:conjunction": {
+  "pos": "adverb",
+  "translations": {
+   "en": [
+    "only",
+    "just",
+    "alone",
+    "lonely"
+   ],
+   "sv": [
+    "bara",
+    "endast",
+    "ensam"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "only",
+     "just"
+    ],
+    "sv": [
+     "bara",
+     "endast"
+    ],
+    "note": {
+     "en": "Does not change form.",
+     "sv": "Böjs inte."
+    },
+    "examples": [
+     {
+      "text": "Ho solo un libro.",
+      "translation": {
+       "en": "I only have one book.",
+       "sv": "Jag har bara en bok."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "adjective",
+    "en": [
+     "alone",
+     "lonely"
+    ],
+    "sv": [
+     "ensam"
+    ],
+    "note": {
+     "en": "Agrees with the person: solo, sola, soli, sole.",
+     "sv": "Böjs efter personen: solo, sola, soli, sole."
+    },
+    "examples": [
+     {
+      "text": "Lei è sola.",
+      "translation": {
+       "en": "She is alone.",
+       "sv": "Hon är ensam."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:allora:adverb": {
+  "translations": {
+   "en": [
+    "then",
+    "so"
+   ],
+   "sv": [
+    "då",
+    "så"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "adverb",
+    "en": [
+     "then",
+     "so"
+    ],
+    "sv": [
+     "då",
+     "så"
+    ],
+    "note": {
+     "en": "Often starts a sentence in speech: so, well then.",
+     "sv": "Inleder ofta en mening i talspråk: så, då så."
+    },
+    "examples": [
+     {
+      "text": "Allora, andiamo!",
+      "translation": {
+       "en": "So, let's go!",
+       "sv": "Då går vi!"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "it:nostro:determiner": {
+  "translations": {
+   "en": [
+    "our"
+   ],
+   "sv": [
+    "vår",
+    "vårt"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "determiner",
+    "en": [
+     "our"
+    ],
+    "sv": [
+     "vår",
+     "vårt"
+    ],
+    "note": {
+     "en": "Changes with the thing owned: nostro, nostra, nostri, nostre.",
+     "sv": "Böjs efter saken: nostro, nostra, nostri, nostre."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "La nostra casa è piccola.",
+      "translation": {
+       "en": "Our house is small.",
+       "sv": "Vårt hus är litet."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "pronoun",
+    "en": [
+     "ours"
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "ours",
+     "our own",
+     "our possessions"
+    ],
+    "examples": [
+     2
+    ]
+   }
+  ]
+ },
+ "it:essere:verb": {
+  "translations": {
+   "en": [
+    "to be"
+   ],
+   "sv": [
+    "vara"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to be"
+    ],
+    "sv": [
+     "vara"
+    ],
+    "note": {
+     "en": "What someone or something is, and where. For how someone feels, stare is common.",
+     "sv": "Vad någon eller något är, och var. För hur någon mår används ofta stare."
+    },
+    "examples": [
+     0,
+     1,
+     2,
+     {
+      "text": "Sono a casa.",
+      "translation": {
+       "en": "I'm at home.",
+       "sv": "Jag är hemma."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "being",
+     "living",
+     "existence"
+    ],
+    "sv": [
+     "varelse"
+    ]
+   }
+  ]
+ },
+ "it:piacere:verb": {
+  "translations": {
+   "en": [
+    "to like",
+    "to please"
+   ],
+   "sv": [
+    "tycka om",
+    "gilla"
+   ]
+  },
+  "senses": [
+   {
+    "pos": "verb",
+    "en": [
+     "to like",
+     "to please"
+    ],
+    "sv": [
+     "tycka om",
+     "gilla"
+    ],
+    "note": {
+     "en": "The thing you like is the subject: mi piace + one thing, mi piacciono + several.",
+     "sv": "Det man gillar är subjekt: mi piace + en sak, mi piacciono + flera."
+    },
+    "examples": [
+     0,
+     {
+      "text": "Mi piace la musica.",
+      "translation": {
+       "en": "I like music.",
+       "sv": "Jag gillar musik."
+      }
+     }
+    ]
+   },
+   {
+    "pos": "noun",
+    "en": [
+     "pleasure",
+     "enjoyment",
+     "delight"
+    ],
+    "sv": [
+     "nöje",
+     "behag",
+     "njutning"
+    ]
+   },
+   {
+    "pos": "interjection",
+    "en": [
+     "pleased to meet you"
+    ]
+   }
+  ]
+ }
 }

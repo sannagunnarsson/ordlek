@@ -24,9 +24,8 @@ describe('evaluateMeaning: isolated recall', () => {
     expect(evaluateMeaning('hon', ta, 'sv').verdict).toBe('correct');
   });
   it('does not treat another pronoun as a typo (she → he)', () => {
-    expect(evaluateMeaning('he', ta, 'en').verdict).toBe('incorrect');
-    expect(evaluateMeaning('him', ta, 'en').verdict).toBe('incorrect');
-    expect(evaluateMeaning('han', ta, 'sv').verdict).toBe('incorrect');
+    for (const [a, l] of [['he', 'en'], ['han', 'sv']] as const) expect(evaluateMeaning(a, ta, l)).toMatchObject({ verdict: 'near_miss', correct: false, near: { kind: 'gender' } });
+    for (const a of ['him', 'they', 'hers']) expect(evaluateMeaning(a, ta, 'en').correct, a).toBe(false);
   });
   it('accepts curated and other-sense meanings of 对 as correct alternatives', () => {
     expect(evaluateMeaning('yes', dui, 'en')).toMatchObject({ verdict: 'correct_alternative', correct: true, counts: true, reason: 'alternative' });
@@ -48,9 +47,9 @@ describe('evaluateMeaning: isolated recall', () => {
     const house: MeaningEntry = { lang: 'zh', pos: 'noun', glosses: { en: ['house'] } };
     expect(evaluateMeaning('a house', house, 'en').verdict).toBe('correct');
   });
-  it('accepts plural for a numberless language, and flags it as another form where number exists', () => {
+  it('accepts plural for a numberless language, and explains it as a near miss where number exists', () => {
     expect(evaluateMeaning('houses', { lang: 'zh', pos: 'noun', glosses: { en: ['house'] } }, 'en')).toMatchObject({ verdict: 'correct', reason: 'grammatical_variant' });
-    expect(evaluateMeaning('houses', { lang: 'fr', pos: 'noun', glosses: { en: ['house'] } }, 'en')).toMatchObject({ verdict: 'almost', correct: true, reason: 'form' });
+    expect(evaluateMeaning('houses', { lang: 'fr', pos: 'noun', glosses: { en: ['house'] } }, 'en')).toMatchObject({ verdict: 'near_miss', correct: false, near: { kind: 'number', matched: 'house' } });
     expect(evaluateMeaning('cities', { lang: 'ja', pos: 'noun', glosses: { en: ['city'] } }, 'en').verdict).toBe('correct');
   });
   it('gives typos an almost verdict that still counts as correct', () => {

@@ -1,3 +1,4 @@
+import { ReportProblem, WORD_PROBLEMS } from '../components/EvaluationNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useT, POS_LABEL } from '../lib/i18n';
@@ -272,6 +273,7 @@ function EntryPanel({ id, onChange, onClose, standalone = false }: { id: string;
             </>
           )}
         </div>
+        {!data.pending && <div className="px-1"><ReportProblem key={id} vocabId={id} exercise="dictionary" categories={WORD_PROBLEMS} label={t('rpProblem')} /></div>}
       </div>
     </div>
   );

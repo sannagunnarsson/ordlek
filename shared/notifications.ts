@@ -3,11 +3,11 @@
 
 export const NOTIFICATION_KINDS = ['challenge', 'response', 'result', 'invite'] as const;
 /**
- * Planned, not implemented: they need a scheduler. The settings table, the service worker and the notification centre
- * treat a kind as data, so turning one on means moving it to NOTIFICATION_KINDS, adding its text below and calling
- * notify() from the scheduled job. No migration is needed.
+ * Planned, not implemented. The daily reminder (server/services/reminders.ts) brought the scheduled job they need, and
+ * the settings table, reminder_log, the service worker and the notification centre treat a kind as data: turning one on
+ * means adding its text below and a query beside the daily reminder's. No migration is needed.
  */
-export const PLANNED_KINDS = ['daily_reminder', 'streak_reminder'] as const;
+export const PLANNED_KINDS = ['streak_reminder', 'pending_challenge_reminder', 'weekly_summary'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export const isNotificationKind = (k: unknown): k is NotificationKind => NOTIFICATION_KINDS.includes(k as NotificationKind);
 
@@ -49,3 +49,30 @@ export function notificationText(kind: NotificationKind, d: NotificationData, la
       : { title: 'Group invitation', body: `${cut(d.actor, 'Someone')} invited you to ${group}.` };
   }
 }
+
+/**
+ * The text of a push. It can show on a locked phone, so it never contains sentences, answers, scores or the name of a
+ * group: only who it is about. The notification centre (notificationText) says more.
+ */
+export function pushText(kind: NotificationKind, d: NotificationData, lang: 'en' | 'sv'): { title: string; body: string } {
+  const sv = lang === 'sv';
+  const who = cut(d.actor, sv ? 'Din motståndare' : 'Your opponent');
+  switch (kind) {
+    case 'challenge': return sv
+      ? { title: `${who} har utmanat dig!`, body: 'Kan du översätta dagens mening?' }
+      : { title: `${who} has challenged you!`, body: 'Can you translate today’s sentence?' };
+    case 'response': return sv
+      ? { title: `${who} har översatt din mening!`, body: d.review ? 'Bedöm översättningen.' : 'Se hur det gick.' }
+      : { title: `${who} translated your sentence!`, body: d.review ? 'Review the translation.' : 'See how your opponent did.' };
+    case 'result': return sv
+      ? { title: 'Duellen är avgjord!', body: 'Se vem som vann dagens utmaning.' }
+      : { title: 'Your duel results are in!', body: 'Find out who won today’s challenge.' };
+    case 'invite': return sv
+      ? { title: 'Du är inbjuden till en grupp!', body: `${cut(d.actor, 'Någon')} vill ha med dig.` }
+      : { title: 'You’ve been invited to join a group!', body: `${cut(d.actor, 'Someone')} wants you to join.` };
+  }
+}
+
+export const reminderText = (lang: 'en' | 'sv') => (lang === 'sv'
+  ? { title: 'Dagens ord väntar på dig!', body: 'Ta en stund och öva i dag.' }
+  : { title: 'Your daily words are waiting!', body: 'Take a moment to practise today.' });

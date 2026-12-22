@@ -7,7 +7,7 @@ import { isLang, levelsUpTo, LANGUAGES, type LangCode } from '../../shared/langu
 import { seededRng, shuffle } from '../../shared/rng.ts';
 import { bad, conflict, notFound } from '../http.ts';
 import type { AuthUser } from '../auth.ts';
-import { vocabOut, type VocabRow } from './words.ts';
+import { evaluationOut, vocabOut, type VocabRow } from './words.ts';
 import { awardXp } from './progress.ts';
 import { cardsForWord, dueCounts, getCard, isDirection, reviewDirect } from './srs.ts';
 import { PRACTICE_XP_MIN_ANSWERS, PRACTICE_XP_SESSIONS_PER_DAY } from '../../shared/progression.ts';
@@ -18,8 +18,8 @@ import {
 import { getGrammar } from '../../shared/grammar.ts';
 import type { Client } from '@libsql/client';
 import { directionsFor, newCard, previewIntervals, type Direction, type Grade } from '../../shared/srs.ts';
-import { evaluateMeaning, type MeaningResult } from '../../shared/evaluate.ts';
-import { acceptFor } from './accept.ts';
+import type { MeaningResult } from '../../shared/evaluate.ts';
+import { evaluateAnswer } from './accept.ts';
 import { cachedVocab, resetVocabCache } from './vocab-cache.ts';
 import { checkCharacters, checkReading, checkRecall, checkSequence, checkTones } from '../../shared/answer-check.ts';
 
@@ -254,7 +254,7 @@ const rowFor = async (vid: string) => (await get<VocabRow>(q(), 'SELECT * FROM v
 
 export interface AnswerInput { item: number; answer?: string; grade?: number; pairs?: [string, string][]; order?: string[]; tones?: number[]; durationMs?: number }
 
-function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput): { correct: boolean; expected: string; note?: string; evaluation?: MeaningResult; weight: number; right: number; wrongIds?: string[]; grade?: Grade } {
+async function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput): Promise<{ correct: boolean; expected: string; note?: string; evaluation?: MeaningResult; weight: number; right: number; wrongIds?: string[]; grade?: Grade }> {
   const w = toPWord(row);
   const k = it.key;
   const str = (a.answer ?? '').toString().slice(0, 300);
@@ -269,7 +269,7 @@ function gradeItem(it: ServerItem, row: VocabRow, user: AuthUser, a: AnswerInput
       let r;
       let expected: string;
       if (d === 'target_meaning') {
-        const m = evaluateMeaning(str, { lang: w.lang, pos: w.pos, glosses: w.glosses, senses: w.senses, accept: acceptFor(w.id) }, user.translation_lang);
+        const m = await evaluateAnswer(str, w.id, { lang: w.lang, lemma: w.lemma, reading: w.reading, pos: w.pos, glosses: w.glosses, senses: w.senses }, user.translation_lang);
         expected = glossList(w, user.translation_lang).slice(0, 3).join(', ');
         return { correct: m.correct, expected, note: m.reason === 'typo' ? 'typo' : undefined, evaluation: m, weight: 1, right: m.correct ? 1 : 0 };
       }
@@ -335,7 +335,7 @@ export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
   ]);
   const word = vocabOut(row, true, sessionLevel(s));
   if (done) return { alreadyAnswered: true, correct: Boolean(done.correct), expected: done.expected, word };
-  const g = gradeItem(it, row, user, a);
+  const g = await gradeItem(it, row, user, a);
   // The answer and the session's counters are written in one atomic batch (one round trip): the counters only move
   // when this request's answer row is the one stored, so a double submit can never count twice.
   const aid = id();
@@ -367,7 +367,7 @@ export async function answerItem(user: AuthUser, sid: string, a: AnswerInput) {
   }
   let words: unknown;
   if (it.kind === 'match') words = await Promise.all(g.wrongIds!.map(async (vid) => vocabOut(await rowFor(vid), true, sessionLevel(s))));
-  return { exercise: it.kind, correct: g.correct, expected: g.expected, note: g.note, evaluation: g.evaluation ? { verdict: g.evaluation.verdict, reason: g.evaluation.reason, matched: g.evaluation.matched, taught: g.evaluation.taught } : undefined, right: g.right, total: g.weight, wrong: it.kind === 'match' ? words : undefined, word, card };
+  return { exercise: it.kind, correct: g.correct, expected: g.expected, note: g.note, evaluation: g.evaluation ? evaluationOut(g.evaluation) : undefined, right: g.right, total: g.weight, wrong: it.kind === 'match' ? words : undefined, word, card };
 }
 
 /** Flashcard back: fetched on flip so answers are never in the session payload. */

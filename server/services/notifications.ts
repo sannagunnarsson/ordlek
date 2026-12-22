@@ -10,8 +10,8 @@
 import type { InStatement } from '@libsql/client';
 import { all, batch, db, get, id, json, now, redactSecrets, run, type Q } from '../db.ts';
 import { log } from '../observe.ts';
-import { DEFAULT_ENABLED, NOTIFICATION_KINDS, isNotificationKind, notificationText, notificationUrl, type NotificationData, type NotificationKind } from '../../shared/notifications.ts';
-import { sendPush, vapid } from './webpush.ts';
+import { DEFAULT_ENABLED, NOTIFICATION_KINDS, isNotificationKind, notificationText, notificationUrl, pushText, type NotificationData, type NotificationKind } from '../../shared/notifications.ts';
+import { sendPush, vapid, type PushOutcome } from './webpush.ts';
 import { dayInTz } from '../../shared/dates.ts';
 
 const KEEP_DAYS = 60;
@@ -80,25 +80,25 @@ async function deliver(events: NotifyEvent[]): Promise<void> {
   const fresh = rows.filter((r, i) => res[i].rowsAffected > 0 && !r.silent);
   if (!fresh.length || !vapid()) return;
   await Promise.all(fresh.map((r) => pushTo(q, r.userId, {
-    ...notificationText(r.kind, r.data, person.get(r.userId)!.ui_lang === 'sv' ? 'sv' : 'en'),
+    ...pushText(r.kind, r.data, person.get(r.userId)!.ui_lang === 'sv' ? 'sv' : 'en'),
     url: notificationUrl(r.kind, r.data), id: r.id, tag: r.dedupeKey,
   })));
 }
 
 export interface PushMessage { title: string; body: string; url: string; id?: string; tag: string }
 
-/** Sends to every device of one user and forgets devices whose subscription has ended. Returns how many were reached. */
-export async function pushTo(q: Q, userId: string, msg: PushMessage): Promise<number> {
-  const subs = await all<{ id: string; endpoint: string; p256dh: string; auth: string }>(q, 'SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?', [userId]);
+export type PushCounts = Record<PushOutcome, number>;
+/** Sends to one user's devices (or only the one with `endpoint`) and forgets devices whose subscription has ended. */
+export async function pushTo(q: Q, userId: string, msg: PushMessage, endpoint?: string): Promise<PushCounts> {
+  const subs = await all<{ id: string; endpoint: string; p256dh: string; auth: string }>(q, `SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?${endpoint ? ' AND endpoint = ?' : ''}`, endpoint ? [userId, endpoint] : [userId]);
   const payload = JSON.stringify(msg);
-  const out = await Promise.all(subs.map(async (s) => {
-    try { return { s, r: await sendPush(s, payload) }; } catch { return { s, r: 'failed' as const }; }
-  }));
+  const out = await Promise.all(subs.map(async (s) => ({ s, r: await sendPush(s, payload) })));
+  const counts: PushCounts = { sent: 0, gone: 0, busy: 0, failed: 0 };
+  for (const o of out) counts[o.r]++;
   const gone = out.filter((o) => o.r === 'gone').map((o) => o.s.id);
   if (gone.length) await run(q, `DELETE FROM push_subscriptions WHERE id IN (${marks(gone.length)})`, gone);
-  const failed = out.filter((o) => o.r === 'failed').length;
-  if (failed || gone.length) log('push_result', { sent: out.length - failed - gone.length, failed, removed: gone.length });
-  return out.filter((o) => o.r === 'sent').length;
+  if (counts.sent < out.length) log('push_result', { ...counts });
+  return counts;
 }
 
 // ---- events ---------------------------------------------------------------------------------------------------------

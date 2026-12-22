@@ -21,7 +21,7 @@ beforeEach(async () => {
   useKeys(true);
   pushed = [];
   outcome = () => 'sent';
-  setPushSender(async (t, payload) => { pushed.push({ endpoint: t.endpoint, msg: JSON.parse(payload) }); return outcome(t.endpoint); });
+  setPushSender(async (t, payload) => { pushed.push({ endpoint: t.endpoint, msg: JSON.parse(payload) }); return outcome(t.endpoint); }, []);
 });
 afterAll(async () => {
   await settleNotifications();
@@ -199,12 +199,52 @@ describe('devices', () => {
     expect((await a.get('/api/notifications/settings')).data.publicKey).toBeNull();
   });
 
-  it('the test push goes to the user’s own devices only', async () => {
-    const a = await signup(ctx.app, 'anna'), b = await signup(ctx.app, 'bertil');
-    await a.post('/api/push/subscriptions', device('a1'));
+  it('a temporary problem is tried again; the device is kept', async () => {
+    const { a, b } = await pair();
     await b.post('/api/push/subscriptions', device('b1'));
-    expect((await a.post('/api/push/test')).data).toEqual({ sent: 1 });
+    let n = 0;
+    setPushSender(async () => (++n < 3 ? 'busy' : 'sent'), [1, 1]);
+    await write(a);
+    await settleNotifications();
+    expect(n).toBe(3);
+    expect(await get(ctx.client, 'SELECT COUNT(*) AS n FROM push_subscriptions')).toMatchObject({ n: 1 });
+  });
+
+  it('opening the app as someone else takes the device from the account before', async () => {
+    const a = await signup(ctx.app, 'anna'), b = await signup(ctx.app, 'bertil');
+    const d = device('shared');
+    await a.post('/api/push/subscriptions', d);
+    expect((await a.post('/api/push/status', { endpoint: d.endpoint })).data).toEqual({ registered: true });
+    expect((await b.post('/api/push/status', { endpoint: d.endpoint })).data).toEqual({ registered: false });
+    expect((await a.get('/api/notifications/settings')).data.devices).toBe(0);
+    expect((await b.get('/api/notifications/settings')).data.devices).toBe(0);
+  });
+
+  it('a push text names no group and quotes nothing', async () => {
+    const { a, b } = await pair();
+    await b.post('/api/push/subscriptions', device('b1'));
+    await write(a);
+    await settleNotifications();
+    expect(pushed[0].msg).toMatchObject({ title: 'anna has challenged you!', body: 'Can you translate today’s sentence?' });
+    expect(JSON.stringify(pushed[0].msg)).not.toMatch(/Vännerna|chat mange|cat eats/);
+    expect((await list(b)).items[0].body).toContain('Vännerna'); // the app itself says more
+  });
+
+  it('the test push goes to the device that asked, and says what the push service answered', async () => {
+    const a = await signup(ctx.app, 'anna'), b = await signup(ctx.app, 'bertil');
+    for (const n of ['a1', 'a2']) await a.post('/api/push/subscriptions', device(n));
+    await b.post('/api/push/subscriptions', device('b1'));
+    const test = async (n: string) => (await a.post('/api/push/test', { endpoint: device(n).endpoint }));
+    expect((await test('a1')).data).toEqual({ result: 'accepted' });
     expect(pushed.map((p) => p.endpoint)).toEqual([device('a1').endpoint]);
+    expect((await test('b1')).data).toEqual({ result: 'not_registered' }); // someone else's
+    outcome = () => 'busy';
+    expect((await test('a1')).data).toEqual({ result: 'busy' });
+    outcome = () => 'failed';
+    expect((await test('a1')).data).toEqual({ result: 'rejected' });
+    outcome = () => 'gone';
+    expect((await test('a1')).data).toEqual({ result: 'expired' });
+    expect((await test('a1')).status).toBe(429); // five in ten minutes
   });
 });
 

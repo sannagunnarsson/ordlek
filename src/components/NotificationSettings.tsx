@@ -1,8 +1,9 @@
 import { useEffect, useId, useState } from 'react';
 import { useT, type Key } from '../lib/i18n';
 import { api, ApiError } from '../lib/api';
-import { useApi } from '../lib/session';
-import { disablePush, enablePush, pushState, type PushState } from '../lib/push';
+import { useApi, useSession, type Me } from '../lib/session';
+import { disablePush, enablePush, pushState, testPush, type PushState } from '../lib/push';
+import { isInstalled, platform } from '../lib/platform';
 import { NOTIFICATION_KINDS, type NotificationKind } from '../../shared/notifications';
 
 interface Settings { kinds: Record<NotificationKind, boolean>; devices: number; publicKey: string | null }
@@ -23,11 +24,14 @@ function Switch({ on, label, help, onChange }: { on: boolean; label: string; hel
   );
 }
 
-/** Me → Notifications: which kinds, and push on this device. */
+/** Me → Notifications: push on this device, the daily reminder, and which events to be told about. */
 export function NotificationSettings() {
   const { t, err } = useT();
   const { data, setData, error } = useApi<Settings>('/notifications/settings');
   const [fail, setFail] = useState<string | null>(null);
+  const [push, setPush] = useState<PushState>('loading');
+  const publicKey = data?.publicKey;
+  useEffect(() => { if (publicKey !== undefined) pushState(publicKey).then(setPush, () => setPush('unavailable')); }, [publicKey]);
 
   async function toggle(kind: NotificationKind, on: boolean) {
     if (!data) return;
@@ -41,7 +45,8 @@ export function NotificationSettings() {
   if (!data) return <p className="text-ink-soft">{t('loading')}</p>;
   return (
     <div className="space-y-6">
-      <PushPanel publicKey={data.publicKey} />
+      <PushPanel publicKey={data.publicKey} state={push} setState={setPush} />
+      <DailyReminder publicKey={data.publicKey} state={push} setState={setPush} />
       <div>
         <h3 className="text-lg font-bold">{t('ntWhat')}</h3>
         <p className="text-sm text-ink-soft">{t('ntWhatHelp')}</p>
@@ -54,41 +59,46 @@ export function NotificationSettings() {
   );
 }
 
-function PushPanel({ publicKey }: { publicKey: string | null }) {
+const STATUS: Record<Exclude<PushState, 'loading'>, { label: Key; text: Key; good?: boolean }> = {
+  on: { label: 'ntSt_on', text: 'ntPushOn', good: true }, off: { label: 'ntSt_off', text: 'ntPushOff' }, ask: { label: 'ntSt_ask', text: 'ntPushHelp' }, denied: { label: 'ntSt_denied', text: 'ntPushDenied' },
+  'ios-install': { label: 'ntSt_install', text: 'ntIosInstall' }, unsupported: { label: 'ntSt_unsupported', text: 'ntPushUnsupported' }, 'server-off': { label: 'ntSt_unavailable', text: 'ntPushServerOff' }, unavailable: { label: 'ntSt_unavailable', text: 'ntPushUnavailable' },
+};
+
+function PushPanel({ publicKey, state, setState }: { publicKey: string | null; state: PushState; setState: (s: PushState) => void }) {
   const { t } = useT();
-  const [state, setState] = useState<PushState>('loading');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: Key; bad?: boolean } | null>(null);
-  useEffect(() => { pushState(publicKey).then(setState, () => setState('unsupported')); }, [publicKey]);
+  if (state === 'loading') return null;
 
-  const act = async (fn: () => Promise<void>) => {
+  const act = async (fn: () => Promise<void>, failed: Key = 'ntPushFailed') => {
     setBusy(true);
     setNote(null);
-    try { await fn(); } catch { setNote({ text: 'ntPushFailed', bad: true }); } finally { setBusy(false); }
+    try { await fn(); } catch (e) { setNote({ text: e instanceof ApiError && e.code === 'rate_limited' ? 'ntTestLimit' : failed, bad: true }); } finally { setBusy(false); }
   };
-  const message: Partial<Record<PushState, Key>> = { on: 'ntPushOn', off: 'ntPushHelp', denied: 'ntPushDenied', unsupported: 'ntPushUnsupported', 'server-off': 'ntPushServerOff' };
-  if (state === 'loading') return null;
+  const test = () => act(async () => {
+    const r = await testPush();
+    setNote({ text: `ntTest_${r}` as Key, bad: r !== 'accepted' });
+    if (r === 'expired' || r === 'not_registered') setState('off');
+  }, 'ntTestFailed');
+  const st = STATUS[state];
+  const p = platform();
+  const recover: Key = p.os === 'ios' ? 'ntFixIos' : p.os === 'android' ? (isInstalled() ? 'ntFixAndroidApp' : 'ntFixAndroid') : 'ntFixDesktop';
   return (
     <div className="rounded-[24px] bg-paper p-4 ring-2 ring-ink sm:p-5">
-      <h3 className="text-lg font-bold">{t('ntPush')}</h3>
-      {state === 'ios-install' ? (
-        <div className="mt-1">
-          <p className="font-semibold">{t('ntIosTitle')}</p>
-          <ol className="mt-2 list-decimal space-y-1 pl-5">
-            <li>{t('ntIos1')} <ShareIcon /></li>
-            <li>{t('ntIos2')}</li>
-            <li>{t('ntIos3')}</li>
-          </ol>
-          <p className="mt-2 text-sm text-ink-soft">{t('ntIosNote')}</p>
-        </div>
-      ) : <p className="mt-1 text-ink-soft">{t(message[state]!)}</p>}
-      {(state === 'on' || state === 'off') && (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-bold">{t('ntPush')}</h3>
+        <span className={`rounded-full px-3 py-1 text-sm font-bold ring-1 ring-ink ${st.good ? 'bg-accent text-accent-ink' : 'bg-white'}`}>{t(st.label)}</span>
+      </div>
+      <p className="mt-1 text-ink-soft">{t(st.text)}</p>
+      {state === 'denied' && <p className="mt-2">{t(recover)}</p>}
+      {state === 'ios-install' && <a className="mt-3 inline-block font-semibold underline underline-offset-4" href="#install">{t('ntShowGuide')}</a>}
+      {(state === 'on' || state === 'off' || state === 'ask') && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {state === 'off' && <button className="btn-ink" disabled={busy} onClick={() => void act(async () => setState(await enablePush(publicKey!)))}>{t('ntPushTurnOn')}</button>}
+          {state !== 'on' && <button className="btn-ink" disabled={busy} onClick={() => void act(async () => setState(await enablePush(publicKey!)))}>{t('ntPushTurnOn')}</button>}
           {state === 'on' && (
             <>
-              <button className="btn-ghost" disabled={busy} onClick={() => void act(async () => { await disablePush(); setState('off'); })}>{t('ntPushTurnOff')}</button>
-              <button className="btn-quiet" disabled={busy} onClick={() => void act(async () => { const r = await api<{ sent: number }>('/push/test', { body: {} }); setNote(r.sent ? { text: 'ntPushTestSent' } : { text: 'ntPushTestNone', bad: true }); })}>{t('ntPushTest')}</button>
+              <button className="btn-ghost" disabled={busy} onClick={() => void test()}>{t('ntPushTest')}</button>
+              <button className="btn-quiet" disabled={busy} onClick={() => void act(async () => { await disablePush(); setState('off'); })}>{t('ntPushTurnOff')}</button>
             </>
           )}
         </div>
@@ -98,6 +108,37 @@ function PushPanel({ publicKey }: { publicKey: string | null }) {
   );
 }
 
-const ShareIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" className="inline-block align-text-bottom" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1" /></svg>
-);
+/** On or off, and when. The time follows the time zone in the profile, also when daylight saving starts or ends. */
+function DailyReminder({ publicKey, state, setState }: { publicKey: string | null; state: PushState; setState: (s: PushState) => void }) {
+  const { t, err } = useT();
+  const { me, setMe } = useSession();
+  const [fail, setFail] = useState<string | null>(null);
+  const id = useId();
+  if (!me) return null;
+  const { enabled, reminderTime, matchUpdates } = me.notifications;
+  const save = async (next: { enabled?: boolean; reminderTime?: string }) => {
+    setFail(null);
+    try { setMe(await api<Me>('/me/notifications', { method: 'PUT', body: { enabled, reminderTime, matchUpdates, ...next } })); } catch (e) { setFail((e as ApiError).code); }
+  };
+  const toggle = async (on: boolean) => {
+    // The reminder arrives as a push, so turning it on also turns push on here, if the browser can.
+    if (on && publicKey && (state === 'ask' || state === 'off')) await enablePush(publicKey).then(setState, () => null);
+    await save({ enabled: on });
+  };
+  return (
+    <div>
+      <Switch on={enabled} label={t('reminders')} help={t('ntReminderHelp')} onChange={(v) => void toggle(v)} />
+      {enabled && (
+        <div className="pb-3">
+          <label className="label" htmlFor={id}>{t('ntReminderTime')}</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <input id={id} type="time" className="min-h-11 rounded-full bg-white px-4 py-2 ring-1 ring-line" value={reminderTime} onChange={(e) => { if (e.target.value) void save({ reminderTime: e.target.value }); }} />
+            <span className="text-sm text-ink-soft">{t('ntReminderZone').replace('{zone}', me.timezone.replaceAll('_', ' '))}</span>
+          </div>
+          {state !== 'on' && state !== 'loading' && <p className="mt-2 text-sm font-semibold">{t('ntReminderNeedsPush')}</p>}
+        </div>
+      )}
+      {fail && <p role="alert" className="text-sm font-semibold text-bad">{err(fail)}</p>}
+    </div>
+  );
+}

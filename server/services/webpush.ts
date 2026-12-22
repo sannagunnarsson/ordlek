@@ -90,7 +90,8 @@ export function validTarget(t: PushTarget): boolean {
   } catch { return false; }
 }
 
-export type PushOutcome = 'sent' | 'gone' | 'failed';
+/** busy: a temporary problem (the push service is overloaded, or did not answer), worth another try. failed: it said no. */
+export type PushOutcome = 'sent' | 'gone' | 'busy' | 'failed';
 export type PushSender = (target: PushTarget, payload: string) => Promise<PushOutcome>;
 
 async function httpSend(target: PushTarget, payload: string): Promise<PushOutcome> {
@@ -105,10 +106,21 @@ async function httpSend(target: PushTarget, payload: string): Promise<PushOutcom
   });
   await res.body?.cancel().catch(() => {});
   // 404/410: the browser dropped the subscription (uninstalled, permission withdrawn, expired).
-  return res.ok ? 'sent' : res.status === 404 || res.status === 410 ? 'gone' : 'failed';
+  return res.ok ? 'sent' : res.status === 404 || res.status === 410 ? 'gone' : res.status === 429 || res.status >= 500 ? 'busy' : 'failed';
 }
 
 let sender: PushSender = httpSend;
+let retries = [1000, 4000];
 /** For tests: replace the network call. `null` restores it. */
-export const setPushSender = (s: PushSender | null) => { sender = s ?? httpSend; };
-export const sendPush: PushSender = (t, p) => sender(t, p);
+export const setPushSender = (s: PushSender | null, retryMs: number[] = [1000, 4000]) => { sender = s ?? httpSend; retries = retryMs; };
+/** Sends one message and tries again after a temporary problem. Never throws. */
+export const sendPush: PushSender = async (t, p) => {
+  const attempt = () => sender(t, p).catch((): PushOutcome => 'busy'); // no connection, or no answer in time
+  let r = await attempt();
+  for (const wait of retries) {
+    if (r !== 'busy') break;
+    await new Promise((ok) => setTimeout(ok, wait));
+    r = await attempt();
+  }
+  return r;
+};
